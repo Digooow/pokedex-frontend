@@ -105,4 +105,31 @@ describe('validateApiEnv', () => {
       }),
     ).toThrow(/SENTRY_DSN/);
   });
+
+  it('validates Gemini / LangGraph AI configuration and enforces GEMINI_API_KEY when AI_PROVIDER_MODE=gemini', () => {
+    const defaults = validateApiEnv(validEnv);
+    expect(defaults.AI_PROVIDER_MODE).toBe('auto');
+    expect(defaults.GEMINI_MODEL).toBe('gemini-2.5-flash');
+    expect(defaults.LANGGRAPH_CHECKPOINTER).toBe('auto');
+    expect(defaults.MCP_TRANSPORT_MODE).toBe('in-memory');
+
+    expect(() =>
+      validateApiEnv({
+        ...validEnv,
+        AI_PROVIDER_MODE: 'gemini',
+        GEMINI_API_KEY: '',
+      }),
+    ).toThrow(/GEMINI_API_KEY/);
+
+    const withGemini = validateApiEnv({
+      ...validEnv,
+      AI_PROVIDER_MODE: 'gemini',
+      GEMINI_API_KEY: 'test-gemini-placeholder-key-for-env-spec', // gitleaks:allow
+      LANGGRAPH_CHECKPOINTER: 'postgres',
+      MCP_TRANSPORT_MODE: 'stdio',
+    });
+    expect(withGemini.AI_PROVIDER_MODE).toBe('gemini');
+    expect(withGemini.LANGGRAPH_CHECKPOINTER).toBe('postgres');
+    expect(withGemini.MCP_TRANSPORT_MODE).toBe('stdio');
+  });
 });

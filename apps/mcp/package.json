@@ -6,6 +6,21 @@
   "bin": {
     "pokeverse-mcp": "./dist/index.js"
   },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
+    }
+  },
   "scripts": {
     "build": "tsup",
     "dev": "node --watch dist/index.js",

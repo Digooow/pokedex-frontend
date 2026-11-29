@@ -18,6 +18,19 @@
     <div class="hub-hero__actions">
       <a routerLink="/pokedex" class="pv-btn pv-btn--primary">Abrir Pokédex</a>
       <a routerLink="/personagem" class="pv-btn pv-btn--secondary">Criar Personagem</a>
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/devkit" class="pv-btn pv-btn--secondary">Assistente Devkit IA</a>
+      } @else {
+        <button
+          type="button"
+          class="pv-btn pv-btn--secondary"
+          pvRequiresTrainer="Assistente Devkit MCP"
+          lockedDescription="Orquestra ferramentas @pokeverse/mcp via LangGraph e Gemini com aprovação humana (HITL)."
+          lockedRoute="/devkit"
+        >
+          Assistente Devkit IA
+        </button>
+      }
       @if (!auth.isAuthenticated()) {
         <button type="button" class="pv-btn pv-btn--secondary" (click)="requestTrainerLogin()">
           Entrar / Criar Conta

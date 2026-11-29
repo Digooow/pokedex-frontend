@@ -16,3 +16,4 @@ export * from './domain/pokemon-battle-calc';
 export * from './domain/pokemon-showdown-spread';
 export * from './domain/type-effectiveness';
 export * from './schemas/character.schemas';
+export * from './schemas/devkit-agent.schemas';

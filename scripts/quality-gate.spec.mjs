@@ -731,6 +731,7 @@ test('Suite 7 — Deploy Workflow, Edge Config, Prisma & Full-Stage Hook Parity'
     'audit:prisma',
     'format:check',
     'build:shared',
+    'build:mcp',
     'typecheck:shared',
     'typecheck:api',
     'typecheck:web',

@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { test as base } from '@playwright/test';
-import type { CharacterSheet } from '@pokeverse/shared';
+import type { CharacterSheet, DevkitAgentThreadDetail } from '@pokeverse/shared';
 import { handleE2eCharacterRoute } from './bff-e2e-character.data';
+import { handleE2eDevkitRoute } from './bff-e2e-devkit.data';
 import {
   SAMPLE_CATALOG,
   SAMPLE_PIKACHU,
@@ -243,6 +244,7 @@ async function handleApiRoute(
   pathname: string,
   slots: Map<number, SavedSlotRecord>,
   characters: Map<string, CharacterSheet>,
+  devkitThreads: Map<string, DevkitAgentThreadDetail>,
 ): Promise<boolean> {
   if (pathname === '/health/ready') {
     writeJson(res, 200, {
@@ -276,6 +278,18 @@ async function handleApiRoute(
       res,
       pathname,
       characters,
+      readRequestBody,
+      writeJson,
+    })
+  ) {
+    return true;
+  }
+  if (
+    await handleE2eDevkitRoute({
+      req,
+      res,
+      pathname,
+      threads: devkitThreads,
       readRequestBody,
       writeJson,
     })
@@ -341,9 +355,10 @@ export const test = base.extend<{ bff: BffE2eHarness }>({
 
     const slots = new Map<number, SavedSlotRecord>();
     const characters = new Map<string, CharacterSheet>();
+    const devkitThreads = new Map<string, DevkitAgentThreadDetail>();
     const server = http.createServer((req, res) => {
       const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
-      void handleApiRoute(req, res, pathname, slots, characters).then((handled) => {
+      void handleApiRoute(req, res, pathname, slots, characters, devkitThreads).then((handled) => {
         if (!handled) {
           serveStaticAsset(pathname, res);
         }

@@ -14,12 +14,14 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/mcp/package.json apps/mcp/
 
-RUN npm ci --workspace=@pokeverse/shared --workspace=pokeverse-api --include-workspace-root
+RUN npm ci --workspace=@pokeverse/shared --workspace=@pokeverse/mcp --workspace=pokeverse-api --include-workspace-root
 
 COPY packages/shared/ packages/shared/
+COPY apps/mcp/ apps/mcp/
 COPY apps/api/ apps/api/
 
 RUN npm run build:shared \
+  && npm run build:mcp \
   && npx --workspace=pokeverse-api prisma generate \
   && npm run build:api
 
@@ -38,7 +40,7 @@ COPY apps/web/package.json apps/web/
 COPY apps/mcp/package.json apps/mcp/
 COPY apps/api/prisma/ apps/api/prisma/
 
-RUN npm ci --omit=dev --workspace=@pokeverse/shared --workspace=pokeverse-api --include-workspace-root \
+RUN npm ci --omit=dev --workspace=@pokeverse/shared --workspace=@pokeverse/mcp --workspace=pokeverse-api --include-workspace-root \
   && npm install --prefix /opt/prisma --no-save prisma@6.19.3 \
   && /opt/prisma/node_modules/.bin/prisma generate --schema=apps/api/prisma/schema.prisma \
   && npm cache clean --force
@@ -59,6 +61,8 @@ COPY --chown=node:node --from=prod-deps /app/package.json ./package.json
 COPY --chown=node:node --from=prod-deps /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/packages/shared/package.json ./packages/shared/package.json
 COPY --chown=node:node --from=builder /app/packages/shared/dist ./packages/shared/dist
+COPY --chown=node:node --from=builder /app/apps/mcp/package.json ./apps/mcp/package.json
+COPY --chown=node:node --from=builder /app/apps/mcp/dist ./apps/mcp/dist
 COPY --chown=node:node --from=builder /app/apps/api/package.json ./apps/api/package.json
 COPY --chown=node:node --from=builder /app/apps/api/dist ./apps/api/dist
 

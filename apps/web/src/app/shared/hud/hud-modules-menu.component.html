@@ -125,6 +125,37 @@
           <span class="hud-menu-item__desc">Central de módulos e atalhos do Treinador.</span>
         </span>
       </a>
+
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/devkit"
+          class="hud-menu-utility"
+          [class.is-active]="isModuleActive('/devkit')"
+          [attr.aria-current]="isModuleActive('/devkit') ? 'page' : null"
+          (click)="closed.emit()"
+        >
+          <span class="hud-menu-item__key" aria-hidden="true">AI</span>
+          <span class="hud-menu-item__body">
+            <span class="hud-menu-item__title">Assistente Devkit MCP</span>
+            <span class="hud-menu-item__desc">LangChain + LangGraph + Gemini + @pokeverse/mcp.</span>
+          </span>
+        </a>
+      } @else {
+        <button
+          type="button"
+          class="hud-menu-utility hud-menu-item--locked"
+          pvRequiresTrainer="Assistente Devkit MCP"
+          lockedDescription="Orquestra ferramentas @pokeverse/mcp via LangGraph e Gemini com aprovação humana (HITL)."
+          lockedRoute="/devkit"
+          (click)="onLockedModuleSelected()"
+        >
+          <span class="hud-menu-item__key" aria-hidden="true">AI</span>
+          <span class="hud-menu-item__body">
+            <span class="hud-menu-item__title">Assistente Devkit MCP</span>
+            <span class="hud-menu-item__desc">LangChain + LangGraph + Gemini (Treinador).</span>
+          </span>
+        </button>
+      }
     </div>
   </nav>
 </div>

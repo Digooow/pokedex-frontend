@@ -46,6 +46,14 @@ enum CharacterPresenceMode {
   OFFLINE_GUARD
 }
 
+enum DevkitThreadStatus {
+  IDLE
+  AWAITING_APPROVAL
+  COMPLETED
+  REJECTED
+  FAILED
+}
+
 model Trainer {
   id                  String      @id @default(uuid()) @db.Uuid
   username            String      @unique @db.VarChar(32)
@@ -75,6 +83,7 @@ model Trainer {
   matchesAsP1    BattleMatch[]         @relation("MatchPlayerOne")
   matchesAsP2    BattleMatch[]         @relation("MatchPlayerTwo")
   characters     Character[]
+  devkitThreads  DevkitAgentThread[]
 
   @@index([eloRating(sort: Desc), id])
 }
@@ -331,4 +340,24 @@ model CharacterAttribute {
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
 
   character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+model DevkitAgentThread {
+  id              String             @id @default(uuid()) @db.Uuid
+  trainerId       String             @db.Uuid
+  title           String             @db.VarChar(120)
+  status          DevkitThreadStatus @default(IDLE)
+  provider        String             @default("deterministic-fallback") @db.VarChar(32)
+  modelName       String             @default("gemini-2.5-flash") @db.VarChar(80)
+  promptVersion   String             @default("devkit-graph-v1") @db.VarChar(40)
+  lastNode        String?            @db.VarChar(64)
+  totalTokensUsed Int                @default(0)
+  pendingApproval Json?
+  messages        Json               @default("[]")
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(6)
+
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId, updatedAt(sort: Desc), id])
 }

@@ -1,6 +1,9 @@
 # `@pokeverse/mcp` — Game Devkit MCP Server
 
-Servidor **Model Context Protocol (MCP)** em TypeScript estrito sobre transporte `stdio`, voltado para desenvolvimento de jogos no navegador com **Babylon.js + Havok Physics + Blender + Figma + Angular HUD**.
+Servidor **Model Context Protocol (MCP)** em TypeScript estrito para desenvolvimento de jogos no navegador com **Babylon.js + Havok Physics + Blender + Figma + Angular HUD**, com empacotamento duplo via `tsup`:
+
+- **Binário CLI (`@pokeverse/mcp` → `dist/index.js`):** servidor MCP em transporte **`stdio`** para uso direto em editores e CLIs (`pokeverse-mcp`).
+- **Biblioteca embutível (`@pokeverse/mcp/server` → `dist/server.js` / `dist/server.cjs` + `.d.ts`):** exporta `createPokeverseMcpServer` e `findRepoRoot` para acoplamento programático na API NestJS (`McpDevkitBridgeService` / LangGraph `DevkitAgentModule`) via **`InMemoryTransport`** (padrão em runtime) ou `stdio` via `@langchain/mcp-adapters`.
 
 ## Ferramentas expostas (`Tools`)
 

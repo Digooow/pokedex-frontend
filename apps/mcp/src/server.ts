@@ -5,6 +5,8 @@ import { registerAssetTools } from './tools/register-asset-tools.js';
 import { registerEngineTools } from './tools/register-engine-tools.js';
 import { findRepoRoot } from './utils/path-sandbox.util.js';
 
+export { findRepoRoot } from './utils/path-sandbox.util.js';
+
 export const MCP_SERVER_NAME = 'pokeverse-devkit';
 export const MCP_SERVER_VERSION = '0.1.0';
 

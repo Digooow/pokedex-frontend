@@ -11,41 +11,27 @@ export const PermissionScopeSchema = z.enum([
   'lab:run',
   'character:read',
   'character:write',
+  'devkit:run',
   'ops:audit',
 ]);
 export type PermissionScope = z.infer<typeof PermissionScopeSchema>;
 
+const TRAINER_BASE_SCOPES: readonly PermissionScope[] = [
+  'pokedex:read',
+  'pokedex:write',
+  'account:read',
+  'account:manage',
+  'lab:run',
+  'character:read',
+  'character:write',
+  'devkit:run',
+];
+
 export const ROLE_DEFAULT_SCOPES: Readonly<Record<TrainerRole, readonly PermissionScope[]>> = {
   VISITOR: ['pokedex:read'],
-  TRAINER: [
-    'pokedex:read',
-    'pokedex:write',
-    'account:read',
-    'account:manage',
-    'lab:run',
-    'character:read',
-    'character:write',
-  ],
-  MODERATOR: [
-    'pokedex:read',
-    'pokedex:write',
-    'account:read',
-    'account:manage',
-    'lab:run',
-    'character:read',
-    'character:write',
-    'ops:audit',
-  ],
-  ADMIN: [
-    'pokedex:read',
-    'pokedex:write',
-    'account:read',
-    'account:manage',
-    'lab:run',
-    'character:read',
-    'character:write',
-    'ops:audit',
-  ],
+  TRAINER: TRAINER_BASE_SCOPES,
+  MODERATOR: [...TRAINER_BASE_SCOPES, 'ops:audit'],
+  ADMIN: [...TRAINER_BASE_SCOPES, 'ops:audit'],
 };
 
 export function hasRequiredRole(

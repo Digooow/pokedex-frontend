@@ -55,6 +55,16 @@ end
 return current
 `;
 
+const INCRBY_WITH_TTL_LUA_SCRIPT = `
+local delta = tonumber(ARGV[1])
+local ttl = tonumber(ARGV[2])
+local current = redis.call('INCRBY', KEYS[1], delta)
+if current == delta or redis.call('TTL', KEYS[1]) < 0 then
+  redis.call('EXPIRE', KEYS[1], ttl)
+end
+return current
+`;
+
 @Injectable()
 export class RedisService
   implements SessionRepository, OtpStore, OnModuleDestroy
@@ -220,6 +230,29 @@ export class RedisService
         String(Math.max(1, ttlSeconds)),
       );
       return Number(rawResult ?? 1);
+    });
+  }
+
+  async incrementByWithTtl(
+    key: string,
+    delta: number,
+    ttlSeconds: number,
+  ): Promise<number> {
+    const safeDelta = Math.max(0, Math.trunc(delta));
+    if (safeDelta === 0) {
+      const current = await this.getString(key);
+      return current ? Number(current) || 0 : 0;
+    }
+    return this.traceRedis('eval.incrby_ttl', async () => {
+      await this.ensureConnected();
+      const rawResult = await this.client.eval(
+        INCRBY_WITH_TTL_LUA_SCRIPT,
+        1,
+        key,
+        String(safeDelta),
+        String(Math.max(1, ttlSeconds)),
+      );
+      return Number(rawResult ?? safeDelta);
     });
   }
 

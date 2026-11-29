@@ -250,4 +250,45 @@ test.describe('PokéVerse OS Real Browser E2E Journeys', () => {
     expect(hasOverflow).toBe(false);
     expect(bff.consoleErrors).toEqual([]);
   });
+
+  test('authenticates into /devkit, checks LGPD opt-in, executes LangGraph MCP run and HITL approval on desktop and mobile', async ({
+    page,
+    bff,
+  }) => {
+    await page.goto(`${bff.baseUrl}/inicio`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Apenas essenciais' }).click();
+    const devkitCta = page.getByRole('button', { name: 'Assistente Devkit IA' });
+    await expect(devkitCta).toHaveAttribute('aria-disabled', 'true');
+    await devkitCta.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('dialog.visitor-dialog')).toBeVisible();
+    await page.locator('#pv-auth-email').fill('red@pokeverse.dev');
+    await page.locator('#pv-auth-password').fill('Password1234!');
+    await page.locator('.visitor-dialog__btn-primary').click();
+
+    await expect(page).toHaveURL(/\/devkit$/);
+    await expect(page.locator('#main-heading')).toContainText('Assistente Devkit MCP');
+    await expect(page.locator('.devkit-sidebar')).toContainText('Google Gemini');
+    await expect(page.locator('.devkit-sidebar')).toContainText('PostgreSQL');
+
+    await page.locator('#devkit-ai-consent').check();
+    await page.locator('#devkit-tool-select').selectOption('run_workspace_check');
+    await page.locator('#devkit-prompt-input').fill('Validar typecheck:mcp no workspace');
+    await page.getByRole('button', { name: 'Executar no LangGraph' }).click();
+
+    await expect(page.locator('.devkit-hitl-card')).toBeVisible();
+    await page.locator('#devkit-hitl-note').fill('Aprovado no E2E');
+    await page.getByRole('button', { name: 'Aprovar Execução' }).click();
+
+    await expect(page.locator('.devkit-hitl-card')).toHaveCount(0);
+    await expect(page.locator('.devkit-messages')).toContainText('typecheck:mcp concluído');
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(hasOverflow).toBe(false);
+    expect(bff.consoleErrors).toEqual([]);
+  });
 });

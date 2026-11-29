@@ -264,6 +264,36 @@ const EXACT_API_MOCKS = {
     },
   },
   '/api/v1/pokedex/slots': { slots: [] },
+  '/api/v1/devkit-agent/catalog': {
+    provider: 'gemini',
+    modelName: 'gemini-2.5-flash',
+    checkpointerMode: 'postgres',
+    promptVersion: 'devkit-graph-v1',
+    mcpTransport: 'in-memory',
+    dailyTokenBudget: 120000,
+    dailyTokensRemaining: 118500,
+    tools: [
+      {
+        name: 'simulate_havok_physics',
+        title: 'Simulate Havok Physics',
+        description: 'Compute jump apex and Havok PhysicsAggregate snippet.',
+        requiresApproval: false,
+      },
+      {
+        name: 'run_workspace_check',
+        title: 'Run Workspace Check',
+        description: 'Execute allowlisted verification script.',
+        requiresApproval: true,
+      },
+    ],
+    resources: ['pokeverse://devkit/architecture'],
+  },
+  '/api/v1/devkit-agent/threads': {
+    items: [],
+    total: 0,
+    limit: 20,
+    offset: 0,
+  },
 };
 
 function resolveApiMockPayload(pathname, state) {
@@ -1060,6 +1090,7 @@ async function runAudit() {
       { name: 'pokedex-regions-atlas', route: '/pokedex?mode=enciclopedia&cat=region', auth: false, openPokedex: true },
       { name: 'character-studio', route: '/personagem', auth: false, openPokedex: false },
       { name: 'character-studio-auth', route: '/personagem', auth: true, openPokedex: false },
+      { name: 'devkit-agent-studio', route: '/devkit', auth: true, openPokedex: false },
       { name: 'mundo-em-construcao', route: '/mundo', auth: true, openPokedex: false },
     ];
 

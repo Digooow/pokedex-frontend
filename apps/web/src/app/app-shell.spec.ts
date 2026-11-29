@@ -71,10 +71,14 @@ describe('PokéVerse OS Shell', () => {
     expect(modulesPopover.classList.contains('is-open')).toBe(true);
     expect(modulesPopover.hasAttribute('inert')).toBe(false);
     expect(compiled.querySelectorAll('#pv-modules-popover .hud-menu-item')).toHaveLength(5);
+    expect(
+      compiled.querySelectorAll('#pv-modules-popover .hud-menu-list button.hud-menu-item--locked'),
+    ).toHaveLength(3);
 
     const lockedButtons = compiled.querySelectorAll('button.hud-menu-item--locked');
-    expect(lockedButtons).toHaveLength(3);
+    expect(lockedButtons).toHaveLength(4);
     expect(lockedButtons[0]?.getAttribute('aria-disabled')).toBe('true');
+    expect(lockedButtons[3]?.textContent).toContain('Assistente Devkit MCP');
 
     const auth = TestBed.inject(AuthStore);
     (lockedButtons[0] as HTMLButtonElement).click();

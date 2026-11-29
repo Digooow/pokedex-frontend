@@ -18,7 +18,7 @@ export const TEST_CI_WAVES = [
 ];
 
 export const TEST_LOCAL_WAVES = [
-  ['audit:secrets', 'audit:prisma', 'format:check', 'build:shared'],
+  ['audit:secrets', 'audit:prisma', 'format:check', 'build:shared', 'build:mcp'],
   [
     'typecheck:shared',
     'typecheck:api',
@@ -44,6 +44,7 @@ export const PUSH_WAVES = [
     'format:check',
     'audit:deps',
     'build:shared',
+    'build:mcp',
   ],
   [
     'typecheck:shared',
@@ -62,7 +63,6 @@ export const PUSH_WAVES = [
     'test:unit:mcp',
     'test:e2e:api',
     'build:api',
-    'build:mcp',
   ],
   ['build:web'],
   ['audit:ui', 'test:e2e:web', 'audit:docker'],

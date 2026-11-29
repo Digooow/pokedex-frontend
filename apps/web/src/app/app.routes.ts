@@ -56,6 +56,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'devkit',
+    title: 'Assistente Devkit IA — PokéVerse OS',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/devkit-agent/devkit-agent-page.component').then(
+        (m) => m.DevkitAgentPageComponent,
+      ),
+  },
+  {
     path: 'museu',
     redirectTo: (activatedRoute) => {
       const regiao = activatedRoute.queryParams['regiao'];

@@ -63,6 +63,8 @@
 }
 
 .hud-popover__footer {
+  display: grid;
+  gap: 0.35rem;
   padding-block-start: var(--pv-space-2);
   border-block-start: 1px solid var(--pv-hud-divider);
 }
