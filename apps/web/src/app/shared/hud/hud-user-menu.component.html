@@ -8,7 +8,7 @@
       aria-controls="pv-user-popover"
       (click)="toggled.emit()"
     >
-      <span>{{ trainer.username }} • ELO {{ trainer.eloRating }}</span>
+      <span>{{ trainer.username }}</span>
       @if (auth.isMfaPending() || !trainer.emailVerifiedAt) {
         <span class="hud-user-alert-dot" aria-label="Ação pendente na conta"></span>
       }
@@ -43,8 +43,7 @@
           <span class="hud-user-card__email">{{ trainer.email }}</span>
         </div>
         <div class="hud-user-card__stats">
-          <span class="hud-user-chip tabular-nums">ELO {{ trainer.eloRating }}</span>
-          <span class="hud-user-chip tabular-nums">{{ trainer.badgesCount }} insígnias</span>
+          <span class="hud-user-chip">{{ trainer.mfaEnabled ? '2FA Ativo' : 'Conta Lab' }}</span>
           <span
             class="hud-user-chip"
             [class.is-ok]="trainer.mfaEnabled"
@@ -57,7 +56,11 @@
 
       <div class="hud-user-actions">
         @if (auth.isMfaPending()) {
-          <button type="button" class="hud-user-action hud-user-action--warn" (click)="openMfaChallenge()">
+          <button
+            type="button"
+            class="hud-user-action hud-user-action--warn"
+            (click)="openMfaChallenge()"
+          >
             Concluir verificação 2FA
           </button>
         } @else {

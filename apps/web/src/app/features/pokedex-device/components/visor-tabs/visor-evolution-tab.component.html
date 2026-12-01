@@ -24,9 +24,7 @@
               loading="lazy"
             />
             <span class="visor-evo-meta">
-              <span class="visor-evo-name">
-                #{{ node.speciesId }} {{ node.displayName }}
-              </span>
+              <span class="visor-evo-name"> #{{ node.speciesId }} {{ node.displayName }} </span>
               <span class="visor-evo-cond">{{ node.conditionText }}</span>
             </span>
           </button>
@@ -89,7 +87,8 @@
         <ul class="visor-chip-list" aria-label="Formas registradas">
           @for (form of forms(); track form.id) {
             <li class="visor-version-tag">
-              {{ form.displayName }}{{ form.isMega ? ' · Mega' : '' }}{{ form.isBattleOnly ? ' · Batalha' : '' }}
+              {{ form.displayName }}{{ form.isMega ? ' · Mega' : ''
+              }}{{ form.isBattleOnly ? ' · Batalha' : '' }}
             </li>
           }
         </ul>

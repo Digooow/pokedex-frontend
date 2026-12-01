@@ -118,10 +118,18 @@
             <div class="calc-inline">
               <button type="button" class="calc-chip" (click)="setAllIvs(31)">IV 31</button>
               <button type="button" class="calc-chip" (click)="setAllIvs(0)">IV 0</button>
-              <button type="button" class="calc-chip" (click)="applyEvPreset('physical')">Atk/Spe</button>
-              <button type="button" class="calc-chip" (click)="applyEvPreset('special')">SpA/Spe</button>
-              <button type="button" class="calc-chip" (click)="applyEvPreset('tank')">Tanque</button>
-              <button type="button" class="calc-chip" (click)="applyEvPreset('zero')">Zerar EV</button>
+              <button type="button" class="calc-chip" (click)="applyEvPreset('physical')">
+                Atk/Spe
+              </button>
+              <button type="button" class="calc-chip" (click)="applyEvPreset('special')">
+                SpA/Spe
+              </button>
+              <button type="button" class="calc-chip" (click)="applyEvPreset('tank')">
+                Tanque
+              </button>
+              <button type="button" class="calc-chip" (click)="applyEvPreset('zero')">
+                Zerar EV
+              </button>
             </div>
           </div>
 
@@ -161,7 +169,10 @@
                 <div class="calc-final">
                   <strong class="calc-final__val tabular-nums">{{ finalVal }}</strong>
                   <span class="calc-final__track" aria-hidden="true">
-                    <span class="calc-final__fill" [style.width.%]="statBarPercent(finalVal)"></span>
+                    <span
+                      class="calc-final__fill"
+                      [style.width.%]="statBarPercent(finalVal)"
+                    ></span>
                   </span>
                 </div>
               </div>

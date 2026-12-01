@@ -17,11 +17,6 @@ export interface CreatedGoogleTrainerRecord {
   readonly emailVerifiedAt: Date | null;
   readonly mfaEnabled: boolean;
   readonly role?: TrainerRole;
-  readonly badgesCount: number;
-  readonly eloRating: number;
-  readonly lastMapId: string;
-  readonly lastX: number;
-  readonly lastY: number;
   readonly createdAt: Date;
 }
 

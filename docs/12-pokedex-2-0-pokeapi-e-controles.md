@@ -2,7 +2,7 @@
 
 ## 1. Motivação e Premissa Visual Inegociável
 
-Nos Passos 2A.1, 2A.2 e 2A.3 da Fase 4B, o BFF NestJS passou a servir `/api/v1/pokedex/catalog/enriched` (1 query na PokéAPI GraphQL v1beta2 + fallback degradado REST), `/api/v1/pokedex/meta/filters` (`7d` + `14d` stale), `/api/v1/pokedex/pokemon/:idOrName/bundle` (agregando `pokemon` + `pokemon-species` + `evolution-chain` + matriz defensiva `0x..4x` calculada no servidor), `/encounters`, `/forms` e as rotas enciclopédicas paginadas + detalhe `/:idOrName` (`/moves`, `/abilities`, `/items`, `/berries`, `/regions`, `/pokedexes`, `/locations`, `/egg-groups`, `/growth-rates`, `/natures` e `/types`) com cache Redis (`22/51` recursos ativos no BFF). No **Passo 2B.1**, o front-end Angular passou a consumir `/bundle` (com fallback transparente para `/pokemon/:idOrName` e PokéAPI direta) e cargas lazy por aba (`/forms`, `/encounters`, `/moves/:idOrName`, `/abilities/:idOrName`) nas **5 abas internas do Visor LCD** com navegação por clique, teclado e D-Pad `◀`/`▶`; no próximo passo (**2B.2**), seguem os filtros combinados no painel esquerdo, comparador 1v1, Enciclopédia Global, espectrograma Web Audio e Holocron, antes dos módulos futuros (**Museu expandido, Overworld, Team Builder, Mini-Games e Simulador de Batalha**).
+Nos Passos 2A.1, 2A.2 e 2A.3 da Fase 4B, o BFF NestJS passou a servir `/api/v1/pokedex/catalog/enriched` (1 query na PokéAPI GraphQL v1beta2 + fallback degradado REST), `/api/v1/pokedex/meta/filters` (`7d` + `14d` stale), `/api/v1/pokedex/pokemon/:idOrName/bundle` (agregando `pokemon` + `pokemon-species` + `evolution-chain` + matriz defensiva `0x..4x` calculada no servidor), `/encounters`, `/forms` e as rotas enciclopédicas paginadas + detalhe `/:idOrName` (`/moves`, `/abilities`, `/items`, `/berries`, `/regions`, `/pokedexes`, `/locations`, `/egg-groups`, `/growth-rates`, `/natures` e `/types`) com cache Redis (`22/51` recursos ativos no BFF). Em seguida, o front-end Angular passou a consumir `/bundle`, cargas lazy por aba, filtros combinados, Comparador 1v1, Calculadora de Atributos/Dano, Enciclopédia + Atlas das Regiões, espectrograma Web Audio e Holocron 3D Babylon.js 9 diretamente no visor.
 
 ### Restrição Absoluta de Hardware (Aparência Física Preservada)
 
@@ -75,26 +75,26 @@ A PokéAPI v2 expõe **`51` endpoints raiz** no diretório `/api/v2/` (auditados
 
 | Endpoint (`GET`) | O que Entrega | Uso Direto na Plataforma |
 | :--- | :--- | :--- |
-| **`/type/{id ou nome}`** | `damage_relations` (`double_damage_from/to`, `half_damage_from/to`, `no_damage_from/to`), sprites de insígnia e Pokémon/golpes do tipo | Cálculo de fraquezas `0x..4x`, analisador de sinergia do time e motor de dano na Batalha |
-| **`/move/{id ou nome}`** | `power`, `accuracy`, `pp`, `priority`, `damage_class` (physical/special/status), `meta` (*ailment, crit_rate, drain, healing, flinch_chance, min_hits..max_hits*), `stat_changes` | Tooltip técnico de golpe, regras no Team Builder e execução turno-a-turno no servidor NestJS |
-| **`/ability/{id ou nome}`** | `effect_entries`, `flavor_text_entries`, `is_main_series`, lista de Pokémon | Explicação detalhada das habilidades na Pokédex 2.0 e efeitos passivos na Arena |
-| **`/nature/{id ou nome}`** | `increased_stat` (`+10%`), `decreased_stat` (`-10%`), sabores favoritos (*likes/hates_flavor*) | Modificadores exatos no Team Builder competitivo |
-| **`/stat/{id ou nome}`** | Metadados dos atributos (`hp`, `attack`, `defense`, `special-attack`, `special-defense`, `speed`, `accuracy`, `evasion`) | Rótulos localizados e validação de fórmulas de stats |
-| **`/item/{id ou nome}`** & **`/item-category/{id}`** | Itens seguráveis em batalha (*Leftovers*, *Choice Band*, *Focus Sash*), Pokébolas, pedras evolutivas, preços, sprites e efeitos | Escolha de `heldItem` no Team Builder, exibição de `held_items` na Pokédex e drops/loja no Overworld |
-| **`/characteristic/{id}`** | Pistas de qual IV é o maior do Pokémon conforme o resto por 5 | Detalhes extras no inspetor competitivo / perfil de Pokémon |
+| **`/type/{id ou nome}`** | `damage_relations` (`double_damage_from/to`, `half_damage_from/to`, `no_damage_from/to`), metadados e Pokémon/golpes do tipo | Cálculo de fraquezas `0x..4x`, Comparador 1v1 e Calculadora de Dano na Pokédex |
+| **`/move/{id ou nome}`** | `power`, `accuracy`, `pp`, `priority`, `damage_class` (physical/special/status), `meta`, `stat_changes` | Aba Golpes, Enciclopédia e Calculadora 1v1 na Pokédex |
+| **`/ability/{id ou nome}`** | `effect_entries`, `flavor_text_entries`, `is_main_series`, lista de Pokémon | Explicação detalhada das habilidades na Pokédex e Enciclopédia |
+| **`/nature/{id ou nome}`** | `increased_stat` (`+10%`), `decreased_stat` (`-10%`), sabores favoritos | Calculadora de Atributos (`25` naturezas) e Enciclopédia |
+| **`/stat/{id ou nome}`** | Metadados dos atributos (`hp`, `attack`, `defense`, `special-attack`, `special-defense`, `speed`, `accuracy`, `evasion`) | Rótulos localizados e fórmulas de stats na Calculadora |
+| **`/item/{id ou nome}`** & **`/item-category/{id}`** | Itens (*Leftovers*, *Choice Band*, *Focus Sash*), Pokébolas, pedras evolutivas, preços, sprites e efeitos | Enciclopédia de Itens, calculadora e exibição de `held_items` na Pokédex |
+| **`/characteristic/{id}`** | Pistas de qual IV é o maior do Pokémon conforme o resto por 5 | Metadados de cálculo/IV na referência técnica |
 
-### 3.3. Endpoints de Mundo, Regiões e Linha do Tempo (Museu & Mini-Games)
+### 3.3. Endpoints de Mundo, Regiões e Linha do Tempo (Enciclopédia & Atlas)
 
 | Endpoint (`GET`) | O que Entrega | Uso Direto na Plataforma |
 | :--- | :--- | :--- |
-| **`/region/{id ou nome}`** | As regiões (`kanto` .. `paldea`), suas localizações, geração principal e Pokédexes regionais | Atlas interativo do Museu das Regiões |
-| **`/pokedex/{id ou nome}`** | Entradas numeradas por Pokédex regional (*kanto*, *hoenn*, *sinnoh*, etc.) | Filtro por região dentro do catálogo e quizzes do Museu |
-| **`/generation/{id ou nome}`** | Pokémon, movimentos, tipos e versões introduzidos em cada geração (`I` a `IX`) | Filtros rápidos pelas 10 teclas inferiores (Modo Sistema) e Linha do Tempo do Museu |
-| **`/version/{id}`** & **`/version-group/{id}`** | Jogos específicos (*Red, Blue, Crystal, Emerald, Platinum, Scarlet, Violet*) | Ficha histórica dos jogos no Museu e tag de versões nos encontros/golpes |
-| **`/location/{id}`** & **`/location-area/{id}`** | Áreas exatas e taxas de encontro por método (`walk`, `surf`, `old-rod`, etc.) | Enciclopédia de rotas e spawns temáticos |
-| **`/pokemon-color/{id}`**, **`/pokemon-shape/{id}`**, **`/pokemon-habitat/{id}`** | Classificação por cor predominante, silhueta corporal e bioma | Filtros visuais avançados e dicas no mini-game *"Quem é esse Pokémon?"* |
-| **`/growth-rate/{id}`** & **`/egg-group/{id}`** | Curvas de XP por nível e compatibilidade de cruzamento (*breeding*) | Simulador de progressão/nível e fichas avançadas da Pokédex |
-| **`/berry/{id}`** & **`/contest-type/{id}`** | Frutas (*Oran*, *Sitrus*, *Lum Berry*), sabores e efeitos em batalha/contest | Itens consumíveis no Simulador de Batalha e mecânicas de *Game Corner* / Overworld |
+| **`/region/{id ou nome}`** | As regiões (`kanto` .. `paldea`), suas localizações, geração principal e Pokédexes regionais | Atlas das Regiões dentro da Enciclopédia |
+| **`/pokedex/{id ou nome}`** | Entradas numeradas por Pokédex regional (*kanto*, *hoenn*, *sinnoh*, etc.) | Filtro por região dentro do catálogo e inspetor do Atlas |
+| **`/generation/{id ou nome}`** | Pokémon, movimentos, tipos e versões introduzidos em cada geração (`I` a `IX`) | Filtros na Pokédex e Linha do Tempo das gerações |
+| **`/version/{id}`** & **`/version-group/{id}`** | Jogos canônicos (*Red, Blue, Crystal, Emerald, Platinum, Scarlet, Violet*) | Ficha histórica no Atlas das Regiões e tag de versões nos encontros/golpes |
+| **`/location/{id}`** & **`/location-area/{id}`** | Áreas exatas e taxas de encontro por método (`walk`, `surf`, `old-rod`, etc.) | Enciclopédia de localidades e aba Mapa |
+| **`/pokemon-color/{id}`**, **`/pokemon-shape/{id}`**, **`/pokemon-habitat/{id}`** | Classificação por cor predominante, silhueta corporal e bioma | Filtros visuais por atributo/habitat na Pokédex |
+| **`/growth-rate/{id}`** & **`/egg-group/{id}`** | Curvas de XP por nível e compatibilidade de cruzamento (*breeding*) | Simulador de nível/stats e filtro por Egg Group |
+| **`/berry/{id}`** & **`/contest-type/{id}`** | Frutas (*Oran*, *Sitrus*, *Lum Berry*), sabores e efeitos | Catálogo de Berries na Enciclopédia e filtros |
 
 *(Nota sobre idioma: vários endpoints trazem campos `names` e `flavor_text_entries` com `language.name`, priorizando `"en"` e traduções disponíveis via fallback controlado; nomes técnicos de combate e UI são normalizados e mapeados para PT-BR onde aplicável em `packages/shared`.)*
 
@@ -111,12 +111,12 @@ Abaixo está o mapeamento exato de todas as propriedades auditadas nos JSONs de 
 - **Tipagem e Habilidades:** `types` (1 ou 2 tipos + `past_types`), `abilities` (`ability.name`, `slot` e booleano **`is_hidden`** + `past_abilities`).
 - **Áudio Oficial (`cries`):**
   - `cries.latest`: URL direta em `.ogg` do grito atual;
-  - `cries.legacy`: URL do som clássico 8-bit/portátil retrô (ideal para o *Modo Clássico / Mini-Game Auditivo*!).
+  - `cries.legacy`: URL do som clássico 8-bit/portátil retrô (reproduzido no Holocron + espectrograma Web Audio).
 - **Biblioteca Completa de Imagens (`sprites`):**
   - Padrão plano: `front_default`, `back_default`, `front_shiny`, `back_shiny` + variantes femininas (`front_female`, `back_female`, `front_shiny_female`, `back_shiny_female`);
   - `sprites.other.official-artwork` (`front_default`, `front_shiny`);
   - `sprites.other.home` (`front_default`, `front_shiny`, variantes femininas — renders estilo 3D suave);
-  - `sprites.other.showdown` (GIFs **animados** frente/costas normal e shiny — perfeitos para animar o Pokémon vivo no visor LCD e na Arena!);
+  - `sprites.other.showdown` (GIFs **animados** frente/costas normal e shiny no visor LCD e modo `BALANCED`/`ULTRA`);
   - `sprites.other.dream_world` (ilustrações vetoriais SVG);
   - `sprites.versions` (`generation-i` até `generation-ix`, incluindo sprites animados de Gen V Black/White e clássicos de Game Boy).
 - **Combate, Captura e Variantes:**
@@ -152,8 +152,8 @@ Após a publicação oficial da infraestrutura (saindo do GitHub Pages), a **pri
 ### 6.1. Foco da Interface & Upgrade Visual/Motor Gráfico
 
 - **Restauração Fiel no Angular:** aplicar a Regra Zero do [AGENTS.md](../AGENTS.md) mantendo integralmente a anatomia 3D skeuomórfica, iluminação `--luz-x/--luz-y`, materiais OKLCH, dobradiça e os 10 botões iluminados originalmente criados em `index.html` + `css/style.css` (Fase 0, já removida por desuso após migração) dentro de `apps/web/src/app/features/pokedex-device/`.
-- **Evolução Gráfica & Animações:** integrar **Three.js + WebGL2/Shaders + GSAP + Web Audio API** para adicionar animações fluidas, efeitos de câmera/visor holográfico elemental, partículas temáticas e espectro sonoro dos *cries*, respeitando sempre a detecção de hardware e o fallback `LITE`.
-- **Shell Focada no Produto:** enquanto o foco principal estiver na Enciclopédia/Pokédex, as rotas futuras de jogo (Vila Central, Arcade, Battle Frontier) permanecem visíveis no Dock com cadeado `[pvRequiresTrainer]` e tela *Em Construção* (`UnderConstructionComponent`) até sua entrega dedicada na Fase 6.
+- **Motor 3D & Áudio:** **Babylon.js 9 + WebGL2 + DRACOLoader + Web Audio API** no Holocron 3D, respeitando sempre a detecção de hardware e o fallback `LITE`.
+- **Escopo Exclusivo Pokédex:** este repositório concentra-se inteiramente na Pokédex, Holocron, Comparador, Calculadora, Enciclopédia e Atlas das Regiões (com experimentos de conta BFF/OAuth/2FA/Redis/Kafka). Módulos de jogo vivem no repositório [`covenant`](../../covenant/README.md).
 
 ### 6.2. Novas Fontes de Dados Multimídia (Além dos 51 Endpoints da PokéAPI)
 

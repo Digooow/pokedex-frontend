@@ -1,7 +1,6 @@
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import type { TelemetryMetricsPort } from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import type { RedisService } from '../../infra/redis.service';
 import {
@@ -44,10 +43,6 @@ describe('PokeApiHttpCacheClient', () => {
 
   it('caches upstream JSON with primary, stale, and alias keys and deduplicates inflight requests', async () => {
     const { setJsonEx, redis } = createRedisMemoryMock();
-    const recordCacheOutcome = jest.fn();
-    const telemetry = {
-      recordCacheOutcome,
-    } as unknown as TelemetryMetricsPort;
 
     const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
       Promise.resolve(
@@ -62,7 +57,6 @@ describe('PokeApiHttpCacheClient', () => {
       redis,
       createConfigMock(),
       new StructuredLoggerService(),
-      telemetry,
     );
 
     const options = {
@@ -104,8 +98,6 @@ describe('PokeApiHttpCacheClient', () => {
     const hit = await client.fetchCachedJson(options);
     expect(hit.cache).toBe('hit');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(recordCacheOutcome).toHaveBeenCalledWith('miss');
-    expect(recordCacheOutcome).toHaveBeenCalledWith('hit');
   });
 
   it('does not open Circuit Breaker on 404 responses and opens after 3 consecutive upstream errors', async () => {
@@ -155,7 +147,6 @@ describe('PokeApiHttpCacheClient', () => {
             staleTtlSec: CACHE_STALE_TTL_7D_SEC,
             notFoundMessage: 'Missing',
             parse: parseId,
-            recordMetrics: false,
           })
           .then((res) => res.data),
     });

@@ -31,21 +31,22 @@
       } @else if (overview.status === 'error') {
         <div class="sec-panel">
           <p class="sec-msg sec-msg--error" role="alert">{{ overview.message }}</p>
-          <button type="button" class="sec-btn" (click)="iam.loadOverview()">Tentar novamente</button>
+          <button type="button" class="sec-btn" (click)="iam.loadOverview()">
+            Tentar novamente
+          </button>
         </div>
       } @else if (overview.status === 'ready') {
         @let data = overview.data;
         @let totp = iam.totpState();
 
         <section class="sec-panel" aria-labelledby="pv-totp-heading">
-          <h3 id="pv-totp-heading" class="sec-panel__title">
-            Authenticator App (TOTP RFC 6238)
-          </h3>
+          <h3 id="pv-totp-heading" class="sec-panel__title">Authenticator App (TOTP RFC 6238)</h3>
 
           @if (!data.mfaEnabled) {
             @if (totp.status === 'idle' || totp.status === 'error') {
               <p class="sec-muted">
-                Proteja sua conta com códigos TOTP de 6 dígitos (Google Authenticator, 1Password, Authy) e 8 códigos de backup de uso único.
+                Proteja sua conta com códigos TOTP de 6 dígitos (Google Authenticator, 1Password,
+                Authy) e 8 códigos de backup de uso único.
               </p>
               <button
                 type="button"
@@ -72,7 +73,9 @@
                 </div>
               </div>
               <form class="sec-inline-form" (submit)="onEnableTotp($event)">
-                <label for="pv-totp-enable-code" class="visually-hidden">Código TOTP de 6 dígitos</label>
+                <label for="pv-totp-enable-code" class="visually-hidden"
+                  >Código TOTP de 6 dígitos</label
+                >
                 <input
                   id="pv-totp-enable-code"
                   type="text"
@@ -96,7 +99,9 @@
           } @else {
             <p class="sec-pill-ok">2FA TOTP ativo e protegido por AES-256-GCM</p>
             <form class="sec-inline-form" (submit)="onDisableTotp($event)">
-              <label for="pv-totp-disable" class="visually-hidden">Senha atual ou código TOTP/backup</label>
+              <label for="pv-totp-disable" class="visually-hidden"
+                >Senha atual ou código TOTP/backup</label
+              >
               <input
                 id="pv-totp-disable"
                 type="password"
@@ -106,11 +111,7 @@
                 (input)="onInputChange('disableCredential', $event)"
                 required
               />
-              <button
-                type="submit"
-                class="sec-btn"
-                [disabled]="iam.busyAction() !== null"
-              >
+              <button type="submit" class="sec-btn" [disabled]="iam.busyAction() !== null">
                 Desativar 2FA
               </button>
             </form>
@@ -123,7 +124,9 @@
               </p>
               <ul class="sec-backup-grid tabular-nums">
                 @for (code of totp.backupCodes; track code) {
-                  <li><code>{{ code }}</code></li>
+                  <li>
+                    <code>{{ code }}</code>
+                  </li>
                 }
               </ul>
               <button type="button" class="sec-btn" (click)="copyBackupCodes(totp.backupCodes)">
@@ -182,7 +185,9 @@
           <h3 id="pv-google-heading" class="sec-panel__title">Conta Google (OAuth 2.0 PKCE)</h3>
           @if (data.providers.googleLinked) {
             <div class="sec-list__item">
-              <span>Vinculada: <strong>{{ data.providers.googleEmail }}</strong></span>
+              <span
+                >Vinculada: <strong>{{ data.providers.googleEmail }}</strong></span
+              >
               <button
                 type="button"
                 class="sec-btn"
@@ -198,7 +203,8 @@
             </button>
           } @else {
             <p class="sec-muted">
-              Defina <code>GOOGLE_CLIENT_ID</code> e <code>GOOGLE_CLIENT_SECRET</code> no <code>.env</code> para habilitar login/vínculo OIDC com Google.
+              Defina <code>GOOGLE_CLIENT_ID</code> e <code>GOOGLE_CLIENT_SECRET</code> no
+              <code>.env</code> para habilitar login/vínculo OIDC com Google.
             </p>
           }
         </section>
@@ -245,7 +251,8 @@
         <section class="sec-panel" aria-labelledby="pv-lgpd-heading">
           <h3 id="pv-lgpd-heading" class="sec-panel__title">Privacidade e Dados (LGPD)</h3>
           <p class="sec-muted">
-            Exporte uma cópia legível dos seus dados de Treinador, vínculos e slots salvos, ajuste preferências de cookies ou elimine sua conta.
+            Exporte uma cópia legível dos seus dados de Treinador, vínculos e slots salvos, ajuste
+            preferências de cookies ou elimine sua conta.
           </p>
           <div class="sec-inline-form">
             <button
@@ -273,7 +280,8 @@
           @if (confirmingDelete()) {
             <div class="sec-danger-box" role="alert">
               <p class="sec-muted">
-                Esta ação é irreversível: sua conta, sessões, Passkeys e slots salvos serão eliminados permanentemente.
+                Esta ação é irreversível: sua conta, sessões, Passkeys e slots salvos serão
+                eliminados permanentemente.
               </p>
               <div class="sec-inline-form">
                 <button

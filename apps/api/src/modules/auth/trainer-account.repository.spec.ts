@@ -36,11 +36,6 @@ describe('TrainerAccountRepository (Prisma isolation, P2002/P2025, OutboxStatus 
       emailVerifiedAt: null,
       mfaEnabled: false,
       passwordHash: 'argon2-hash',
-      badgesCount: 0,
-      eloRating: 1000,
-      lastMapId: 'pokeverse-town',
-      lastX: 400,
-      lastY: 320,
       createdAt: now,
     };
 

@@ -1,10 +1,4 @@
 import { Injectable, LoggerService } from '@nestjs/common';
-import {
-  SeverityNumber,
-  isSpanContextValid,
-  logs,
-  trace,
-} from '@opentelemetry/api';
 
 export type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
@@ -39,13 +33,6 @@ const AUTH_HEADER_PAIR_PATTERN =
 const SENSITIVE_QUERY_PATTERN =
   /([?&](?:code|state|token|access_token|id_token|refresh_token|password|secret|otp|otpCode|api_key|apikey)=)([^&#\s]+)/gi;
 const MAX_LOG_DEPTH = 4;
-
-const OTEL_SEVERITY_MAP: Readonly<Record<LogLevel, SeverityNumber>> = {
-  debug: SeverityNumber.DEBUG,
-  info: SeverityNumber.INFO,
-  warn: SeverityNumber.WARN,
-  error: SeverityNumber.ERROR,
-};
 
 export function redactSensitiveText(raw: string): string {
   return raw
@@ -83,33 +70,6 @@ export function sanitizeLogValue(value: unknown, depth = 0): unknown {
   return sanitized;
 }
 
-function resolveTraceIds(meta?: LogEmitMeta): {
-  readonly traceId: string | null;
-  readonly spanId: string | null;
-} {
-  const activeCtx = trace.getActiveSpan()?.spanContext();
-  const validActive =
-    activeCtx && isSpanContextValid(activeCtx) ? activeCtx : null;
-  return {
-    traceId: meta?.traceId ?? validActive?.traceId ?? null,
-    spanId: meta?.spanId ?? validActive?.spanId ?? null,
-  };
-}
-
-function buildOtelLogAttributes(
-  serviceName: string,
-  traceId: string | null,
-  spanId: string | null,
-  meta?: LogEmitMeta,
-): Record<string, string> {
-  const attrs: Record<string, string> = { 'service.name': serviceName };
-  if (meta?.context) attrs['context'] = meta.context;
-  if (meta?.errorCode) attrs['error_code'] = meta.errorCode;
-  if (traceId) attrs['trace_id'] = traceId;
-  if (spanId) attrs['span_id'] = spanId;
-  return attrs;
-}
-
 @Injectable()
 export class StructuredLoggerService implements LoggerService {
   private readonly serviceName = 'pokeverse-api';
@@ -139,7 +99,6 @@ export class StructuredLoggerService implements LoggerService {
   }
 
   private emit(level: LogLevel, message: unknown, meta?: LogEmitMeta): void {
-    const ids = resolveTraceIds(meta);
     const sanitized = sanitizeLogValue(message);
     const serializedMessage =
       typeof sanitized === 'string'
@@ -150,24 +109,12 @@ export class StructuredLoggerService implements LoggerService {
       timestamp: new Date().toISOString(),
       level,
       service_name: this.serviceName,
-      trace_id: ids.traceId,
-      span_id: ids.spanId,
+      trace_id: meta?.traceId ?? null,
+      span_id: meta?.spanId ?? null,
       error_code: meta?.errorCode ?? null,
       message: serializedMessage,
       ...(meta?.context ? { context: meta.context } : {}),
     };
-
-    logs.getLogger(this.serviceName).emit({
-      severityNumber: OTEL_SEVERITY_MAP[level],
-      severityText: level.toUpperCase(),
-      body: serializedMessage,
-      attributes: buildOtelLogAttributes(
-        this.serviceName,
-        ids.traceId,
-        ids.spanId,
-        meta,
-      ),
-    });
 
     const line = `${JSON.stringify(payload)}\n`;
     if (level === 'error') {

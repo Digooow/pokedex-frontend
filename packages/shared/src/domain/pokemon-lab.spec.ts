@@ -52,7 +52,7 @@ describe('PokéAPI v2 51-endpoint catalog and Advanced Query Engine', () => {
       category: 'combat-mechanics',
       cachePolicy: 'lazy-tab-24h',
       implementedInBff: true,
-      targetFeature: 'Pokedex Visor & Battle Engine',
+      targetFeature: 'Pokedex Visor & Encyclopedia',
     });
     expect(POKEAPI_V2_ENDPOINTS[50]).toEqual({
       key: 'pokemon-sprites-matrix',

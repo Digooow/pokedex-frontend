@@ -46,7 +46,11 @@
         @if (mode() === 'mfa-challenge') {
           <div class="auth-field">
             <label for="pv-auth-otp" class="auth-field__label">
-              {{ useBackupCode() ? 'Código de Backup (8 caracteres)' : 'Código do Authenticator App (6 dígitos)' }}
+              {{
+                useBackupCode()
+                  ? 'Código de Backup (8 caracteres)'
+                  : 'Código do Authenticator App (6 dígitos)'
+              }}
             </label>
             <input
               id="pv-auth-otp"
@@ -137,7 +141,11 @@
             </div>
           }
 
-          @if (mode() === 'login' || mode() === 'register' || (mode() === 'forgot' && resetCodeRequested())) {
+          @if (
+            mode() === 'login' ||
+            mode() === 'register' ||
+            (mode() === 'forgot' && resetCodeRequested())
+          ) {
             <div class="auth-field">
               <label for="pv-auth-password" class="auth-field__label">
                 {{ mode() === 'forgot' ? 'Nova Senha' : 'Senha' }}
@@ -153,7 +161,11 @@
                 [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
                 required
                 [attr.aria-invalid]="activeErrorMessage() !== null"
-                [attr.aria-describedby]="mode() === 'register' || mode() === 'forgot' ? 'pv-auth-pwd-hint pv-auth-error' : 'pv-auth-error'"
+                [attr.aria-describedby]="
+                  mode() === 'register' || mode() === 'forgot'
+                    ? 'pv-auth-pwd-hint pv-auth-error'
+                    : 'pv-auth-error'
+                "
                 (input)="onInputChange('password', $event)"
               />
             </div>
@@ -171,11 +183,21 @@
               <button type="button" class="auth-links__btn" (click)="resetCodeRequested.set(true)">
                 Já tenho o código OTP
               </button>
-              <button type="button" class="auth-links__btn" (click)="onRequestForgotOtp()" [disabled]="isSubmitting()">
+              <button
+                type="button"
+                class="auth-links__btn"
+                (click)="onRequestForgotOtp()"
+                [disabled]="isSubmitting()"
+              >
                 Enviar / reenviar código OTP
               </button>
             } @else if (mode() === 'verify-email') {
-              <button type="button" class="auth-links__btn" (click)="onResendVerificationOtp()" [disabled]="isSubmitting()">
+              <button
+                type="button"
+                class="auth-links__btn"
+                (click)="onResendVerificationOtp()"
+                [disabled]="isSubmitting()"
+              >
                 Reenviar código de verificação
               </button>
             }
@@ -239,7 +261,13 @@
             autofocus
             (click)="mode() === 'mfa-challenge' ? auth.logout() : auth.dismissVisitorPrompt()"
           >
-            {{ mode() === 'mfa-challenge' ? 'Cancelar Sessão' : auth.isAuthenticated() ? 'Fechar' : 'Continuar como Visitante' }}
+            {{
+              mode() === 'mfa-challenge'
+                ? 'Cancelar Sessão'
+                : auth.isAuthenticated()
+                  ? 'Fechar'
+                  : 'Continuar como Visitante'
+            }}
           </button>
         </div>
       </form>

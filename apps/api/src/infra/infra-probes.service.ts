@@ -1,16 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Injectable } from '@nestjs/common';
 import {
   type DependencyStatus,
   HEALTH_PROBE_TIMEOUT_MS,
   POSTGRES_PROBE_TIMEOUT_MS,
 } from '@pokeverse/shared';
-import type { ApiEnvConfig } from '../config/env.schema';
 import { KafkaService } from './kafka.service';
-import {
-  OBJECT_STORAGE_PORT,
-  type ObjectStoragePort,
-} from './object-storage.port';
 import { PrismaService } from './prisma.service';
 import { RedisService } from './redis.service';
 
@@ -18,35 +12,24 @@ export interface ReadinessChecks {
   readonly postgres: DependencyStatus;
   readonly redis: DependencyStatus;
   readonly kafka: DependencyStatus;
-  readonly s3: DependencyStatus;
 }
 
 @Injectable()
 export class InfraProbesService {
-  private readonly romBucket: string;
-  private readonly savesBucket: string;
-
   constructor(
-    config: ConfigService<ApiEnvConfig, true>,
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly kafka: KafkaService,
-    @Inject(OBJECT_STORAGE_PORT)
-    private readonly objectStorage: ObjectStoragePort,
-  ) {
-    this.romBucket = config.get('S3_BUCKET_ROMS', { infer: true });
-    this.savesBucket = config.get('S3_BUCKET_SAVES', { infer: true });
-  }
+  ) {}
 
   async checkAll(): Promise<ReadinessChecks> {
-    const [postgres, redis, kafka, s3] = await Promise.all([
+    const [postgres, redis, kafka] = await Promise.all([
       this.checkPostgres(),
       this.checkRedis(),
       this.checkKafka(),
-      this.checkS3(),
     ]);
 
-    return { postgres, redis, kafka, s3 };
+    return { postgres, redis, kafka };
   }
 
   checkPostgres(): Promise<DependencyStatus> {
@@ -75,23 +58,6 @@ export class InfraProbesService {
         throw new Error('Zero active brokers reported by cluster');
       }
     });
-  }
-
-  checkS3(): Promise<DependencyStatus> {
-    if (!this.objectStorage.isEnabled()) {
-      return Promise.resolve({
-        status: 'up',
-        latencyMs: 0,
-        detail: 'disabled',
-      });
-    }
-
-    return this.measureProbe('S3 object storage unreachable', () =>
-      this.objectStorage.verifyBucketsReachable(
-        [this.romBucket, this.savesBucket],
-        HEALTH_PROBE_TIMEOUT_MS,
-      ),
-    );
   }
 
   private async measureProbe(

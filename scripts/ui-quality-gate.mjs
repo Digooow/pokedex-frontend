@@ -213,11 +213,6 @@ function buildAuthSessionPayload(authenticated) {
       emailVerifiedAt: new Date().toISOString(),
       mfaEnabled: false,
       hasPassword: true,
-      badgesCount: 0,
-      eloRating: 1000,
-      lastMapId: 'pokeverse-town',
-      lastX: 400,
-      lastY: 320,
       createdAt: new Date().toISOString(),
     },
   };

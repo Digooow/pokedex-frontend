@@ -63,7 +63,7 @@ Todo código novo ou refatorado neste repositório DEVE obedecer estritamente ao
 7. **Shift-Left, SoC & Repositórios Isolados ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)):**
    - **Controllers puros & Infraestrutura subordinada ao Domínio:** Controllers apenas validam entrada na borda (`ZodValidationPipe`), chamam Services de negócio e retornam status codes HTTP; nenhuma regra de negócio existe em Controllers.
    - **Repositórios Isolados:** consultas diretas via Prisma (`select`, joins `include`, transações) não devem poluir Services de negócio — isole o acesso a dados em Repositórios/Adaptadores dedicados.
-   - **Backend Stateless & Arquivos em MinIO/S3:** sessões/OTPs/contadores transitórios vivem no Redis; imagens, ROMs e saves pesados trafegam exclusivamente via URLs geradas no MinIO/S3, nunca armazenados como blobs no PostgreSQL.
+   - **Backend Stateless:** sessões, OTPs, contadores transitórios e cache da PokéAPI vivem no Redis, sem estado em memória por processo e sem blobs pesados no PostgreSQL.
 8. **Performance SQL & Paginação Obrigatória (Zero N+1):**
    - **Tolerância zero para N+1:** buscas relacionais usam inclusões/joins nativos do Prisma em uma única ida ao banco, com projeção estrita (`select`) e índices planejados.
    - **Paginação desde a v1:** todo endpoint REST de listagem exige paginação obrigatória (`limit`/`offset` com teto validado no DTO, ou cursor/keyset para rankings/feeds).

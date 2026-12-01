@@ -1,8 +1,4 @@
-<section
-  class="holocron-stage"
-  [class.is-compact]="compact()"
-  aria-label="Projetor holográfico"
->
+<section class="holocron-stage" [class.is-compact]="compact()" aria-label="Projetor holográfico">
   <div class="holocron-stage__viewport">
     <span class="holocron-stage__mode">{{ renderModeLabel() }}</span>
     @if (canUseWebGl() && mediaState().kind === 'loading') {

@@ -46,11 +46,6 @@ describe('MfaTotpService (RFC 6238, AES-256-GCM, 8 backup codes & anti-replay)',
       mfaEnabled: false,
       totpSecretEncrypted: null as string | null,
       passwordHash: 'hash',
-      badgesCount: 0,
-      eloRating: 1000,
-      lastMapId: 'pokeverse-town',
-      lastX: 400,
-      lastY: 320,
       createdAt: new Date(),
     };
     const backupCodesDb: Array<{

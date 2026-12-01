@@ -24,11 +24,7 @@
 
     <div class="hud-topbar__center">
       @if (ticker.activeNotification(); as liveEvent) {
-        <p
-          class="hud-ticker"
-          [class.is-exiting]="ticker.notificationExiting()"
-          aria-live="polite"
-        >
+        <p class="hud-ticker" [class.is-exiting]="ticker.notificationExiting()" aria-live="polite">
           <span class="hud-ticker__dot" aria-hidden="true"></span>
           <span class="hud-ticker__text">{{ liveEvent.summary }}</span>
         </p>

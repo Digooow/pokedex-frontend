@@ -215,7 +215,6 @@ export class PokedexEncyclopediaService {
       staleTtlSec: 0,
       notFoundMessage: `Lista ${resource} não encontrada na PokéAPI.`,
       parse: (raw) => PokeApiCatalogResponseSchema.parse(raw),
-      recordMetrics: false,
     });
     return mapNamedResourceEntries(rawCatalog.data.results);
   }
@@ -233,7 +232,6 @@ export class PokedexEncyclopediaService {
       staleTtlSec: 0,
       notFoundMessage,
       parse: (raw) => raw,
-      recordMetrics: false,
     });
     return result.data;
   }

@@ -1,10 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  OnModuleDestroy,
-  OnModuleInit,
-  Optional,
-} from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { KAFKA_TOPICS } from '@pokeverse/shared';
 import {
@@ -17,10 +11,6 @@ import {
 } from 'kafkajs';
 import type { ApiEnvConfig } from '../config/env.schema';
 import { StructuredLoggerService } from '../common/telemetry/structured-logger.service';
-import {
-  TELEMETRY_METRICS_PORT,
-  type TelemetryMetricsPort,
-} from '../common/telemetry/telemetry.port';
 
 function normalizePem(raw: string): string | undefined {
   const trimmed = raw.trim();
@@ -100,9 +90,6 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   constructor(
     config: ConfigService<ApiEnvConfig, true>,
     private readonly logger: StructuredLoggerService,
-    @Optional()
-    @Inject(TELEMETRY_METRICS_PORT)
-    private readonly telemetry?: TelemetryMetricsPort,
   ) {
     this.replicationFactor = config.get('KAFKA_REPLICATION_FACTOR', {
       infer: true,
@@ -173,38 +160,21 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
     payload: unknown,
     headers?: Record<string, string>,
   ): Promise<void> {
-    const execute = async () => {
-      if (!this.producerConnected) {
-        await this.producer.connect();
-        this.producerConnected = true;
-      }
-
-      await this.producer.send({
-        topic,
-        messages: [
-          {
-            key,
-            value: JSON.stringify(payload),
-            headers,
-          },
-        ],
-      });
-      this.telemetry?.recordKafkaPublish(topic, topic === KAFKA_TOPICS.DLQ);
-    };
-
-    if (!this.telemetry) {
-      await execute();
-      return;
+    if (!this.producerConnected) {
+      await this.producer.connect();
+      this.producerConnected = true;
     }
 
-    await this.telemetry.withSpan(
-      'kafka.publish',
-      {
-        'messaging.system': 'kafka',
-        'messaging.destination.name': topic,
-      },
-      execute,
-    );
+    await this.producer.send({
+      topic,
+      messages: [
+        {
+          key,
+          value: JSON.stringify(payload),
+          headers,
+        },
+      ],
+    });
   }
 
   async publishDlq(

@@ -7,7 +7,6 @@ export * from './schemas/pokedex.schemas';
 export * from './schemas/pokedex-bundle.schemas';
 export * from './schemas/pokedex-details.schemas';
 export * from './schemas/rbac.schemas';
-export * from './schemas/telemetry.schemas';
 export * from './domain/pokeapi-endpoints';
 export * from './domain/pokedex-search';
 export * from './domain/pokemon-lab';

@@ -1,7 +1,6 @@
 @layer reset, base, components, utilities;
 
 :root {
-
   --pv-canvas: oklch(14% 0.025 255);
   --pv-surface: oklch(19% 0.028 255 / 0.9);
   --pv-surface-solid: oklch(20% 0.026 255);
@@ -78,24 +77,14 @@
   --pv-hud-pill-bg: rgba(30, 41, 59, 0.85);
   --pv-hud-pill-bg-hover: #334155;
   --pv-hud-pill-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.35),
-    0 2px 0 rgba(2, 6, 23, 0.78),
-    0 4px 10px rgba(2, 6, 23, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(2, 6, 23, 0.35),
+    0 2px 0 rgba(2, 6, 23, 0.78), 0 4px 10px rgba(2, 6, 23, 0.35);
   --pv-hud-pill-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(2, 6, 23, 0.3),
-    0 2px 0 rgba(2, 6, 23, 0.78),
-    0 6px 14px rgba(2, 6, 23, 0.42);
-  --pv-hud-pill-shadow-active:
-    inset 0 2px 5px rgba(0, 0, 0, 0.68),
-    0 0 0 rgba(2, 6, 23, 0.78);
-  --pv-hud-item-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 2px 0 rgba(2, 6, 23, 0.55);
-  --pv-hud-item-shadow-active:
-    inset 0 2px 4px rgba(0, 0, 0, 0.62),
-    0 0 0 rgba(2, 6, 23, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(2, 6, 23, 0.3),
+    0 2px 0 rgba(2, 6, 23, 0.78), 0 6px 14px rgba(2, 6, 23, 0.42);
+  --pv-hud-pill-shadow-active: inset 0 2px 5px rgba(0, 0, 0, 0.68), 0 0 0 rgba(2, 6, 23, 0.78);
+  --pv-hud-item-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 rgba(2, 6, 23, 0.55);
+  --pv-hud-item-shadow-active: inset 0 2px 4px rgba(0, 0, 0, 0.62), 0 0 0 rgba(2, 6, 23, 0.55);
   --pv-motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --pv-motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --pv-motion-tactile-ms: 110ms;
@@ -107,8 +96,7 @@
   --pv-hud-dock-active-border: rgba(255, 255, 255, 0.85);
   --pv-hud-dock-active-bg: linear-gradient(180deg, oklch(54% 0.19 25), oklch(42% 0.19 25));
   --pv-hud-dock-active-shadow:
-    inset 0 1px 0 rgba(255, 235, 235, 0.28),
-    0 2px 8px rgba(0, 0, 0, 0.38);
+    inset 0 1px 0 rgba(255, 235, 235, 0.28), 0 2px 8px rgba(0, 0, 0, 0.38);
   --pv-hud-key-bg: oklch(14% 0.02 255 / 0.86);
   --pv-hud-key-border: rgba(148, 163, 184, 0.28);
   --pv-hud-ok-surface: oklch(24% 0.05 155 / 0.42);
@@ -242,15 +230,15 @@
   --luz-y: 20%;
 
   --metal-carcaca-brilho: oklch(0.56 0.19 24);
-  --metal-carcaca-luz: oklch(0.50 0.20 24);
+  --metal-carcaca-luz: oklch(0.5 0.2 24);
   --metal-carcaca-base: oklch(0.44 0.19 24);
   --metal-carcaca-sombra: oklch(0.29 0.13 20);
-  --metal-carcaca-rebote: oklch(0.40 0.16 23);
+  --metal-carcaca-rebote: oklch(0.4 0.16 23);
   --plastico-topo-claro: oklch(0.45 0.16 22);
   --plastico-topo-base: oklch(0.37 0.14 21);
   --plastico-topo-escuro: oklch(0.28 0.11 20);
   --metal-cromo-claro: oklch(0.95 0.01 250);
-  --metal-cromo-medio: oklch(0.70 0.02 250);
+  --metal-cromo-medio: oklch(0.7 0.02 250);
   --metal-cromo-escuro: oklch(0.32 0.03 250);
   --metal-cinza-brilho: oklch(0.84 0.012 245);
   --metal-cinza-luz: oklch(0.78 0.013 245);

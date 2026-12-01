@@ -30,11 +30,6 @@ interface StoredTrainer {
   readonly role: 'TRAINER' | 'MODERATOR' | 'ADMIN';
   readonly passwordHash: string | null;
   readonly totpSecretEncrypted: string | null;
-  readonly badgesCount: number;
-  readonly eloRating: number;
-  readonly lastMapId: string;
-  readonly lastX: number;
-  readonly lastY: number;
   readonly createdAt: Date;
 }
 
@@ -115,11 +110,6 @@ function createInMemoryPrismaMock() {
             mfaEnabled: false,
             role: 'TRAINER',
             totpSecretEncrypted: null,
-            badgesCount: 0,
-            eloRating: 1000,
-            lastMapId: 'pokeverse-town',
-            lastX: 400,
-            lastY: 320,
             createdAt: new Date(),
           };
           trainers.set(row.id, row);
@@ -255,7 +245,6 @@ describe('PokéVerse API E2E (Simulated Google OAuth PKCE & Redis Cache Policy)'
       postgres: { status: 'up', latencyMs: 2 },
       redis: { status: 'up', latencyMs: 1 },
       kafka: { status: 'up', latencyMs: 4 },
-      s3: { status: 'up', latencyMs: 0, detail: 'disabled' },
     };
 
     const moduleRef = await Test.createTestingModule({

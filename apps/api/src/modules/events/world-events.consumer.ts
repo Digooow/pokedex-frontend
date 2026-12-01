@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   KAFKA_TOPICS,
@@ -6,10 +6,6 @@ import {
   type WorldTickerEvent,
 } from '@pokeverse/shared';
 import { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import {
-  TELEMETRY_METRICS_PORT,
-  type TelemetryMetricsPort,
-} from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import { KafkaService } from '../../infra/kafka.service';
 import { RedisService } from '../../infra/redis.service';
@@ -26,24 +22,14 @@ export class WorldEventsConsumerService extends BaseIdempotentKafkaConsumer<Worl
     private readonly worldGateway: WorldGateway,
     config: ConfigService<ApiEnvConfig, true>,
     logger: StructuredLoggerService,
-    @Optional()
-    @Inject(TELEMETRY_METRICS_PORT)
-    telemetry?: TelemetryMetricsPort,
   ) {
-    super(
-      kafka,
-      redis,
-      config,
-      logger,
-      {
-        consumerGroupId: CONSUMER_GROUP_ID,
-        topic: KAFKA_TOPICS.WORLD_EVENTS,
-        contextName: WorldEventsConsumerService.name,
-        schema: WorldTickerEventSchema,
-        duplicateLogPrefix: 'Duplicate Kafka event skipped',
-      },
-      telemetry,
-    );
+    super(kafka, redis, config, logger, {
+      consumerGroupId: CONSUMER_GROUP_ID,
+      topic: KAFKA_TOPICS.WORLD_EVENTS,
+      contextName: WorldEventsConsumerService.name,
+      schema: WorldTickerEventSchema,
+      duplicateLogPrefix: 'Duplicate Kafka event skipped',
+    });
   }
 
   protected processEvent(event: WorldTickerEvent): void {

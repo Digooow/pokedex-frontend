@@ -1,6 +1,5 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { TelemetrySnapshotSchema } from '@pokeverse/shared';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -23,7 +22,6 @@ describe('PokéVerse API (e2e)', () => {
       postgres: { status: 'up', latencyMs: 2 },
       redis: { status: 'up', latencyMs: 1 },
       kafka: { status: 'up', latencyMs: 8 },
-      s3: { status: 'up', latencyMs: 4 },
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -146,7 +144,7 @@ describe('PokéVerse API (e2e)', () => {
     expect(malformed.body).toMatchObject({ code: 'HTTP_400' });
   });
 
-  it('GET /health/ready validates all 4 dependencies', async () => {
+  it('GET /health/ready validates all 3 dependencies', async () => {
     const res = await request(app.getHttpServer())
       .get('/health/ready')
       .expect(200);
@@ -156,7 +154,6 @@ describe('PokéVerse API (e2e)', () => {
         postgres: { status: 'up' },
         redis: { status: 'up' },
         kafka: { status: 'up' },
-        s3: { status: 'up' },
       },
     });
   });
@@ -322,81 +319,5 @@ describe('PokéVerse API (e2e)', () => {
       .set('Origin', 'http://localhost:4200')
       .set('Cookie', `pokeverse_session=${rawSid}`)
       .expect(400);
-  });
-
-  it('protects GET /api/v1/system/telemetry with RBAC and returns RED telemetry for ADMIN', async () => {
-    await request(app.getHttpServer())
-      .get('/api/v1/system/telemetry')
-      .expect(401);
-
-    const sessionService = app.get(SessionService);
-    const trainerSession = await sessionService.createSession({
-      trainerId: '550e8400-e29b-41d4-a716-446655440001',
-      username: 'Blue_Pallet',
-      role: 'TRAINER',
-      familyId: '550e8400-e29b-41d4-a716-446655440096',
-      state: 'AUTHENTICATED',
-      mfaMethods: [],
-    });
-
-    await request(app.getHttpServer())
-      .get('/api/v1/system/telemetry')
-      .set('Cookie', `pokeverse_session=${trainerSession.rawSid}`)
-      .expect(403);
-
-    const adminSession = await sessionService.createSession({
-      trainerId: '550e8400-e29b-41d4-a716-446655440002',
-      username: 'Oak_Admin',
-      role: 'ADMIN',
-      familyId: '550e8400-e29b-41d4-a716-446655440095',
-      state: 'AUTHENTICATED',
-      mfaMethods: [],
-    });
-
-    const telemetryRes = await request(app.getHttpServer())
-      .get('/api/v1/system/telemetry')
-      .set('Cookie', `pokeverse_session=${adminSession.rawSid}`)
-      .expect(200);
-
-    const parsed = TelemetrySnapshotSchema.safeParse(telemetryRes.body);
-    expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.service).toBe('pokeverse-api');
-      expect(parsed.data.http.totalRequests).toBeGreaterThanOrEqual(1);
-    }
-  });
-
-  it('ingests validated RUM samples and client error reports on /api/v1/telemetry/* and rejects invalid payloads', async () => {
-    const rumRes = await request(app.getHttpServer())
-      .post('/api/v1/telemetry/rum')
-      .set('Origin', 'http://localhost:4200')
-      .send({
-        samples: [
-          { name: 'LCP', value: 980, route: '/pokedex', tier: 'ULTRA' },
-        ],
-        traceId: 'a'.repeat(32),
-      })
-      .expect(202);
-    expect(rumRes.body).toMatchObject({ accepted: true, count: 1 });
-
-    await request(app.getHttpServer())
-      .post('/api/v1/telemetry/rum')
-      .set('Origin', 'http://localhost:4200')
-      .send({
-        samples: [{ name: 'LCP', value: 100, route: 'bad', tier: 'ULTRA' }],
-      })
-      .expect(400);
-
-    const errRes = await request(app.getHttpServer())
-      .post('/api/v1/telemetry/errors')
-      .set('Origin', 'http://localhost:4200')
-      .send({
-        name: 'TypeError',
-        message: 'Unexpected null sprite',
-        route: '/pokedex',
-        tier: 'BALANCED',
-      })
-      .expect(202);
-    expect(errRes.body).toMatchObject({ accepted: true, count: 1 });
   });
 });

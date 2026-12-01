@@ -58,7 +58,7 @@ flowchart LR
   C["18/11 - Fases 1 e 2<br/>Monorepo, NestJS, Prisma<br/>Redis, Kafka e IAM"]:::mid
   D["19/11 - Fase 3<br/>Deploy em nuvem<br/>Cloudflare + Azure + Neon"]:::mid
   E["20/11 - Fase 4A<br/>Pokédex 3D fiel no Angular<br/>51 endpoints modelados"]:::now
-  F["Próximo<br/>Pokédex Suprema (4B)<br/>Laboratório Genético (5)<br/>Mundo, Arcade, Arena (6)"]:::next
+  F["Hoje<br/>Pokédex 3D Completa (4B)<br/>Laboratório de Testes<br/>(Jogo movido para covenant)"]:::next
 
   A --> B --> C --> D --> E --> F
 
@@ -171,21 +171,18 @@ Não há dependências externas nem etapa de build:
 3. Digite o nome ou número de um Pokémon, use o direcional para navegar pela lista e pressione o botão circular à direita ou **Buscar Pokémon**; salve seus favoritos nas teclas azuis e gerencie-os pelo botão amarelo.
 4. Para fechar e voltar a visualizar o cenário inteiro, clique em qualquer área da carcaça fora das telas e controles (ou fora da Pokédex) ou pressione `Escape`.
 
-## Arquitetura da Plataforma Full-Stack (`docs/`)
+## Arquitetura Atual (`docs/`)
 
-Documentação técnica das decisões planejadas para expandir este projeto em uma plataforma Full-Stack (Angular + Phaser 3/PixiJS + Three.js + NestJS + PostgreSQL/Prisma + Redis + Apache Kafka/Redpanda + MinIO/S3), preservando a Pokédex 3D atual como primeiro módulo integrado:
+Documentação técnica da evolução deste projeto como **Pokédex 3D exclusiva e laboratório experimental** (Angular 22 + Babylon.js 9 + NestJS + PostgreSQL/Prisma + Redis + Apache Kafka/Redpanda; módulos autorais de jogo foram movidos para [`covenant`](../../covenant/README.md)):
 
-- [00 — Visão Geral, Regras de Acesso e Roadmap](../docs/00-visao-geral-e-roadmap.md)
+- [00 — Visão Geral, Laboratório PokéVerse e Roadmap](../docs/00-visao-geral-e-roadmap.md)
 - [01 — Arquitetura do Monorepo e Padrões de Engenharia](../docs/01-arquitetura-monorepo-e-padroes.md)
-- [02 — Front-end Angular, HUD de Jogo e Gerenciamento de Estado](../docs/02-frontend-angular-hud-e-estado.md)
-- [03 — Motores Gráficos: Phaser 3 e Three.js (WebGL2/GLSL)](../docs/03-motores-graficos-phaser-e-threejs.md)
+- [02 — Front-end Angular, HUD e Gerenciamento de Estado](../docs/02-frontend-angular-hud-e-estado.md)
 - [04 — Back-end NestJS, Autenticação e Segurança](../docs/04-backend-nestjs-auth-e-seguranca.md)
 - [05 — Banco de Dados PostgreSQL e Prisma ORM](../docs/05-banco-de-dados-postgresql-e-prisma.md)
 - [06 — Cache com Redis e Mensageria com Apache Kafka / Redpanda](../docs/06-cache-redis-e-eventos-kafka.md)
-- [07 — Arcade Retrô 3D (WebAssembly) e Cloud Save States](../docs/07-arcade-retro-wasm-e-cloud-saves.md)
-- [08 — Museu das Regiões, Lore e Pokédex Holocron 3D](../docs/08-museu-lore-e-holocron-pokedex.md)
-- [09 — Arena de Batalha (PvE/PvP), Team Builder e Mini-Games](../docs/09-arena-batalha-teambuilder-e-minigames.md)
-- [10 — Infraestrutura Docker, Observabilidade e CI/CD](../docs/10-infraestrutura-docker-ci-cd-e-deploy.md)
+- [08 — Atlas das Regiões, Lore e Pokédex Holocron 3D](../docs/08-museu-lore-e-holocron-pokedex.md)
+- [10 — Infraestrutura Docker, Logs Estruturados e CI/CD](../docs/10-infraestrutura-docker-ci-cd-e-deploy.md)
 - [11 — Desempenho Ponta a Ponta, Detecção de Hardware, Mobile e Release Gates](../docs/11-performance-hardware-gates-e-mobile.md)
 - [12 — Pokédex 2.0: Catálogo Completo da PokéAPI v2 e Controles sem Novos Botões](../docs/12-pokedex-2-0-pokeapi-e-controles.md)
 

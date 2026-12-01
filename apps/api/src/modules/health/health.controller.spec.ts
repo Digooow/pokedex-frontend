@@ -46,7 +46,6 @@ describe('HealthController', () => {
       postgres: { status: 'up', latencyMs: 4 },
       redis: { status: 'up', latencyMs: 1 },
       kafka: { status: 'up', latencyMs: 11 },
-      s3: { status: 'up', latencyMs: 6 },
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -77,7 +76,6 @@ describe('HealthController', () => {
       },
       redis: { status: 'up', latencyMs: 2 },
       kafka: { status: 'up', latencyMs: 9 },
-      s3: { status: 'up', latencyMs: 5 },
     };
 
     const moduleRef = await Test.createTestingModule({

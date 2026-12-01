@@ -1,18 +1,12 @@
 import {
-  Inject,
   Injectable,
   NotFoundException,
-  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { CacheOutcome } from '@pokeverse/shared';
 import { assertSafeOutboundUrl } from '../../common/http/safe-outbound-http';
 import { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import {
-  TELEMETRY_METRICS_PORT,
-  type TelemetryMetricsPort,
-} from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import { RedisService } from '../../infra/redis.service';
 import { UpstreamCircuitBreaker } from './upstream-circuit-breaker';
@@ -35,7 +29,6 @@ export interface FetchCachedJsonOptions<T> {
   readonly notFoundMessage: string;
   readonly parse: (raw: unknown) => T;
   readonly aliasKeys?: (data: T) => readonly string[];
-  readonly recordMetrics?: boolean;
 }
 
 export interface GetCachedOrComputeOptions<T> {
@@ -45,7 +38,6 @@ export interface GetCachedOrComputeOptions<T> {
   readonly parse: (raw: unknown) => T;
   readonly compute: () => Promise<T>;
   readonly aliasKeys?: (data: T) => readonly string[];
-  readonly recordMetrics?: boolean;
 }
 
 @Injectable()
@@ -60,9 +52,6 @@ export class PokeApiHttpCacheClient {
     private readonly redis: RedisService,
     private readonly config: ConfigService<ApiEnvConfig, true>,
     private readonly logger: StructuredLoggerService,
-    @Optional()
-    @Inject(TELEMETRY_METRICS_PORT)
-    private readonly telemetry?: TelemetryMetricsPort,
   ) {}
 
   fetchCachedJson<T>(
@@ -91,16 +80,12 @@ export class PokeApiHttpCacheClient {
   async getCachedOrCompute<T>(
     options: GetCachedOrComputeOptions<T>,
   ): Promise<CachedResourceResult<T>> {
-    const emitMetrics = options.recordMetrics !== false;
     const cached = await this.readFreshCache(options.cacheKey, options.parse);
     if (cached !== null) {
-      if (emitMetrics) {
-        this.recordCacheMetric('hit');
-      }
       return { cache: 'hit', data: cached };
     }
     return this.runSingleflight(options.cacheKey, () =>
-      this.computeAndCache(options, emitMetrics),
+      this.computeAndCache(options),
     );
   }
 
@@ -125,10 +110,6 @@ export class PokeApiHttpCacheClient {
     value: unknown,
   ): Promise<void> {
     return this.safeRedisSet(key, ttlSec, staleTtlSec, value);
-  }
-
-  recordCacheMetric(outcome: CacheOutcome): void {
-    this.telemetry?.recordCacheOutcome(outcome);
   }
 
   async runSingleflight<T>(
@@ -225,12 +206,10 @@ export class PokeApiHttpCacheClient {
 
   private async computeAndCache<T>(
     options: GetCachedOrComputeOptions<T>,
-    emitMetrics: boolean,
   ): Promise<CachedResourceResult<T>> {
     try {
       const data = await options.compute();
       await this.persistWithAliases(options, data);
-      if (emitMetrics) this.recordCacheMetric('miss');
       return { cache: 'miss', data };
     } catch (error) {
       const isRecoverable =
@@ -238,7 +217,6 @@ export class PokeApiHttpCacheClient {
       if (!isRecoverable) throw error;
       const stale = await this.readStaleCache(options.cacheKey, options.parse);
       if (!stale) throw error;
-      if (emitMetrics) this.recordCacheMetric('stale-fallback');
       return { cache: 'stale-fallback', data: stale };
     }
   }

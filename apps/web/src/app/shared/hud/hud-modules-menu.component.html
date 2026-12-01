@@ -66,7 +66,9 @@
             [attr.aria-current]="isModuleActive(mod.route) ? 'page' : null"
             (click)="closed.emit()"
           >
-            <span class="hud-menu-item__key tabular-nums" aria-hidden="true">{{ mod.shortcut }}</span>
+            <span class="hud-menu-item__key tabular-nums" aria-hidden="true">{{
+              mod.shortcut
+            }}</span>
             <span class="hud-menu-item__body">
               <span class="hud-menu-item__title">{{ mod.label }}</span>
               <span class="hud-menu-item__desc">{{ mod.summary }}</span>
@@ -90,15 +92,13 @@
         <span class="hud-menu-item__key" aria-hidden="true">0</span>
         <span class="hud-menu-item__body">
           <span class="hud-menu-item__title">Tela Inicial</span>
-          <span class="hud-menu-item__desc">Central de acesso da Pokédex e conta do Treinador.</span>
+          <span class="hud-menu-item__desc"
+            >Central de acesso da Pokédex e conta do Treinador.</span
+          >
         </span>
       </a>
 
-      <a
-        routerLink="/enciclopedia"
-        class="hud-menu-utility"
-        (click)="closed.emit()"
-      >
+      <a routerLink="/enciclopedia" class="hud-menu-utility" (click)="closed.emit()">
         <span class="hud-menu-item__key" aria-hidden="true">E</span>
         <span class="hud-menu-item__body">
           <span class="hud-menu-item__title">Enciclopédia Global</span>
@@ -106,11 +106,7 @@
         </span>
       </a>
 
-      <a
-        routerLink="/museu"
-        class="hud-menu-utility"
-        (click)="closed.emit()"
-      >
+      <a routerLink="/museu" class="hud-menu-utility" (click)="closed.emit()">
         <span class="hud-menu-item__key" aria-hidden="true">R</span>
         <span class="hud-menu-item__body">
           <span class="hud-menu-item__title">Atlas das Regiões</span>

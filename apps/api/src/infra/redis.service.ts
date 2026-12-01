@@ -1,12 +1,8 @@
-import { Inject, Injectable, OnModuleDestroy, Optional } from '@nestjs/common';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import { HEALTH_PROBE_TIMEOUT_MS } from '@pokeverse/shared';
 import Redis from 'ioredis';
-import {
-  TELEMETRY_METRICS_PORT,
-  type TelemetryMetricsPort,
-} from '../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../config/env.schema';
 import type {
   OtpStore,
@@ -71,12 +67,7 @@ export class RedisService
 {
   private readonly client: Redis;
 
-  constructor(
-    config: ConfigService<ApiEnvConfig, true>,
-    @Optional()
-    @Inject(TELEMETRY_METRICS_PORT)
-    private readonly telemetry?: TelemetryMetricsPort,
-  ) {
+  constructor(config: ConfigService<ApiEnvConfig, true>) {
     const redisUrl = config.get('REDIS_URL', { infer: true });
     this.client = new Redis(redisUrl, {
       lazyConnect: true,
@@ -102,10 +93,8 @@ export class RedisService
   }
 
   async getString(key: string): Promise<string | null> {
-    return this.traceRedis('get', async () => {
-      await this.ensureConnected();
-      return this.client.get(key);
-    });
+    await this.ensureConnected();
+    return this.client.get(key);
   }
 
   async setStringEx(
@@ -113,10 +102,8 @@ export class RedisService
     ttlSeconds: number,
     value: string,
   ): Promise<void> {
-    await this.traceRedis('setex', async () => {
-      await this.ensureConnected();
-      await this.client.set(key, value, 'EX', ttlSeconds);
-    });
+    await this.ensureConnected();
+    await this.client.set(key, value, 'EX', ttlSeconds);
   }
 
   async setStringNxEx(
@@ -124,28 +111,22 @@ export class RedisService
     ttlSeconds: number,
     value: string,
   ): Promise<boolean> {
-    return this.traceRedis('setnx', async () => {
-      await this.ensureConnected();
-      const res = await this.client.set(key, value, 'EX', ttlSeconds, 'NX');
-      return res === 'OK';
-    });
+    await this.ensureConnected();
+    const res = await this.client.set(key, value, 'EX', ttlSeconds, 'NX');
+    return res === 'OK';
   }
 
   async delKeys(...keys: string[]): Promise<number> {
     if (keys.length === 0) {
       return 0;
     }
-    return this.traceRedis('del', async () => {
-      await this.ensureConnected();
-      return this.client.del(...keys);
-    });
+    await this.ensureConnected();
+    return this.client.del(...keys);
   }
 
   async consumeString(key: string): Promise<string | null> {
-    return this.traceRedis('getdel', async () => {
-      await this.ensureConnected();
-      return this.client.getdel(key);
-    });
+    await this.ensureConnected();
+    return this.client.getdel(key);
   }
 
   async consumeJson<T>(key: string): Promise<T | null> {
@@ -221,16 +202,14 @@ export class RedisService
     key: string,
     ttlSeconds: number,
   ): Promise<number> {
-    return this.traceRedis('eval.incr_ttl', async () => {
-      await this.ensureConnected();
-      const rawResult = await this.client.eval(
-        INCR_WITH_TTL_LUA_SCRIPT,
-        1,
-        key,
-        String(Math.max(1, ttlSeconds)),
-      );
-      return Number(rawResult ?? 1);
-    });
+    await this.ensureConnected();
+    const rawResult = await this.client.eval(
+      INCR_WITH_TTL_LUA_SCRIPT,
+      1,
+      key,
+      String(Math.max(1, ttlSeconds)),
+    );
+    return Number(rawResult ?? 1);
   }
 
   async incrementByWithTtl(
@@ -243,28 +222,15 @@ export class RedisService
       const current = await this.getString(key);
       return current ? Number(current) || 0 : 0;
     }
-    return this.traceRedis('eval.incrby_ttl', async () => {
-      await this.ensureConnected();
-      const rawResult = await this.client.eval(
-        INCRBY_WITH_TTL_LUA_SCRIPT,
-        1,
-        key,
-        String(safeDelta),
-        String(Math.max(1, ttlSeconds)),
-      );
-      return Number(rawResult ?? safeDelta);
-    });
-  }
-
-  private traceRedis<T>(operation: string, fn: () => Promise<T>): Promise<T> {
-    if (!this.telemetry) {
-      return fn();
-    }
-    return this.telemetry.withSpan(
-      `redis.${operation}`,
-      { 'db.system': 'redis', 'db.operation.name': operation },
-      fn,
+    await this.ensureConnected();
+    const rawResult = await this.client.eval(
+      INCRBY_WITH_TTL_LUA_SCRIPT,
+      1,
+      key,
+      String(safeDelta),
+      String(Math.max(1, ttlSeconds)),
     );
+    return Number(rawResult ?? safeDelta);
   }
 
   async incrementThrottle(

@@ -58,11 +58,6 @@ describe('TrainerOAuthRepository (jest-mock-extended)', () => {
       email: 'red@pokeverse.dev',
       emailVerifiedAt: new Date(),
       mfaEnabled: false,
-      badgesCount: 0,
-      eloRating: 1000,
-      lastMapId: 'pokeverse-town',
-      lastX: 400,
-      lastY: 320,
       createdAt: new Date(),
     };
     prisma.trainer.create.mockResolvedValueOnce(createdRow as never);

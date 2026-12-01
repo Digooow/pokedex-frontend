@@ -14,8 +14,9 @@
             Confirmar substituição do Pokémon?
           </h2>
           <p class="slot-dialog__desc">
-            O Botão #{{ pad(prompt.slotIndex) }} já possui <strong>{{ prompt.existingLabel }}</strong>.
-            Deseja realmente reescrever este botão com <strong>{{ prompt.nextPokemon.displayName }}</strong>?
+            O Botão #{{ pad(prompt.slotIndex) }} já possui
+            <strong>{{ prompt.existingLabel }}</strong>. Deseja realmente reescrever este botão com
+            <strong>{{ prompt.nextPokemon.displayName }}</strong>?
           </p>
           <div class="slot-dialog__actions">
             <button
@@ -25,9 +26,7 @@
             >
               Sim, reescrever
             </button>
-            <button type="button" class="slot-dialog__btn" (click)="closeDialog()">
-              Cancelar
-            </button>
+            <button type="button" class="slot-dialog__btn" (click)="closeDialog()">Cancelar</button>
           </div>
         }
 
@@ -37,7 +36,9 @@
             Deseja realmente remover este Pokémon?
           </h2>
           <p class="slot-dialog__desc">
-            <strong>{{ prompt.existingLabel }}</strong> será removido do Botão #{{ pad(prompt.slotIndex) }}.
+            <strong>{{ prompt.existingLabel }}</strong> será removido do Botão #{{
+              pad(prompt.slotIndex)
+            }}.
           </p>
           <div class="slot-dialog__actions">
             <button
@@ -47,9 +48,7 @@
             >
               Sim, remover
             </button>
-            <button type="button" class="slot-dialog__btn" (click)="closeDialog()">
-              Cancelar
-            </button>
+            <button type="button" class="slot-dialog__btn" (click)="closeDialog()">Cancelar</button>
           </div>
         }
 
@@ -59,7 +58,8 @@
             Apagar todos os Pokémon salvos?
           </h2>
           <p class="slot-dialog__desc">
-            Deseja realmente limpar todos os {{ prompt.occupiedCount }} Pokémon cadastrados nos botões da Pokédex?
+            Deseja realmente limpar todos os {{ prompt.occupiedCount }} Pokémon cadastrados nos
+            botões da Pokédex?
           </p>
           <div class="slot-dialog__actions">
             <button
@@ -69,9 +69,7 @@
             >
               Sim, apagar todos
             </button>
-            <button type="button" class="slot-dialog__btn" (click)="closeDialog()">
-              Cancelar
-            </button>
+            <button type="button" class="slot-dialog__btn" (click)="closeDialog()">Cancelar</button>
           </div>
         }
       }

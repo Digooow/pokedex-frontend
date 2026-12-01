@@ -139,7 +139,6 @@
 - **Índice Composto & Índice Parcial (`WHERE "status" = 'PENDING'`):** estruturas auxiliares em B-Tree que aceleram filtros e ordenações no PostgreSQL sem varredura sequencial completa da tabela. O índice parcial `idx_outbox_pending` indexa exclusivamente eventos pendentes, mantendo seu tamanho mínimo na memória.
 - **CTE (*Common Table Expression* — `WITH claimed AS (...)`):** subconsulta nomeada temporária dentro de um comando SQL único, usada para selecionar, travar linhas pendentes e atualizar o campo de reserva (`processedAt`) em uma operação atômica única.
 - **Connection Pooling (`DATABASE_URL` vs. `DATABASE_URL_UNPOOLED`):** no **Neon Postgres**, a URL *pooled* utiliza o multiplexador PgBouncer para reaproveitar conexões entre centenas de requisições simultâneas da API; já a URL *unpooled* estabelece conexão direta sem pooler intermediário, requisito necessário para locks DDL de `prisma migrate deploy` no CI/CD.
-- **Object Storage S3 (`pgsty/silo`) & Presigned URLs:** serviço de armazenamento de arquivos binários compatível com a API Amazon S3, reservado para ROMs e *save states* futuros acessados diretamente pelo cliente via URLs temporárias assinadas criptograficamente, evitando tráfego de blobs pelo servidor API ou pelo PostgreSQL.
 
 ---
 
@@ -186,8 +185,8 @@
 ## 9. Infraestrutura, Containers, Observabilidade, Testes e CI/CD
 
 - **Docker, Multi-Stage Build & Non-Root User:** conteinerização que empacota runtime, código compilado e dependências de forma isolada e reprodutível. Em [`api.Dockerfile`](../../infra/docker/api.Dockerfile), o *Multi-Stage Build* compila `shared` e `api` em um estágio intermediário e copia apenas os artefatos de produção e `node_modules` enxutos para a imagem final `node:22-slim`, executando sob o usuário sem privilégios `USER node`.
-- **Docker Compose:** definição declarativa em [`docker-compose.yml`](../../infra/docker/docker-compose.yml) que inicializa localmente PostgreSQL 16, Redis 7, Redpanda, Redpanda Console, S3 (`pgsty/silo`) e Mailpit com checagens de saúde configuradas (`npm run infra:up`).
-- **Liveness Probe (`/health/live`) vs. Readiness Probe (`/health/ready`):** *Liveness* informa ao orquestrador se o processo HTTP está responsivo (ou deve ser reiniciado); *Readiness* verifica conectividade real com PostgreSQL, Redis, Kafka e S3 (quando ativo) antes de direcionar tráfego de produção à réplica.
+- **Docker Compose:** definição declarativa em [`docker-compose.yml`](../../infra/docker/docker-compose.yml) que inicializa localmente PostgreSQL 16, Redis 7, Redpanda, Redpanda Console e Mailpit com checagens de saúde configuradas (`npm run infra:up`).
+- **Liveness Probe (`/health/live`) vs. Readiness Probe (`/health/ready`):** *Liveness* informa ao orquestrador se o processo HTTP está responsivo (ou deve ser reiniciado); *Readiness* verifica conectividade real com PostgreSQL, Redis e Kafka antes de direcionar tráfego de produção à réplica.
 - **Observabilidade (Logs Estruturados e Distributed Tracing):** emissão de eventos em JSON padronizado contendo `timestamp`, `level`, `trace_id`, contexto e redação automática de campos sensíveis (`StructuredLoggerService`), correlacionada ao cabeçalho `x-correlation-id` e ao padrão W3C `traceparent` do navegador até os consumidores Kafka.
 - **Pirâmide de Testes (`127` verificações automatizadas pós-Onda 4):**
   - **Unitários (`113` testes):** executam regras isoladas e serviços em memória (`17` em Vitest para `@pokeverse/shared`, `65` em Jest para `apps/api` e `31` em Vitest + TestBed/`jsdom` para `apps/web`).

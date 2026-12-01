@@ -8,9 +8,7 @@ Esta pasta guarda as imagens usadas pelo [README principal](../../README.md) e p
 | `screenshots/01-pokedex-fechada-desktop.webp` | Pokédex fechada, `1440×900` |
 | `screenshots/02-pokedex-aberta-desktop.webp` | Pokédex aberta, `1440×900` |
 | `screenshots/03-pokedex-pikachu-desktop.webp` | Pikachu no visor com slot 01 salvo, HUD autenticado |
-| `screenshots/04-museu-desktop.webp` | Museu das Regiões |
-| `screenshots/05-vila-central-em-construcao-desktop.webp` | Módulo em construção: Vila Central |
-| `screenshots/06-battle-frontier-em-construcao-desktop.webp` | Módulo em construção: Battle Frontier |
+| `screenshots/04-museu-desktop.webp` | Museu das Regiões (Atlas histórico) |
 | `screenshots/07-pokedex-pikachu-mobile.webp` | Pokédex no mobile, `375×812` |
 | `screenshots/08-museu-mobile.webp` | Museu no mobile, `375×812` |
 | `screenshots/09-fase0-estatica-fechada.webp` | Fase 0 (HTML, CSS e JS puro), fechada |

@@ -137,11 +137,6 @@ describe('AuthService & OtpService enterprise IAM behaviors', () => {
         emailVerifiedAt: null,
         mfaEnabled: false,
         passwordHash: 'hash',
-        badgesCount: 0,
-        eloRating: 1000,
-        lastMapId: 'pokeverse-town',
-        lastX: 400,
-        lastY: 320,
         createdAt: new Date(),
       },
     });
@@ -252,11 +247,6 @@ describe('AuthService & OtpService enterprise IAM behaviors', () => {
       passwordHash: validHash,
       totpSecretEncrypted: 'v1:encrypted',
       passkeys: [],
-      badgesCount: 0,
-      eloRating: 1000,
-      lastMapId: 'pokeverse-town',
-      lastX: 400,
-      lastY: 320,
       createdAt: new Date(),
     });
 
@@ -353,11 +343,6 @@ describe('AuthService & OtpService enterprise IAM behaviors', () => {
       emailVerifiedAt: new Date(),
       mfaEnabled: false,
       passwordHash: 'hash',
-      badgesCount: 0,
-      eloRating: 1000,
-      lastMapId: 'pokeverse-town',
-      lastX: 400,
-      lastY: 320,
       createdAt: new Date(),
     };
 
@@ -551,11 +536,6 @@ describe('AuthService & OtpService enterprise IAM behaviors', () => {
           emailVerifiedAt: null,
           mfaEnabled: false,
           passwordHash: 'argon2-secret-never-exported',
-          badgesCount: 2,
-          eloRating: 1120,
-          lastMapId: 'pokeverse-town',
-          lastX: 400,
-          lastY: 320,
           createdAt: new Date('2026-11-18T10:00:00.000Z'),
           oauthAccounts: [],
           passkeys: [],

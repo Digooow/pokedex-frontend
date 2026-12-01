@@ -121,7 +121,6 @@ export class PokedexCatalogService {
       (raw) => EnrichedCatalogPayloadSchema.parse(raw),
     );
     if (cached !== null) {
-      this.httpCache.recordCacheMetric('hit');
       return { cache: 'hit', ...cached };
     }
 
@@ -159,7 +158,6 @@ export class PokedexCatalogService {
         CACHE_STALE_TTL_7D_SEC,
         payload,
       );
-      this.httpCache.recordCacheMetric('miss');
       return { cache: 'miss', data: payload };
     } catch (error) {
       if (!(error instanceof ServiceUnavailableException)) {
@@ -177,7 +175,6 @@ export class PokedexCatalogService {
       (raw) => EnrichedCatalogPayloadSchema.parse(raw),
     );
     if (stale !== null) {
-      this.httpCache.recordCacheMetric('stale-fallback');
       return { cache: 'stale-fallback', data: stale };
     }
 
@@ -245,7 +242,6 @@ export class PokedexCatalogService {
       staleTtlSec: 0,
       notFoundMessage: `Lista de metadados ${resource} não encontrada na PokéAPI.`,
       parse: (raw) => PokeApiCatalogResponseSchema.parse(raw),
-      recordMetrics: false,
     });
     return result.data;
   }

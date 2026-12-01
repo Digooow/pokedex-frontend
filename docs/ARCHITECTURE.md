@@ -37,7 +37,6 @@ flowchart LR
   Svc --> Repo["Repository / Port (Persistência Isolada)"]
   Repo --> PG[("PostgreSQL via Prisma")]
   Svc --> Redis[("Redis (Sessões, Cache, Lua)")]
-  Svc --> S3[("MinIO / S3 (Presigned URLs)")]
   Repo --> Outbox["OutboxEvent (Mesma Transação ACID)"]
   Outbox -.-> Kafka[["Kafka / Redpanda"]]
 ```
@@ -128,13 +127,7 @@ export class PokedexSlotsService {
   - Contadores de segurança e *rate limiting* (`rl:*`) executados **atomicamente via script Lua (`INCR` + `EXPIRE`)** — leitura (`GET`) seguida de gravação (`SET`) é proibida por criar janela de corrida (*TOCTOU*).
   - **Zero efeito externo pré-constraint:** nunca grave, sobrescreva ou apague chaves de OTP/sessão no Redis antes de uma operação SQL com constraint `UNIQUE` confirmar sucesso no PostgreSQL; erros `P2002` jamais podem apagar estado pertencente à conta já existente.
 
-### 2.2. Gestão de Arquivos Isolada (MinIO / S3)
-
-- Imagens de usuário, sprites pesados, ROMs do Arcade (`pokeverse-roms`) e *cloud save states* (`pokeverse-saves`) **nunca são armazenados no PostgreSQL** (proibido colunas `BYTEA` ou payloads Base64 pesados em `TEXT`/`JSONB`).
-- Todo upload ou download de arquivo pesado opera exclusivamente contra **MinIO / S3** utilizando **URLs pré-assinadas (*Presigned URLs*)** de curta duração ou streaming autenticado após verificação de posse (`trainerId`) e validação de tamanho/MIME/SHA-256.
-- O PostgreSQL armazena **somente metadados estruturados** (`storageKey` controlada por UUID/slug do servidor, `sha256`, `fileSizeBytes`, `createdAt`). Nunca confie em caminhos ou chaves de objeto enviadas pelo cliente (prevenção contra *Path Traversal* em buckets).
-
-### 2.3. Idempotência em Eventos e Consistência (Kafka / Redpanda)
+### 2.2. Idempotência em Eventos e Consistência (Kafka / Redpanda)
 
 - **Transactional Outbox com Atomic Lease:** o back-end nunca publica no Kafka no meio de uma transação HTTP. A mutação de domínio e o registro em `OutboxEvent` acontecem na mesma transação curta do PostgreSQL; o `OutboxRelayService` reivindica lotes usando CTE atômica (`WITH claimed AS (... FOR UPDATE SKIP LOCKED) UPDATE "OutboxEvent" SET "processedAt" = NOW() ... RETURNING ...`), liberando o lease (`processedAt: null`) apenas em falhas retentáveis.
 - **Consumidores Idempotentes com Rollback de Trava:** como a entrega do Kafka/Redpanda é *at-least-once*, todo consumidor checa o `eventId` via `SET idemp:{group}:{eventId} 1 NX EX 86400` no Redis (ou chave única no PostgreSQL) antes de aplicar efeitos colaterais. **Se o efeito colateral (envio SMTP, persistência ou broadcast) falhar de forma transiente, o `catch` DEVE liberar a trava de idempotência (`releaseIdempotencyLock`) antes de relançar o erro** para permitir *retry* legítimo e eventual encaminhamento à Dead Letter Queue (`pokeverse.dlq.v1`).
@@ -151,7 +144,7 @@ export class PokedexSlotsService {
 
 ### 3.2. Zero Hardcoding e Boot Fail-Fast
 
-- Credenciais de banco, `REDIS_URL`, `APP_ENCRYPTION_KEY`, chaves de API (`RESEND_API_KEY`, `S3_*`, `GOOGLE_*`) e segredos de sessão vêm **obrigatoriamente** de variáveis de ambiente.
+- Credenciais de banco, `REDIS_URL`, `APP_ENCRYPTION_KEY`, chaves de API (`RESEND_API_KEY`, `GOOGLE_*`) e segredos de sessão vêm **obrigatoriamente** de variáveis de ambiente.
 - A API executa validação **fail-fast** na inicialização em `apps/api/src/config/env.schema.ts`: se qualquer variável obrigatória estiver ausente ou malformada, o processo aborta imediatamente **sem imprimir valores sensíveis** em log.
 
 ### 3.3. Sanitização Total contra Injeção de SQL e XSS
@@ -169,13 +162,13 @@ export class PokedexSlotsService {
 - Todas as buscas relacionais devem carregar associações necessárias em **uma única ida ao banco**, utilizando `include` ou `select` aninhado nativo do Prisma.
 - É **terminantemente proibido** executar consultas Prisma/SQL dentro de laços (`for`, `for...of`, `while`, `.map()`, `.forEach()`).
 - **Projeção Estrita (Zero `SELECT *`):** toda consulta deve declarar `select: { ... }` explícito retornando somente os campos exigidos pelo contrato de saída — nunca exponha `passwordHash`, `totpSecretEncrypted` ou payloads JSONB volumosos em listagens.
-- **Transações Ultracurtas:** jamais execute chamadas HTTP externas (PokéAPI), uploads S3/MinIO ou publicações Kafka dentro de `prisma.$transaction()`.
+- **Transações Ultracurtas:** jamais execute chamadas HTTP externas (PokéAPI) ou publicações Kafka dentro de `prisma.$transaction()`.
 
 ### 4.2. Paginação Obrigatória desde a v1
 
 - Todo endpoint REST que retorna coleções/listas **deve exigir paginação desde a primeira versão**:
   - **Paginação padrão (`limit` / `offset`):** validada na borda via schema Zod compartilhado (ex.: `limit` inteiro entre `1` e `MAX_PAGE_LIMIT = 50`, `offset >= 0`) e traduzida no Repositório para `take` e `skip`, retornando metadados (`items`, `total`, `limit`, `offset`).
-  - **Paginação por Cursor (*Keyset Pagination*):** obrigatória para listas potencialmente gigantescas ou feeds ordenados (rankings, histórico de batalhas, logs de auditoria), usando cursor composto determinístico (`(createdAt, id)` ou `(score, id)`) para evitar degradação de `OFFSET` profundo.
+  - **Paginação por Cursor (*Keyset Pagination*):** obrigatória para listas extensas ou feeds ordenados (logs de auditoria, catálogos), usando cursor composto determinístico (`(createdAt, id)`) para evitar degradação de `OFFSET` profundo.
 - Consultas `.findMany()` sem `take` explícito são proibidas em endpoints da API.
 
 ### 4.3. Índices Bem Definidos no PostgreSQL
@@ -373,7 +366,7 @@ Todo agente de IA ou contribuidor atuando neste repositório deve seguir um ritm
 2. **Testes E2E de Borda HTTP (`npm run test:e2e:api`):**
    - Utilizam `Test.createTestingModule({ imports: [AppModule] })` + **Supertest** com infraestrutura controlada em memória para validar `ZodValidationPipe`, Helmet/CSP, `CsrfOriginGuard`, RBAC, cookies BFF `HttpOnly`, fluxo Google OAuth 2.0 PKCE simulado (`start -> callback -> /auth/me`) e política `X-Cache` (`MISS -> HIT -> STALE-FALLBACK`) no Redis.
 3. **Testes de Integração Real (`npm run test:integration:tc` e CI `integration-e2e`):**
-   - Sobem containers descartáveis reais via **Testcontainers** (`PostgreSQL 16`, `Redis 7`, `Redpanda/Kafka` e `pgsty/silo` S3/MinIO) localmente ou via serviços no GitHub Actions, validando migrations Prisma, conflito `P2002`, scripts Lua atômicos, `GETDEL`, Transactional Outbox com *atomic lease* e upload/verificação SHA-256/remoção de objetos no S3.
+   - Sobem containers descartáveis reais via **Testcontainers** (`PostgreSQL 16`, `Redis 7` e `Redpanda/Kafka`) localmente ou via serviços no GitHub Actions, validando migrations Prisma, conflito `P2002`, scripts Lua atômicos, `GETDEL` e Transactional Outbox com *atomic lease*.
 4. **Jornadas Visuais E2E no Navegador (`npm run test:e2e:web` + `npm run audit:ui`):**
    - **Playwright** em Chromium/Edge executa fluxos completos de usuário (login BFF com cookie `HttpOnly`, desbloqueio de rota protegida, abertura 3D da Pokédex, busca, seleção em 2 passos, gravação de slot azul e responsividade Mobile `375×812` sem erros de console).
    - `npm run audit:ui` valida contraste WCAG AA, backing de superfície, overflow horizontal e tipografia sobre o bundle de produção.

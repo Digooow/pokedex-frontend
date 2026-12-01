@@ -252,11 +252,7 @@
           } @else if (filters.remoteAllowedState().status === 'error') {
             <div class="filtros-estado filtros-estado--erro" role="alert">
               <span>Não foi possível consultar esse atributo agora.</span>
-              <button
-                type="button"
-                class="filtro-acao-btn"
-                (click)="filters.retryRemoteLookups()"
-              >
+              <button type="button" class="filtro-acao-btn" (click)="filters.retryRemoteLookups()">
                 Tentar novamente
               </button>
             </div>
@@ -274,7 +270,11 @@
           <div class="filtros-grid">
             <label class="filtro-campo">
               Ordenação
-              <select class="filtro-select" [value]="filters.sortBy()" (change)="onSortChange($event)">
+              <select
+                class="filtro-select"
+                [value]="filters.sortBy()"
+                (change)="onSortChange($event)"
+              >
                 <option value="id-asc"># Crescente</option>
                 <option value="id-desc"># Decrescente</option>
                 <option value="name-asc">Nome A–Z</option>
@@ -358,9 +358,7 @@
       >
         Limpar filtros
       </button>
-      <button type="button" class="filtro-acao-btn" (click)="filters.closePanel()">
-        Fechar
-      </button>
+      <button type="button" class="filtro-acao-btn" (click)="filters.closePanel()">Fechar</button>
     </div>
   }
 </div>

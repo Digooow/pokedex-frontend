@@ -28,7 +28,7 @@
 
   .pokedex-controles-fisicos::before,
   .pokedex-rodape-direito::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
@@ -77,7 +77,9 @@
         var(--plastico-preto-base) 56%,
         var(--plastico-preto-escuro) 100%
       );
-    background-size: 128px 128px, 100% 100%;
+    background-size:
+      128px 128px,
+      100% 100%;
     background-blend-mode: overlay, normal;
     border: 2px solid #070b12;
     border-radius: 0.22rem;
@@ -86,7 +88,10 @@
       inset 0 -2px 2px rgba(0, 0, 0, 0.65),
       0 2px 0 #05080f;
     cursor: pointer;
-    transition: filter 120ms ease, transform 100ms ease, box-shadow 100ms ease;
+    transition:
+      filter 120ms ease,
+      transform 100ms ease,
+      box-shadow 100ms ease;
   }
 
   .dpad-btn:hover {
@@ -136,7 +141,9 @@
         var(--plastico-preto-base) 56%,
         var(--plastico-preto-escuro) 100%
       );
-    background-size: 128px 128px, 100% 100%;
+    background-size:
+      128px 128px,
+      100% 100%;
     background-blend-mode: overlay, normal;
     border: 0;
     border-radius: 0.15rem;
@@ -144,7 +151,7 @@
   }
 
   .dpad-miolo::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0.2rem;
     border-radius: 999px;
@@ -178,7 +185,10 @@
       0 2px 0 #070b12,
       0 3px 5px rgba(0, 0, 0, 0.42);
     cursor: pointer;
-    transition: transform 100ms ease, filter 140ms ease, box-shadow 100ms ease;
+    transition:
+      transform 100ms ease,
+      filter 140ms ease,
+      box-shadow 100ms ease;
   }
 
   .btn-fenda:hover {
@@ -195,18 +205,20 @@
   .btn-fenda--vermelha {
     background-color: #b91c1c;
     background-image:
-      var(--textura-plastico-grao),
-      linear-gradient(180deg, #ef4444 0%, #b91c1c 56%, #7f1d1d 100%);
-    background-size: 128px 128px, 100% 100%;
+      var(--textura-plastico-grao), linear-gradient(180deg, #ef4444 0%, #b91c1c 56%, #7f1d1d 100%);
+    background-size:
+      128px 128px,
+      100% 100%;
     background-blend-mode: overlay, normal;
   }
 
   .btn-fenda--azul {
     background-color: var(--palette-sky-600);
     background-image:
-      var(--textura-plastico-grao),
-      linear-gradient(180deg, #38bdf8 0%, #0284c7 56%, #075985 100%);
-    background-size: 128px 128px, 100% 100%;
+      var(--textura-plastico-grao), linear-gradient(180deg, #38bdf8 0%, #0284c7 56%, #075985 100%);
+    background-size:
+      128px 128px,
+      100% 100%;
     background-blend-mode: overlay, normal;
   }
 
@@ -228,7 +240,9 @@
         var(--plastico-preto-base) 54%,
         var(--plastico-preto-escuro) 100%
       );
-    background-size: 128px 128px, 100% 100%;
+    background-size:
+      128px 128px,
+      100% 100%;
     background-blend-mode: overlay, normal;
     border: 3px solid #070b12;
     border-radius: 999px;
@@ -238,11 +252,14 @@
       0 3px 0 #05080f,
       0 6px 10px rgba(0, 0, 0, 0.56);
     cursor: pointer;
-    transition: transform 100ms ease, filter 140ms ease, box-shadow 100ms ease;
+    transition:
+      transform 100ms ease,
+      filter 140ms ease,
+      box-shadow 100ms ease;
   }
 
   .controle-botao-a::after {
-    content: "";
+    content: '';
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 999px;
@@ -251,7 +268,9 @@
     background-image:
       var(--textura-plastico-grao),
       radial-gradient(circle at 66% 66%, #334155 0%, #111827 52%, #030712 100%);
-    background-size: 128px 128px, 100% 100%;
+    background-size:
+      128px 128px,
+      100% 100%;
     background-blend-mode: overlay, normal;
     box-shadow:
       inset 2px 2px 4px rgba(0, 0, 0, 0.88),

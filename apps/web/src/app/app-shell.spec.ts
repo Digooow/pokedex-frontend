@@ -41,7 +41,7 @@ describe('PokéVerse OS Shell', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.hud-topbar')).toBeNull();
-    expect(compiled.querySelector('#btn-iniciar-jogo')?.textContent).toContain('Iniciar Jogo');
+    expect(compiled.querySelector('#btn-abrir-pokedex')?.textContent).toContain('Abrir Pokédex');
 
     await router.navigateByUrl('/inicio');
     await fixture.whenStable();
@@ -174,7 +174,7 @@ describe('PokéVerse OS Shell', () => {
 
     const rightControls = compiled.querySelector('.hud-topbar__right');
     const userTrigger = rightControls?.querySelector('.hud-pill--trainer') as HTMLButtonElement;
-    expect(userTrigger.textContent).toContain('Red_Kanto • ELO 1000');
+    expect(userTrigger.textContent).toContain('Red_Kanto');
 
     userTrigger.click();
     fixture.detectChanges();

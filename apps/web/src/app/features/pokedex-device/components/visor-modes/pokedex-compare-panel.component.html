@@ -1,7 +1,7 @@
 <section class="compare-embed" aria-label="Comparador 1v1 na Pokédex">
   <header class="compare-embed__head">
     <div class="compare-embed__titles">
-      <span class="compare-embed__badge">HOLOGRAMA · ARENA 1V1</span>
+      <span class="compare-embed__badge">HOLOGRAMA · COMPARADOR 1V1</span>
       <h3 class="compare-embed__title">Comparador Amplo</h3>
     </div>
     <div class="compare-embed__actions">
@@ -33,11 +33,7 @@
           <div class="compare-slot__top-actions">
             @if (pokedex.selectedPokemon(); as active) {
               @if (!isSuccess || isSideEditing(sideKey)) {
-                <button
-                  type="button"
-                  class="compare-chip"
-                  (click)="onUseSelectedOnSide(sideKey)"
-                >
+                <button type="button" class="compare-chip" (click)="onUseSelectedOnSide(sideKey)">
                   Usar {{ active.displayName }}
                 </button>
               }
@@ -136,15 +132,9 @@
               BST {{ bstOf(pk) }} · {{ pk.heightMeters }} · {{ pk.weightKg }}
             </p>
             @if (pk.abilities.length > 0) {
-              <p class="compare-fighter__abilities">
-                Habilidades: {{ pk.abilities.join(', ') }}
-              </p>
+              <p class="compare-fighter__abilities">Habilidades: {{ pk.abilities.join(', ') }}</p>
             }
-            <button
-              type="button"
-              class="compare-link-btn"
-              (click)="onOpenInPokedex(pk.name)"
-            >
+            <button type="button" class="compare-link-btn" (click)="onOpenInPokedex(pk.name)">
               Abrir Ficha →
             </button>
           </div>
@@ -208,7 +198,10 @@
                 [style.width.%]="row.rightPercent"
               ></span>
             </div>
-            <span class="compare-stat-row__val tabular-nums" [class.is-win]="row.winner === 'right'">
+            <span
+              class="compare-stat-row__val tabular-nums"
+              [class.is-win]="row.winner === 'right'"
+            >
               {{ row.rightValue }}
             </span>
           </li>
@@ -219,10 +212,13 @@
     <section class="compare-defense" aria-label="Comparativo defensivo de tipos">
       <h4 class="compare-section-title">Perfil Defensivo (0x–4x)</h4>
       <div class="compare-defense__grid">
-        @for (entry of [
-          { label: leftName(), def: compare.leftDefense() },
-          { label: rightName(), def: compare.rightDefense() }
-        ]; track $index) {
+        @for (
+          entry of [
+            { label: leftName(), def: compare.leftDefense() },
+            { label: rightName(), def: compare.rightDefense() },
+          ];
+          track $index
+        ) {
           <div class="compare-defense__card">
             <strong class="compare-defense__heading">{{ entry.label }}</strong>
             @if (entry.def; as def) {

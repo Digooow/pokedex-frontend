@@ -5,9 +5,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import type { RequestWithTrace } from '../middleware/correlation.middleware';
-import type { ErrorReporterPort } from '../telemetry/error-reporter.port';
 import { StructuredLoggerService } from '../telemetry/structured-logger.service';
-import type { TelemetryMetricsPort } from '../telemetry/telemetry.port';
 import { GlobalExceptionFilter } from './global-exception.filter';
 
 function createHostHarness(overrides?: Partial<RequestWithTrace>) {
@@ -34,14 +32,10 @@ function createHostHarness(overrides?: Partial<RequestWithTrace>) {
 }
 
 describe('GlobalExceptionFilter', () => {
-  it('handles body-parser 413, 400, 415 errors and HttpException array/string messages without reporting 5xx', () => {
-    const recordUnhandledError = jest.fn();
-    const captureException = jest.fn().mockResolvedValue(undefined);
-    const filter = new GlobalExceptionFilter(
-      new StructuredLoggerService(),
-      { recordUnhandledError } as unknown as TelemetryMetricsPort,
-      { captureException } as unknown as ErrorReporterPort,
-    );
+  it('handles body-parser 413, 400, 415 errors and HttpException array/string messages', () => {
+    const logger = new StructuredLoggerService();
+    const emitSpy = jest.spyOn(logger, 'emitEvent').mockImplementation();
+    const filter = new GlobalExceptionFilter(logger);
 
     const tooLarge = createHostHarness();
     filter.catch({ type: 'entity.too.large' }, tooLarge.host);
@@ -81,18 +75,17 @@ describe('GlobalExceptionFilter', () => {
       httpStr.host,
     );
     expect(httpStr.status).toHaveBeenCalledWith(403);
-    expect(recordUnhandledError).not.toHaveBeenCalled();
-    expect(captureException).not.toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith(
+      'warn',
+      expect.any(String),
+      expect.objectContaining({ errorCode: 'HTTP_403' }),
+    );
   });
 
-  it('masks internal errors as 500 without leaking stack traces and forwards to telemetry + error reporter', () => {
-    const recordUnhandledError = jest.fn();
-    const captureException = jest.fn().mockResolvedValue(undefined);
-    const filter = new GlobalExceptionFilter(
-      new StructuredLoggerService(),
-      { recordUnhandledError } as unknown as TelemetryMetricsPort,
-      { captureException } as unknown as ErrorReporterPort,
-    );
+  it('masks internal errors as 500 without leaking stack traces and emits structured error log', () => {
+    const logger = new StructuredLoggerService();
+    const emitSpy = jest.spyOn(logger, 'emitEvent').mockImplementation();
+    const filter = new GlobalExceptionFilter(logger);
 
     const harness = createHostHarness();
     const secretCrash = new Error(
@@ -106,16 +99,12 @@ describe('GlobalExceptionFilter', () => {
       message: 'Erro interno inesperado ao processar a requisição.',
       correlationId: 'corr-123',
     });
-    expect(recordUnhandledError).toHaveBeenCalledWith(
-      'api',
-      'INTERNAL_SERVER_ERROR',
-    );
-    expect(captureException).toHaveBeenCalledWith(
+    expect(emitSpy).toHaveBeenCalledWith(
+      'error',
+      'POST /api/v1/auth/login -> 500',
       expect.objectContaining({
-        source: 'api',
         errorCode: 'INTERNAL_SERVER_ERROR',
-        route: '/api/v1/auth/login',
-        method: 'POST',
+        traceId: 'a'.repeat(32),
       }),
     );
   });

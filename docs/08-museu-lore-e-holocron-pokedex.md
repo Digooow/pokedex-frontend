@@ -1,10 +1,10 @@
 # 08 — Museu das Regiões, Lore e Pokédex Holocron 3D
 
-> **Nota de Estado Real (UX Unificada + `ENT-19`):** Toda funcionalidade informativa e de pesquisa — **Projetor Holocron 3D**, **Comparador 1v1**, **Calculadora de Atributos**, **Enciclopédia Global** e **Atlas das 9 Regiões (`Regiões & História`)** — agora vive **100% embutida dentro do Visor da Pokédex 3D** (`/pokedex?mode=holocron|comparar|calculadora|enciclopedia`), com `/museu` redirecionando para `/pokedex?mode=enciclopedia&cat=region`. O Holocron 3D corrigiu o bug da contra-rotação (agora gira 360° reais ao redor de um prisma 3D duplo + pipeline `GLTFLoader` + `.glb` Draco) e mantém fallback 2D em `LITE`/`webglcontextlost`. O **Atlas das 9 Regiões (`1996–2022`)** (`RegionsAtlasPanelComponent`) unifica a linha do tempo histórica com o dossiê vivo (`/regions/:id`, `/pokedexes/:id`, *version groups* e localidades clicáveis) diretamente dentro da Pokédex. Expansões futuras (*globo/atlas 3D interativo, fichas de Ginásio/Elite Four PvE e trilha sonora ambiente*) seguem na **Fase 6** e em [00 — Fila Prioritária](00-fila-prioritaria-melhorias.md).
+> **Nota de Estado Real (UX Unificada + `ENT-19`):** Toda funcionalidade informativa e de pesquisa — **Projetor Holocron 3D**, **Comparador 1v1**, **Calculadora de Atributos/Dano**, **Enciclopédia Global** e **Atlas das 9 Regiões (`Regiões & História`)** — vive **100% embutida dentro do Visor da Pokédex 3D** (`/pokedex?mode=holocron|comparar|calculadora|enciclopedia`), com `/museu` redirecionando para `/pokedex?mode=enciclopedia&cat=region`. O Holocron 3D utiliza **Babylon.js 9** + pipeline DRACO `.glb` (`1..1025`, giro 360° real sem contra-rotação) e mantém fallback 2D em `LITE`/`webglcontextlost`. O **Atlas das 9 Regiões (`1996–2022`)** (`RegionsAtlasPanelComponent`) unifica a linha do tempo histórica dos títulos principais com o dossiê vivo (`/regions/:id`, `/pokedexes/:id`, *version groups* e localidades clicáveis) diretamente dentro da Pokédex. Veja próximos passos do atlas em [00 — Fila Prioritária](00-fila-prioritaria-melhorias.md).
 
-## 1. Acesso Aberto: A Vitrine Pública da Plataforma
+## 1. Acesso Aberto: A Vitrine Pública da Pokédex
 
-A **Pokédex 3D / Holocron** e o **Museu das Regiões & Jogos** formam os dois pilares acessíveis já para **Visitantes (sem login)**. Enquanto recursos de gravação, jogo em emulador e batalhas competitivas exigem autenticação, qualquer visitante explora o universo Pokémon com fluidez gráfica completa logo após a tela *"Press Start"*.
+A **Pokédex 3D / Holocron** e o **Atlas das Regiões & Enciclopédia** são **100% acessíveis para Visitantes (sem login)**. Qualquer pessoa pesquisa, explora fichas, abre modelos 3D, calcula dano/atributos e navega pelas gerações sem precisar criar conta; contas opcionais desbloqueiam apenas os 10 slots persistidos na nuvem (mantidos como experimento de arquitetura).
 
 ---
 
@@ -44,12 +44,10 @@ O Museu funciona como um **atlas geográfico interativo + cronologia histórica*
 ### 3.1. Atlas Interativo das 9 Regiões
 Cada região (**Kanto, Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar e Paldea**) possui visualização dedicada com pontos clicáveis (*waypoints*):
 - **Cidades e Rotas Principais:** descrição de lore, pontos turísticos e conexões geográficas.
-- **Liga Pokémon Local:** ficha ilustrada de todos os **Líderes de Ginásio** (ou *Trial Captains*), **Elite Four** e **Campeão**, exibindo seus times canônicos e insígnias — funcionando também como ponte para desafiar esses treinadores no modo **PvE** quando logado!
-- **Pokémon Nativos & Lendários Guardiões:** lista rápida ligada diretamente ao Holocron 3D.
+- **Liga Pokémon & Notas Regionais:** consulta enciclopédica dos cenários, localidades e Pokédexes regionais direto dentro de `Enciclopédia -> Regiões & História` (`/pokedex?mode=enciclopedia&cat=region`).
+- **Pokémon Nativos & Localizações:** lista rápida ligada diretamente ao Holocron 3D e às abas da Ficha.
 
-### 3.2. Linha do Tempo Histórica dos Jogos (1996 — Presente)
+### 3.2. Linha do Tempo Histórica dos Títulos Principais (1996 — Presente)
 Uma barra temporal navegável por gerações (**Gen I a Gen IX**):
 - **Fichas Técnicas dos Lançamentos:** Pokémon Red/Blue/Yellow (GB) -> Gold/Silver/Crystal (GBC) -> Ruby/Sapphire/Emerald & FireRed/LeafGreen (GBA) -> Diamond/Pearl/Platinum & HeartGold/SoulSilver (NDS) -> gerações modernas em 3D.
-- **Comparador de Evolução Visual:** exibe lado a lado como a representação gráfica (sprites 1-bit/8-bit, pixel art avançada em 16-bit, 2.5D isométrico e modelos 3D) evoluiu entre consoles.
-- **Conexão Direta com o Arcade Retrô:** nas fichas dos jogos portáteis suportados (GB/GBC/GBA/NDS), um botão de atalho **Jogar no Arcade 3D** leva direto ao emulador (ou solicita Login caso o usuário seja visitante).
-- **Trilha Sonora Ambiente:** controle opcional de música temática no Museu usando Web Audio API, com alternância suave e respeito às preferências de silenciamento do treinador.
+- **Comparador de Evolução Visual:** descreve como a apresentação (sprites 8-bit, pixel art 16-bit, 2.5D isométrico e modelos 3D) evoluiu entre consoles.

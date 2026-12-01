@@ -36,11 +36,25 @@
         type="button"
         class="visor-expand-btn"
         [attr.aria-expanded]="visorDetail.expanded()"
-        [attr.aria-label]="visorDetail.expanded() ? 'Recolher visor para a Pokédex 3D' : 'Expandir holograma da Pokédex'"
+        [attr.aria-label]="
+          visorDetail.expanded()
+            ? 'Recolher visor para a Pokédex 3D'
+            : 'Expandir holograma da Pokédex'
+        "
         [title]="visorDetail.expanded() ? 'Recolher visor (Esc)' : 'Abrir holograma expandido'"
         (click)="onToggleExpand($event)"
       >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           @if (visorDetail.expanded()) {
             <path d="M6 2v4H2M10 14v-4h4M14 2l-4 4M2 14l4-4" />
           } @else {
@@ -86,19 +100,13 @@
     } @else {
       @switch (visorDetail.expanded() ? visorDetail.activeMode() : 'ficha') {
         @case ('holocron') {
-          <pv-pokedex-holocron-panel
-            (selectSpecies)="onSelectSpecies($event)"
-          />
+          <pv-pokedex-holocron-panel (selectSpecies)="onSelectSpecies($event)" />
         }
         @case ('comparar') {
-          <pv-pokedex-compare-panel
-            (openInPokedex)="onSelectFromMode($event)"
-          />
+          <pv-pokedex-compare-panel (openInPokedex)="onSelectFromMode($event)" />
         }
         @case ('calculadora') {
-          <pv-pokedex-stat-calc-panel
-            [pokemon]="pokemonData()"
-          />
+          <pv-pokedex-stat-calc-panel [pokemon]="pokemonData()" />
         }
         @case ('enciclopedia') {
           <pv-pokedex-encyclopedia-panel
@@ -133,17 +141,39 @@
             @case ('error') {
               @let notFound = isNotFoundError();
               <div
-                [class]="'estado-alerta ' + (notFound ? 'estado-alerta--aviso' : 'estado-alerta--erro')"
+                [class]="
+                  'estado-alerta ' + (notFound ? 'estado-alerta--aviso' : 'estado-alerta--erro')
+                "
                 [attr.role]="notFound ? null : 'alert'"
               >
                 <span class="alerta-icone" aria-hidden="true">
                   @if (notFound) {
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
                       <circle cx="11" cy="11" r="7" />
                       <path d="M20 20l-3.8-3.8" />
                     </svg>
                   } @else {
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg
+                      width="26"
+                      height="26"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
                       <path d="M12 3L2 20h20L12 3z" />
                       <path d="M12 9v5M12 17h.01" />
                     </svg>
@@ -212,8 +242,12 @@
                 <div
                   class="visor-tabpanel"
                   [attr.role]="visorDetail.expanded() ? 'tabpanel' : null"
-                  [id]="'visor-panel-' + (visorDetail.expanded() ? visorDetail.activeTab() : 'resumo')"
-                  [attr.aria-labelledby]="visorDetail.expanded() ? 'visor-tab-' + visorDetail.activeTab() : null"
+                  [id]="
+                    'visor-panel-' + (visorDetail.expanded() ? visorDetail.activeTab() : 'resumo')
+                  "
+                  [attr.aria-labelledby]="
+                    visorDetail.expanded() ? 'visor-tab-' + visorDetail.activeTab() : null
+                  "
                 >
                   @switch (visorDetail.expanded() ? visorDetail.activeTab() : 'resumo') {
                     @case ('resumo') {
@@ -227,7 +261,14 @@
                         [cryError]="visorDetail.cryError()"
                         (toggleShiny)="visorDetail.toggleShiny()"
                         (selectSpriteMode)="visorDetail.setSpriteMode($event)"
-                        (playCry)="visorDetail.playCry($event, $event === 'latest' ? (pokemon.bundle?.pokemon.cries.latest ?? null) : (pokemon.bundle?.pokemon.cries.legacy ?? null))"
+                        (playCry)="
+                          visorDetail.playCry(
+                            $event,
+                            $event === 'latest'
+                              ? (pokemon.bundle?.pokemon.cries.latest ?? null)
+                              : (pokemon.bundle?.pokemon.cries.legacy ?? null)
+                          )
+                        "
                         (compareRequested)="compareRequested.emit(pokemon)"
                         (holocronRequested)="holocronRequested.emit(pokemon)"
                         (calculatorRequested)="calculatorRequested.emit()"
@@ -272,10 +313,30 @@
 
             @default {
               <div class="estado-vazio">
-                <svg class="estado-icone" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-                  <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4" />
+                <svg
+                  class="estado-icone"
+                  viewBox="0 0 64 64"
+                  width="44"
+                  height="44"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  />
                   <path d="M4 32h20m16 0h20" stroke="currentColor" stroke-width="4" />
-                  <circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="4" />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  />
                 </svg>
                 <h3>{{ emptyStateTitle }}</h3>
                 <p>{{ emptyStateDescription }}</p>

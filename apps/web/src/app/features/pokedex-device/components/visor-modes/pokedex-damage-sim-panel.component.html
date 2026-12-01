@@ -19,11 +19,7 @@
   @if (defenderSuggestions().length > 0) {
     <section class="dmg-chips" aria-label="Sugestões de defensor">
       @for (item of defenderSuggestions(); track item.id) {
-        <button
-          type="button"
-          class="dmg-chip"
-          (click)="loadDefender(item.name)"
-        >
+        <button type="button" class="dmg-chip" (click)="loadDefender(item.name)">
           {{ item.displayName }}
         </button>
       }
@@ -179,85 +175,89 @@
     }
     @case ('success') {
       @if (defenderPokemon(); as def) {
-      @let defStats = defenderCalculatedStats();
-      @if (damageResult(); as res) {
-        <div class="dmg-defender-bar">
-          <div class="dmg-defender-id">
-            <strong>{{ def.displayName }}</strong>
-            <span class="dmg-types">
-              @for (type of def.types; track type) {
-                <span class="tipo-badge" [attr.data-pokemon-type]="typeSlug(type)">{{ type }}</span>
-              }
-            </span>
-          </div>
-          <div class="dmg-inline">
-            <label class="dmg-mini-field">
-              <span>Nv.</span>
-              <input
-                id="dmg-def-level"
-                type="number"
-                min="1"
-                max="100"
-                class="dmg-mini-input"
-                [value]="defenderLevel()"
-                (input)="onNumericField('defLevel', $event)"
-              />
-            </label>
-            <label for="dmg-def-preset" class="sr-only-static">Perfil defensivo do alvo</label>
-            <select
-              id="dmg-def-preset"
-              class="dmg-select dmg-select--compact"
-              [value]="defenderPreset()"
-              (change)="onSelectField('defenderPreset', $event)"
-            >
-              @for (preset of defenderPresets; track preset.id) {
-                <option [value]="preset.id">{{ preset.label }}</option>
-              }
-            </select>
-          </div>
-        </div>
-
-        <article class="dmg-result" aria-live="polite">
-          <div class="dmg-result__head">
-            <strong class="dmg-result__range tabular-nums">
-              {{ res.minDamage }}–{{ res.maxDamage }} HP ({{ res.minPercent }}%–{{ res.maxPercent }}%)
-            </strong>
-            <span class="dmg-ko-badge">{{ res.koChanceLabel }}</span>
-          </div>
-
-          @if (defStats) {
-            <div class="dmg-hp-track" aria-hidden="true">
-              <span class="dmg-hp-remain" [style.width.%]="hpRemainPct(res.minPercent)"></span>
-              <span class="dmg-hp-safe" [style.width.%]="hpRemainPct(res.maxPercent)"></span>
+        @let defStats = defenderCalculatedStats();
+        @if (damageResult(); as res) {
+          <div class="dmg-defender-bar">
+            <div class="dmg-defender-id">
+              <strong>{{ def.displayName }}</strong>
+              <span class="dmg-types">
+                @for (type of def.types; track type) {
+                  <span class="tipo-badge" [attr.data-pokemon-type]="typeSlug(type)">{{
+                    type
+                  }}</span>
+                }
+              </span>
             </div>
-            <p class="dmg-meta tabular-nums">
-              HP Alvo: {{ defStats.hp }} ·
-              {{ moveCategory() === 'physical' ? 'Def' : 'SpD' }} Alvo:
-              {{ moveCategory() === 'physical' ? defStats.defense : defStats.specialDefense }}
-            </p>
-          }
-
-          <div class="dmg-badges">
-            <span
-              class="dmg-eff-badge"
-              [attr.data-eff]="effectivenessVariant(res.typeEffectiveness)"
-            >
-              Eficácia {{ res.typeEffectiveness }}x
-            </span>
-            @if (res.stabApplied) {
-              <span class="dmg-stab-badge">STAB 1.5x</span>
-            }
+            <div class="dmg-inline">
+              <label class="dmg-mini-field">
+                <span>Nv.</span>
+                <input
+                  id="dmg-def-level"
+                  type="number"
+                  min="1"
+                  max="100"
+                  class="dmg-mini-input"
+                  [value]="defenderLevel()"
+                  (input)="onNumericField('defLevel', $event)"
+                />
+              </label>
+              <label for="dmg-def-preset" class="sr-only-static">Perfil defensivo do alvo</label>
+              <select
+                id="dmg-def-preset"
+                class="dmg-select dmg-select--compact"
+                [value]="defenderPreset()"
+                (change)="onSelectField('defenderPreset', $event)"
+              >
+                @for (preset of defenderPresets; track preset.id) {
+                  <option [value]="preset.id">{{ preset.label }}</option>
+                }
+              </select>
+            </div>
           </div>
 
-          <p class="dmg-rolls tabular-nums">
-            Rolls (16): {{ res.rolls.join(', ') }}
-          </p>
-        </article>
-      }
+          <article class="dmg-result" aria-live="polite">
+            <div class="dmg-result__head">
+              <strong class="dmg-result__range tabular-nums">
+                {{ res.minDamage }}–{{ res.maxDamage }} HP ({{ res.minPercent }}%–{{
+                  res.maxPercent
+                }}%)
+              </strong>
+              <span class="dmg-ko-badge">{{ res.koChanceLabel }}</span>
+            </div>
+
+            @if (defStats) {
+              <div class="dmg-hp-track" aria-hidden="true">
+                <span class="dmg-hp-remain" [style.width.%]="hpRemainPct(res.minPercent)"></span>
+                <span class="dmg-hp-safe" [style.width.%]="hpRemainPct(res.maxPercent)"></span>
+              </div>
+              <p class="dmg-meta tabular-nums">
+                HP Alvo: {{ defStats.hp }} ·
+                {{ moveCategory() === 'physical' ? 'Def' : 'SpD' }} Alvo:
+                {{ moveCategory() === 'physical' ? defStats.defense : defStats.specialDefense }}
+              </p>
+            }
+
+            <div class="dmg-badges">
+              <span
+                class="dmg-eff-badge"
+                [attr.data-eff]="effectivenessVariant(res.typeEffectiveness)"
+              >
+                Eficácia {{ res.typeEffectiveness }}x
+              </span>
+              @if (res.stabApplied) {
+                <span class="dmg-stab-badge">STAB 1.5x</span>
+              }
+            </div>
+
+            <p class="dmg-rolls tabular-nums">Rolls (16): {{ res.rolls.join(', ') }}</p>
+          </article>
+        }
       }
     }
     @default {
-      <p class="dmg-state">Selecione um defensor acima para calcular o dano contra o build atual.</p>
+      <p class="dmg-state">
+        Selecione um defensor acima para calcular o dano contra o build atual.
+      </p>
     }
   }
 </section>

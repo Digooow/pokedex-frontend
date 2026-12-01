@@ -21,31 +21,30 @@ pokedex-frontend/ (Monorepo PokéVerse OS)
 │   │       │   └── regions-museum/        # Atlas das 9 regiões + linha do tempo (embutido na Enciclopédia; /museu redireciona)
 │   │       └── app.routes.ts
 │   │
-│   └── api/                               # Back-end NestJS (REST + WebSockets + Workers)
-│       ├── prisma/                        # schema.prisma, migrations e seeders
+│   └── api/                               # Back-end NestJS (REST + WebSockets + Outbox/Kafka)
+│       ├── prisma/                        # schema.prisma e migrations
 │       └── src/
-│           ├── common/                    # Guards RBAC, Zod Pipes, Filters, Telemetry, Outbox
-│           ├── infra/                     # PrismaService, RedisService, KafkaService, S3Service
+│           ├── common/                    # Guards RBAC, Zod Pipes, Filters, StructuredLogger, AuditTrail
+│           ├── infra/                     # PrismaService, RedisService, KafkaService, InfraProbesService
 │           └── modules/
-│               ├── auth/                  # Login, Registro, Sessão opaca BFF, MFA/Passkeys/OAuth, LGPD
+│               ├── auth/                  # Experimento IAM: Login, Registro, Sessão opaca BFF, 2FA/Passkeys/OAuth, LGPD
 │               ├── pokedex/               # Cache PokéAPI + Enciclopédia + CRUD dos 10 slots na nuvem
 │               ├── events/                # OutboxRelayService + Consumers Kafka idempotentes
 │               ├── notifications/         # MailService (SMTP/Resend)
-│               ├── health/                # Liveness & Readiness Probes
-│               ├── system/                # Bootstrap e telemetria RED/RUM
+│               ├── health/                # Liveness & Readiness Probes (Postgres, Redis, Kafka)
+│               ├── system/                # Bootstrap de versão/fase
 │               └── world/                 # WorldGateway (Ticker global /ws/world)
 │
 ├── packages/
 │   └── shared/                            # Contratos únicos compartilhados entre Web e API
-│       ├── src/schemas/                   # Schemas Zod (Auth, Pokédex, Enciclopédia, Events, Telemetry, RBAC)
-│       ├── src/constants/                 # PLATFORM_MODULES, Naturezas, Consoles e Tabela de Tipos
+│       ├── src/schemas/                   # Schemas Zod (Auth, Pokédex, Enciclopédia, Health, Events, RBAC)
+│       ├── src/constants/                 # PLATFORM_MODULES, Naturezas, Tipos e Calculadora
 │       └── src/types/                     # Tipos TypeScript inferidos diretamente de z.infer<>
 │
-├── docs/                                  # Documentação arquitetural (00 a 23), Capítulo 00 e Guias de Estudos
+├── docs/                                  # Documentação exclusiva da Pokédex & Guias de Estudos
 ├── infra/
-│   ├── docker/                            # docker-compose.yml, init buckets S3 e api.Dockerfile multi-stage não-root
-│   └── observability/                     # OTel Collector, Prometheus, Loki, Promtail, Tempo e Grafana
-├── assets/                                # Cenários WebP e texturas usados na documentação/galeria
+│   └── docker/                            # docker-compose.yml (Postgres, Redis, Redpanda, Mailpit) e api.Dockerfile multi-stage não-root
+├── assets/                                # Assets vetoriais de apoio do README
 └── README.md
 ```
 
@@ -78,7 +77,7 @@ flowchart LR
   API -->|"Valida Saída / Serializa"| WS["WebSockets & REST JSON"]
 ```
 
-A fonte única da verdade (**Single Source of Truth**) mora em `packages/shared`. Qualquer alteração em um contrato (por exemplo, adicionar um novo console em `ArcadeConsoleEnum` ou alterar limites de EVs no `TeamMemberSchema`) quebra o *typecheck* em tempo de compilação tanto no Front-end quanto no Back-end caso um dos lados fique desatualizado.
+A fonte única da verdade (**Single Source of Truth**) mora em `packages/shared`. Qualquer alteração em um contrato (por exemplo, alterar `TrainerProfileSchema` ou `PokedexSlotSchema`) quebra o *typecheck* em tempo de compilação tanto no Front-end quanto no Back-end caso um dos lados fique desatualizado.
 
 ---
 
@@ -87,9 +86,9 @@ A fonte única da verdade (**Single Source of Truth**) mora em `packages/shared`
 > **Contrato Oficial de Qualidade:** todas as diretrizes detalhadas de engenharia, combate a *AI slop* e exemplos comparativos estão consolidados em **[Contrato de Qualidade — ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ### 4.1. Shift-Left, Engenharia & Arquitetura Limpa
-- **Clean Architecture & Inversão de Dependência:** a infraestrutura obedece ao domínio. Regras de negócio (cálculo de dano Pokémon, validação de EVs, ranking Damerau-Levenshtein, máquina de estados de batalha) residem em classes/funções puras de **Domínio**, totalmente desacopladas de Angular, NestJS, Prisma, HTTP ou banco de dados.
+- **Clean Architecture & Inversão de Dependência:** a infraestrutura obedece ao domínio. Regras de negócio (cálculo de atributos/dano Pokémon na calculadora, ranking Damerau-Levenshtein e modelos puros) residem em funções/módulos de **Domínio** em `@pokeverse/shared`, totalmente desacoplados de Angular, NestJS, Prisma, HTTP ou banco de dados.
 - **Separação Rigorosa de Responsabilidades (SoC) & Repositórios Isolados:** Controllers apenas recebem requisições já validadas na borda (`ZodValidationPipe`), delegam ao Service e retornam HTTP status codes (zero regra de negócio no Controller). Consultas diretas via Prisma não devem poluir Services de negócio — ficam encapsuladas em Repositórios dedicados.
-- **Backend Stateless, Arquivos em MinIO/S3 & Idempotência:** sessões, tokens e dados transitórios vivem no **Redis**; imagens, ROMs e saves trafegam exclusivamente via **MinIO/S3** por URLs geradas (nunca no PostgreSQL); consumidores Kafka toleram reprocessamento com trava idempotente e rollback em falhas transientes.
+- **Backend Stateless & Idempotência:** sessões, tokens e dados transitórios vivem no **Redis**; o PostgreSQL armazena contas experimentais e os 10 slots Pokédex; consumidores Kafka toleram reprocessamento com trava idempotente e rollback em falhas transientes.
 - **Performance SQL (Zero N+1 & Paginação desde a v1):** buscas relacionais usam inclusões/joins nativos do Prisma em única ida ao banco (`select` explícito), índices definidos e paginação obrigatória (`limit`/`offset` ou cursor) em todo endpoint REST que retorna listas.
 - **TypeScript Estrito (`strict: true`, zero `any`):**
   - Proibido o uso de `any` ou coerções inseguras (`as Tipo` sem *type guard*).
@@ -108,7 +107,7 @@ A fonte única da verdade (**Single Source of Truth**) mora em `packages/shared`
 
 ### 4.2. Segurança de Aplicação (AppSec)
 - **Zero `innerHTML` ou interpolação de HTML não sanitizado:** todo nó DOM segue criação segura declarativa (templates Angular com sanitização nativa ou `textContent` em adaptadores imperativos).
-- **Zero segredos versionados:** todas as credenciais (Postgres, Redis, JWT secrets, chaves MinIO/R2/S3) residem em `.env` ignorados pelo `.gitignore`, documentados apenas via `.env.example` sem valores reais.
+- **Zero segredos versionados:** todas as credenciais (Postgres, Redis, JWT/OAuth secrets, chaves de criptografia e SMTP) residem em `.env` ignorados pelo `.gitignore`, documentados apenas via `.env.example` sem valores reais.
 - **Tratamento explícito de erros:** proibido `catch` vazio. Toda captura registra erro estruturado (sem vazar stack trace ou segredos para o cliente) e aplica fallback seguro ou retentativa controlada.
 
 ### 4.3. Rigor de Testes e Casos de Borda
@@ -125,7 +124,7 @@ A fonte única da verdade (**Single Source of Truth**) mora em `packages/shared`
 
 ## 5. Convenções de Versionamento e Branching
 
-- **Conventional Commits:** `feat(arcade): ...`, `fix(pokedex): ...`, `docs(arch): ...`, `refactor(battle): ...`, `test(domain): ...`, `chore(infra): ...`.
+- **Conventional Commits:** `feat(pokedex): ...`, `fix(auth): ...`, `docs(arch): ...`, `refactor(shared): ...`, `test(domain): ...`, `chore(infra): ...`.
 - **Branches:** `main` (estável/produção), branches curtas por entrega (`feat/fase-1-monorepo`, `feat/fase-2-auth-slots`, etc.) validadas por CI (`lint`, `typecheck`, `test`, `build`, `audit:ui`) antes do merge.
 
 ---
@@ -135,9 +134,9 @@ A fonte única da verdade (**Single Source of Truth**) mora em `packages/shared`
 O repositório utiliza **npm workspaces** (`package.json` raiz, sem Turborepo neste estágio) e o prefixo Angular **`pv-*`** (`[pvRequiresTrainer]`). Já estão ativos no código-fonte:
 
 - **Qualidade unificada nos 3 workspaces:** `npm run lint` executa ESLint 9 com TypeScript estrito (`no-explicit-any: error`) em `@pokeverse/shared`, `pokeverse-api` e `pokeverse-web`; `npm run typecheck` valida todos os workspaces e `npm run build:shared` compila ESM/CJS/`.d.ts` com `tsup`.
-- `packages/shared`: schemas Zod v4 (Auth, Pokédex/Slots/Enciclopédia, Saúde, Sistema, LGPD/Cookies, Telemetria, Eventos Kafka), busca fonética/Damerau-Levenshtein portada e testada em Vitest, catálogo dos `51` endpoints da PokéAPI v2 ([pokeapi-endpoints.ts](../packages/shared/src/domain/pokeapi-endpoints.ts)) e regras puras do Laboratório Genético ([pokemon-lab.ts](../packages/shared/src/domain/pokemon-lab.ts)).
-- `apps/api`: arquitetura **IAM Enterprise BFF** decomposta segundo **SOLID** (`AuthService` como fachada sobre `CredentialsAuthService`, `TokenRefreshService`, `AccountRecoveryService`, `SessionManagementService` + expurgo temporal, `TrainerGdprService` com exportação e `DELETE /api/v1/auth/me`, `TrainerSessionIssuer`, `AuthOutboxPublisher`, `GoogleOAuthService` + `GoogleOidcVerifier` + `GoogleAccountLinker` + `GoogleOAuthHttpClient`, `MfaTotpService`, `PasskeyService`, `OtpService`, `SessionService`), `PokedexModule` (`stale-fallback` 7d, enciclopédia paginada e slots ACID), `EventsModule` (`OutboxRelayService` com *atomic lease* `UPDATE ... RETURNING` + consumidores idempotentes com rollback no `catch`), `NotificationsModule` (`MailService` com tabela OCP), `WorldModule` (`WorldGateway`), `HealthModule` e `SystemModule` (`POKEVERSE_PHASE` dinâmico) sobre Prisma `6.19.3` (14 modelos, 5 enums, 7 migrações após a separação dos módulos de Jogo para o `covenant`), Redis (`ioredis` + Lua atômico) e Kafka (`kafkajs`).
-- `apps/web`: Shell Angular 22 Standalone/Zoneless com `core/http/api-error.util.ts`, `AuthStore` + `AuthCrossTabSyncService` + `AuthRecoveryService`, `SecurityIamStore` (inclusa exclusão LGPD em 2 etapas), `PrivacyConsentStore` (consentimento extensível), `PokedexDevicePageComponent` + `PokedexLidPhysicsService` + diretiva declarativa `[pvRpgFocusable]` / `[pvRpgContainer]` (DIP) + parciais SCSS em [styles/pokedex/](../apps/web/src/styles/pokedex), `TitleScreenComponent`, `HomeHubComponent` e `RegionsAtlasPanelComponent` (embutido na Enciclopédia da Pokédex; `/museu` redireciona). As features `character-studio/`, `devkit-agent/` e `under-construction/` foram removidas na separação do repositório do Jogo (`covenant`).
-- `infra/docker/docker-compose.yml`: PostgreSQL 16 (`5433`), Redis 7 (`6379`), Redpanda (`19092`), Redpanda Console (`8085`), Mailpit (`1025/8025`) e S3 compatível (`pgsty/silo` em `9000/9001`).
+- `packages/shared`: schemas Zod v4 (Auth, Pokédex/Slots/Enciclopédia, Saúde, Sistema, LGPD/Cookies, Eventos Kafka), busca fonética/Damerau-Levenshtein portada e testada em Vitest, catálogo dos `51` endpoints da PokéAPI v2 ([pokeapi-endpoints.ts](../packages/shared/src/domain/pokeapi-endpoints.ts)) e utilitários puros de simulação/calculadora Pokémon ([pokemon-lab.ts](../packages/shared/src/domain/pokemon-lab.ts)).
+- `apps/api`: arquitetura **IAM Enterprise BFF** decomposta segundo **SOLID** (`AuthService` como fachada sobre `CredentialsAuthService`, `TokenRefreshService`, `AccountRecoveryService`, `SessionManagementService` + expurgo temporal, `TrainerGdprService` com exportação e `DELETE /api/v1/auth/me`, `TrainerSessionIssuer`, `AuthOutboxPublisher`, `GoogleOAuthService` + `GoogleOidcVerifier` + `GoogleAccountLinker` + `GoogleOAuthHttpClient`, `MfaTotpService`, `PasskeyService`, `OtpService`, `SessionService`), `PokedexModule` (`stale-fallback` 7d, enciclopédia paginada e slots ACID), `EventsModule` (`OutboxRelayService` com *atomic lease* `UPDATE ... RETURNING` + consumidores idempotentes com rollback no `catch`), `NotificationsModule` (`MailService` com tabela OCP), `WorldModule` (`WorldGateway`), `HealthModule` e `SystemModule` (`POKEVERSE_PHASE` dinâmico) sobre Prisma `6.19.3` (8 modelos, 2 enums, 8 migrações após a remoção integral das tabelas e colunas de jogo na separação para o `covenant`), Redis (`ioredis` + Lua atômico) e Kafka (`kafkajs`).
+- `apps/web`: Shell Angular 22 Standalone/Zoneless com `core/http/api-error.util.ts`, `AuthStore` + `AuthCrossTabSyncService` + `AuthRecoveryService`, `SecurityIamStore` (inclusa exclusão LGPD em 2 etapas), `PrivacyConsentStore` (consentimento extensível), `PokedexDevicePageComponent` + `PokedexLidPhysicsService` + diretiva declarativa `[pvRpgFocusable]` / `[pvRpgContainer]` (DIP) + parciais SCSS em [styles/pokedex/](../apps/web/src/styles/pokedex), `TitleScreenComponent` (*Abrir Pokédex*), `HomeHubComponent` e `RegionsAtlasPanelComponent` (embutido na Enciclopédia da Pokédex; `/museu` redireciona). As antigas features de jogo foram removidas na separação do repositório `covenant`.
+- `infra/docker/docker-compose.yml`: PostgreSQL 16 (`5433`), Redis 7 (`6379`), Redpanda (`19092`), Redpanda Console (`8085`) e Mailpit (`1025/8025`).
 
 > Detalhes completos de divergências, módulos entregues e métricas medidas estão em [13 — Dossiê de Segurança e Blindagem](13-dossie-de-seguranca-e-blindagem.md), [14 — Status Real da Implementação](14-status-e-changelog-implementacao.md) e [17 — Plano SOLID e Engenharia Big Tech](17-plano-solid-clean-code-e-engenharia-big-tech.md).

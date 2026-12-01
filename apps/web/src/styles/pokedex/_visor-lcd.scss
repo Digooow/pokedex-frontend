@@ -20,7 +20,9 @@
       0 4px 10px rgba(15, 2, 5, 0.4);
     overflow: hidden;
     cursor: auto;
-    transition: background-color 220ms ease, border-color 220ms ease;
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease;
   }
 
   .painel-resultado.is-selecionando-pokemon {
@@ -53,11 +55,7 @@
     height: clamp(4.5rem, 12dvh, 7.5rem);
     z-index: calc(var(--pv-z-modal) - 1);
     pointer-events: none;
-    background: linear-gradient(
-      to top,
-      var(--pv-holo-beam-core) 0%,
-      var(--pv-holo-beam-edge) 100%
-    );
+    background: linear-gradient(to top, var(--pv-holo-beam-core) 0%, var(--pv-holo-beam-edge) 100%);
     clip-path: polygon(16% 0, 84% 0, 62% 100%, 38% 100%);
     animation: visor-holo-beam-in 320ms var(--pv-motion-ease-out) both;
   }
@@ -72,16 +70,8 @@
     margin-inline: auto;
     background-color: var(--pv-holo-surface);
     background-image:
-      repeating-linear-gradient(
-        0deg,
-        var(--pv-holo-scanline) 0 1px,
-        transparent 1px 4px
-      ),
-      radial-gradient(
-        ellipse 85% 65% at 50% 0%,
-        var(--pv-holo-glow),
-        transparent 68%
-      );
+      repeating-linear-gradient(0deg, var(--pv-holo-scanline) 0 1px, transparent 1px 4px),
+      radial-gradient(ellipse 85% 65% at 50% 0%, var(--pv-holo-glow), transparent 68%);
     backdrop-filter: blur(10px);
     border: 2px solid var(--pv-holo-border);
     box-shadow:
@@ -162,7 +152,9 @@
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color var(--pv-motion-fast-ms) ease, border-color var(--pv-motion-fast-ms) ease;
+    transition:
+      background-color var(--pv-motion-fast-ms) ease,
+      border-color var(--pv-motion-fast-ms) ease;
   }
 
   .visor-expand-btn:hover {
@@ -208,11 +200,7 @@
         rgba(0, 0, 0, 0.14) 1px 2px,
         transparent 2px 3px
       ),
-      repeating-linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.075) 0 1px,
-        transparent 1px 3px
-      );
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.075) 0 1px, transparent 1px 3px);
     border: 2px solid var(--pv-visor-screen-border);
     border-radius: var(--raio-pequeno);
     box-shadow:
@@ -454,7 +442,7 @@
 
   .pokemon-imagem-box::before,
   .pokemon-imagem-box::after {
-    content: "";
+    content: '';
     position: absolute;
     width: 0.65rem;
     height: 0.65rem;
@@ -645,7 +633,9 @@
     border-color: var(--palette-slate-200);
   }
 
-  .is-rpg-foco:not(.btn-slot-azul):not(.mini-visor-amarelo):not(.dpad-btn):not(.btn-fenda):not(.controle-botao-a) {
+  .is-rpg-foco:not(.btn-slot-azul):not(.mini-visor-amarelo):not(.dpad-btn):not(.btn-fenda):not(
+      .controle-botao-a
+    ) {
     outline: 2px solid var(--palette-amber-400);
     outline-offset: 2px;
   }
@@ -712,46 +702,46 @@
 }
 
 @layer components {
-  html[data-perf-tier="balanced"] .pokedex-aparelho.is-animando .pokedex-ala {
+  html[data-perf-tier='balanced'] .pokedex-aparelho.is-animando .pokedex-ala {
     box-shadow: none;
   }
 
-  html[data-perf-tier="lite"] {
+  html[data-perf-tier='lite'] {
     --textura-plastico-grao: none;
     --textura-metal-floco: none;
   }
 
-  html[data-perf-tier="lite"] .pokedex-palco-3d {
+  html[data-perf-tier='lite'] .pokedex-palco-3d {
     perspective: none;
   }
 
-  html[data-perf-tier="lite"] .pokedex-ala::before,
-  html[data-perf-tier="lite"] .ala-topo::before,
-  html[data-perf-tier="lite"] .tampa-superficie::before,
-  html[data-perf-tier="lite"] .tampa-dobradica-lateral::before,
-  html[data-perf-tier="lite"] .painel-busca::before,
-  html[data-perf-tier="lite"] .tampa-placa-frontal::before,
-  html[data-perf-tier="lite"] .tampa-trava-lateral::before,
-  html[data-perf-tier="lite"] .tampa-rodape-hardware::before,
-  html[data-perf-tier="lite"] .tampa-emblema::before,
-  html[data-perf-tier="lite"] .pokedex-controles-fisicos::before,
-  html[data-perf-tier="lite"] .pokedex-rodape-direito::before {
+  html[data-perf-tier='lite'] .pokedex-ala::before,
+  html[data-perf-tier='lite'] .ala-topo::before,
+  html[data-perf-tier='lite'] .tampa-superficie::before,
+  html[data-perf-tier='lite'] .tampa-dobradica-lateral::before,
+  html[data-perf-tier='lite'] .painel-busca::before,
+  html[data-perf-tier='lite'] .tampa-placa-frontal::before,
+  html[data-perf-tier='lite'] .tampa-trava-lateral::before,
+  html[data-perf-tier='lite'] .tampa-rodape-hardware::before,
+  html[data-perf-tier='lite'] .tampa-emblema::before,
+  html[data-perf-tier='lite'] .pokedex-controles-fisicos::before,
+  html[data-perf-tier='lite'] .pokedex-rodape-direito::before {
     display: none;
   }
 
-  html[data-perf-tier="lite"] .pokedex-ala,
-  html[data-perf-tier="lite"] .painel-busca,
-  html[data-perf-tier="lite"] .painel-resultado,
-  html[data-perf-tier="lite"] .resultado-conteudo {
+  html[data-perf-tier='lite'] .pokedex-ala,
+  html[data-perf-tier='lite'] .painel-busca,
+  html[data-perf-tier='lite'] .painel-resultado,
+  html[data-perf-tier='lite'] .resultado-conteudo {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   }
 
-  html[data-perf-tier="lite"] .pokemon-imagem-box[data-pokemon-type] {
+  html[data-perf-tier='lite'] .pokemon-imagem-box[data-pokemon-type] {
     box-shadow: none;
   }
 
-  html[data-perf-tier="lite"] .visor-expand-backdrop,
-  html[data-perf-tier="lite"] .painel-resultado.is-visor-expanded {
+  html[data-perf-tier='lite'] .visor-expand-backdrop,
+  html[data-perf-tier='lite'] .painel-resultado.is-visor-expanded {
     backdrop-filter: none;
   }
 }

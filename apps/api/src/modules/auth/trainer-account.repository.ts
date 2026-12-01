@@ -15,11 +15,6 @@ export const TRAINER_PROFILE_SELECT = {
   emailVerifiedAt: true,
   mfaEnabled: true,
   role: true,
-  badgesCount: true,
-  eloRating: true,
-  lastMapId: true,
-  lastX: true,
-  lastY: true,
   createdAt: true,
 } as const;
 

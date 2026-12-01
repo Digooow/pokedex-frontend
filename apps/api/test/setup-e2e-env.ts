@@ -19,12 +19,8 @@ const DEFAULT_E2E_ENV: Readonly<Record<string, string>> = {
   DATABASE_URL_UNPOOLED: 'postgresql://mock:mock@127.0.0.1:5432/mock',
   REDIS_URL: 'redis://127.0.0.1:6379',
   KAFKA_BROKERS: '127.0.0.1:19092',
-  S3_ENABLED: 'false',
   GOOGLE_CLIENT_ID: 'e2e-google-client',
   GOOGLE_CLIENT_SECRET: 'e2e-google-secret',
-  AI_PROVIDER_MODE: 'deterministic',
-  LANGGRAPH_CHECKPOINTER: 'memory',
-  MCP_TRANSPORT_MODE: 'in-memory',
 };
 
 for (const [key, value] of Object.entries(DEFAULT_E2E_ENV)) {

@@ -58,7 +58,9 @@
               autocapitalize="none"
               spellcheck="false"
               enterkeyhint="search"
-              [attr.aria-describedby]="showFieldError() ? 'pokemon-dica pokemon-erro-campo' : 'pokemon-dica'"
+              [attr.aria-describedby]="
+                showFieldError() ? 'pokemon-dica pokemon-erro-campo' : 'pokemon-dica'
+              "
               [attr.aria-invalid]="showFieldError() ? 'true' : 'false'"
               data-error="pokemon-erro-campo"
               (focus)="onInputFocus()"
@@ -92,7 +94,16 @@
             Busque por nome, ID ou atributos (elemento, raça, mapa, jogo, golpe).
           </p>
           <div id="pokemon-erro-campo" class="mensagem-campo-erro" aria-live="polite">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
               <circle cx="8" cy="8" r="6.5" />
               <path d="M5.5 5.5l5 5M10.5 5.5l-5 5" />
             </svg>
@@ -185,14 +196,16 @@
           }
           @case ('error') {
             <li class="catalogo-vazio">
-              Não foi possível carregar a lista completa agora. Você ainda pode buscar pelo nome acima.
+              Não foi possível carregar a lista completa agora. Você ainda pode buscar pelo nome
+              acima.
             </li>
           }
           @case ('success') {
             @let display = store.displayCatalog();
             @if (display.items.length === 0) {
               <li class="catalogo-vazio">
-                Nenhum Pokémon parecido foi localizado na lista. Você ainda pode pesquisar diretamente acima.
+                Nenhum Pokémon parecido foi localizado na lista. Você ainda pode pesquisar
+                diretamente acima.
               </li>
             } @else {
               @for (item of display.items; track item.id; let idx = $index) {
@@ -209,7 +222,9 @@
                     [pvRpgOrder]="idx"
                     [class.is-selecionado]="store.selectedId() === item.id"
                     [class.is-cursor]="rpg.rpgCatalogIndex() === idx"
-                    [class.is-rpg-foco]="rpg.isVisorSelectingList() && rpg.rpgCatalogIndex() === idx"
+                    [class.is-rpg-foco]="
+                      rpg.isVisorSelectingList() && rpg.rpgCatalogIndex() === idx
+                    "
                     [class.catalogo-item--companion]="item.isCompanion"
                     [attr.aria-current]="store.selectedId() === item.id ? 'true' : null"
                     (click)="onCatalogItemClick(item, idx, $event)"
@@ -219,7 +234,9 @@
                       <span class="catalogo-item-nome">{{ item.displayName }}</span>
                     </span>
                     @if (item.relationLabel; as relLabel) {
-                      <span class="catalogo-item-tag catalogo-item-tag--relation">{{ relLabel }}</span>
+                      <span class="catalogo-item-tag catalogo-item-tag--relation">{{
+                        relLabel
+                      }}</span>
                     } @else if (item.approximate) {
                       <span class="catalogo-item-tag">Aproximado</span>
                     }
@@ -229,11 +246,7 @@
 
               @if (store.hasMoreCatalog()) {
                 <li class="catalogo-item-wrapper">
-                  <button
-                    type="button"
-                    class="btn-catalogo-mais"
-                    (click)="onLoadMore($event)"
-                  >
+                  <button type="button" class="btn-catalogo-mais" (click)="onLoadMore($event)">
                     Carregar mais Pokémon (restam {{ remainingCount() }})
                   </button>
                 </li>

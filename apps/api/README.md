@@ -8,7 +8,7 @@ Back-end **NestJS 11** da plataforma **PokéVerse OS**, projetado como **IAM Ent
 
 - **Sessão BFF & Autenticação:** cookies opacos `HttpOnly` (`__Host-pokeverse_session`, `__Secure-pokeverse_refresh` com `familyId` e grace de `10s`), Argon2id com mitigação de timing, TOTP RFC 6238 cifrado em AES-256-GCM + 8 backup codes HMAC, Passkeys WebAuthn FIDO2 e Google OAuth2 OIDC (`RS256` JWKS + PKCE + `GETDEL`).
 - **Guards Globais:** `CsrfOriginGuard` (`Sec-Fetch-Site`, `Origin`, `Referer`, bloqueio de `Content-Type` inseguro), `SessionAuthGuard` (`AUTHENTICATED` vs. `@AllowMfaPending()`), `RbacGuard` *deny-by-default* (`@Roles`/`@Scopes`) e `TrainerThrottlerGuard` distribuído em Redis Lua (`trainerId` / IP).
-- **Persistência, Auditoria & Eventos:** `14` modelos e `5` enums no [`schema.prisma`](prisma/schema.prisma) (`7` migrações após a remoção dos módulos do Jogo na `20261201180000_remove_game_modules`, preservando `AuditLog` *append-only* imutável por trigger PostgreSQL [`REQ-SEC-35`] e `OutboxEvent` com *atomic lease* [`UPDATE ... RETURNING`]), além de consumidores Kafka idempotentes com criptografia obrigatória em e-mails e rollback de lock no `catch`.
+- **Persistência, Auditoria & Eventos:** `8` modelos e `2` enums no [`schema.prisma`](prisma/schema.prisma) (`8` migrações após a remoção completa das tabelas e campos de jogo em `20261201180000_remove_game_modules` e `20261201200000_simplify_pokedex_only_schema`, preservando `AuditLog` *append-only* imutável por trigger PostgreSQL [`REQ-SEC-35`] e `OutboxEvent` com *atomic lease* [`UPDATE ... RETURNING`]), além de consumidores Kafka idempotentes com criptografia obrigatória em e-mails e rollback de lock no `catch`.
 - **Proteção HTTP & Externa:** `helmet()`, `bodyParser: false` (`64kb` JSON / `16kb` URL-encoded), `ZodValidationPipe` com contratos `@pokeverse/shared` e validação anti-SSRF pós-DNS (`assertSafeOutboundUrl`) em clientes externos.
 
 ## Fonte de Dados Externa, Créditos & Fair Use (PokéAPI)
@@ -21,7 +21,7 @@ Back-end **NestJS 11** da plataforma **PokéVerse OS**, projetado como **IAM Ent
 ## Comandos Principais (a partir da raiz ou do workspace)
 
 ```bash
-# Subir serviços locais (Postgres, Redis, Redpanda, S3, Mailpit)
+# Subir serviços locais (Postgres, Redis, Redpanda, Mailpit)
 npm run infra:up
 
 # Aplicar migrações e gerar Prisma Client

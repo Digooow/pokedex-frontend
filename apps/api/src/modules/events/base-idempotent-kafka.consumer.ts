@@ -3,13 +3,11 @@ import type { ConfigService } from '@nestjs/config';
 import type { Consumer } from 'kafkajs';
 import type { ZodType } from 'zod';
 import type { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import type {
-  KafkaConsumeOutcome,
-  TelemetryMetricsPort,
-} from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import type { KafkaService } from '../../infra/kafka.service';
 import type { RedisService } from '../../infra/redis.service';
+
+export type KafkaConsumeOutcome = 'processed' | 'duplicate' | 'dlq';
 
 export interface IdempotentKafkaEvent {
   readonly eventId: string;
@@ -41,7 +39,6 @@ export abstract class BaseIdempotentKafkaConsumer<
     protected readonly config: ConfigService<ApiEnvConfig, true>,
     protected readonly logger: StructuredLoggerService,
     protected readonly options: IdempotentKafkaConsumerOptions<TEvent>,
-    protected readonly telemetry?: TelemetryMetricsPort,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -64,35 +61,11 @@ export abstract class BaseIdempotentKafkaConsumer<
     });
   }
 
-  async handleRawMessage(
+  handleRawMessage(
     topic: string,
     rawValue: string,
   ): Promise<KafkaConsumeOutcome> {
-    const startedAt = performance.now();
-    const execute = async (): Promise<KafkaConsumeOutcome> => {
-      const outcome = await this.consumeMessage(topic, rawValue);
-      this.telemetry?.recordKafkaConsume(
-        topic,
-        this.options.consumerGroupId,
-        outcome,
-        Math.max(0, performance.now() - startedAt),
-      );
-      return outcome;
-    };
-
-    if (!this.telemetry) {
-      return execute();
-    }
-
-    return this.telemetry.withSpan(
-      'kafka.consume',
-      {
-        'messaging.system': 'kafka',
-        'messaging.destination.name': topic,
-        'messaging.consumer.group.name': this.options.consumerGroupId,
-      },
-      execute,
-    );
+    return this.consumeMessage(topic, rawValue);
   }
 
   protected decodePayload(rawValue: string): unknown {

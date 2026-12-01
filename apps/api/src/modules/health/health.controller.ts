@@ -33,7 +33,6 @@ export class HealthController {
       dependencies.postgres,
       dependencies.redis,
       dependencies.kafka,
-      dependencies.s3,
     ];
     const allUp = depList.every((item) => item.status === 'up');
 

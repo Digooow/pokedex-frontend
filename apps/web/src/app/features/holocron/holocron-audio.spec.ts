@@ -204,7 +204,7 @@ describe('Holocron 3D & Web Audio Engine', () => {
     expect(pickDefaultClipIndex([])).toBe(-1);
   });
 
-  it('propagates Pausar Giro / Auto-Giro, Shiny, and reducedMotion to the Three.js controller after async mount', async () => {
+  it('propagates Pausar Giro / Auto-Giro, Shiny, and reducedMotion to the Babylon.js controller after async mount', async () => {
     const { reducedMotion, controllerSpy, mountSpy, qualityStub } = createWebGlStageTestHarness();
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({

@@ -25,11 +25,6 @@ export interface SessionTrainerRecord {
   readonly mfaEnabled: boolean;
   readonly role?: TrainerRole;
   readonly passwordHash: string | null;
-  readonly badgesCount: number;
-  readonly eloRating: number;
-  readonly lastMapId: string;
-  readonly lastX: number;
-  readonly lastY: number;
   readonly createdAt: Date;
 }
 
@@ -153,11 +148,6 @@ export class SessionService {
       mfaEnabled: row.mfaEnabled,
       hasPassword: row.passwordHash !== null,
       role: row.role ?? 'TRAINER',
-      badgesCount: row.badgesCount,
-      eloRating: row.eloRating,
-      lastMapId: row.lastMapId,
-      lastX: row.lastX,
-      lastY: row.lastY,
       createdAt: row.createdAt.toISOString(),
     });
   }

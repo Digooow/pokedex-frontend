@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   EmailNotificationEventSchema,
@@ -8,10 +8,6 @@ import {
 } from '@pokeverse/shared';
 import { CryptoService } from '../../common/security/crypto.service';
 import { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import {
-  TELEMETRY_METRICS_PORT,
-  type TelemetryMetricsPort,
-} from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import { KafkaService } from '../../infra/kafka.service';
 import { RedisService } from '../../infra/redis.service';
@@ -29,26 +25,16 @@ export class EmailNotificationsConsumerService extends BaseIdempotentKafkaConsum
     private readonly mailService: MailService,
     config: ConfigService<ApiEnvConfig, true>,
     logger: StructuredLoggerService,
-    @Optional()
-    @Inject(TELEMETRY_METRICS_PORT)
-    telemetry?: TelemetryMetricsPort,
   ) {
-    super(
-      kafka,
-      redis,
-      config,
-      logger,
-      {
-        consumerGroupId: EMAIL_CONSUMER_GROUP,
-        topic: KAFKA_TOPICS.NOTIFICATIONS_EMAIL,
-        contextName: EmailNotificationsConsumerService.name,
-        schema: EmailNotificationEventSchema,
-        duplicateLogPrefix: 'Duplicate email Kafka event skipped',
-        decodeErrorMessage: 'Invalid or undecryptable email event payload',
-        redactDlqPayload: true,
-      },
-      telemetry,
-    );
+    super(kafka, redis, config, logger, {
+      consumerGroupId: EMAIL_CONSUMER_GROUP,
+      topic: KAFKA_TOPICS.NOTIFICATIONS_EMAIL,
+      contextName: EmailNotificationsConsumerService.name,
+      schema: EmailNotificationEventSchema,
+      duplicateLogPrefix: 'Duplicate email Kafka event skipped',
+      decodeErrorMessage: 'Invalid or undecryptable email event payload',
+      redactDlqPayload: true,
+    });
   }
 
   protected override decodePayload(rawValue: string): unknown {

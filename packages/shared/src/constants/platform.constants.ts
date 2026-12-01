@@ -1,6 +1,5 @@
 export const TOTAL_POKEDEX_SLOTS = 10;
 export const MAX_CATALOG_RESULTS = 120;
-export const MAX_TEAM_SIZE = 6;
 export const MAX_EV_PER_STAT = 252;
 export const MAX_EV_TOTAL = 510;
 

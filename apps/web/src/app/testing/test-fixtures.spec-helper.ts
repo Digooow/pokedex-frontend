@@ -47,11 +47,6 @@ export function createTrainerFixture(overrides?: Partial<TrainerProfile>): Train
     mfaEnabled: false,
     hasPassword: true,
     role: 'TRAINER',
-    badgesCount: 0,
-    eloRating: 1000,
-    lastMapId: 'pokeverse-town',
-    lastX: 400,
-    lastY: 320,
     createdAt: new Date().toISOString(),
     ...overrides,
   };

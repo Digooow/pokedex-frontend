@@ -4,18 +4,24 @@
   <header class="inspector__head">
     <div class="inspector__head-copy">
       <span class="inspector__badge">{{ region.generation }} · {{ region.releaseYear }}</span>
-      <h4 id="inspector-region-title" class="inspector__title">{{ region.name }} — Dossiê &amp; Atlas Vivo</h4>
+      <h4 id="inspector-region-title" class="inspector__title">
+        {{ region.name }} — Dossiê &amp; Atlas Vivo
+      </h4>
       <p class="inspector__meta">
         <strong>Console:</strong> {{ region.platform }} ({{ region.flagshipGames }}) ·
         <strong>Era visual:</strong> {{ region.visualEra }}
       </p>
-      <p class="inspector__meta">
-        <strong>Marcos históricos:</strong> {{ region.landmark }}
-      </p>
+      <p class="inspector__meta"><strong>Marcos históricos:</strong> {{ region.landmark }}</p>
 
       @if (liveRegionData(); as live) {
         <p class="inspector__meta">
-          <strong>Catalogação PokéAPI:</strong>{{ ' ' }}<span class="numero-tabular">{{ live.pokedexes.length }} {{ live.pokedexes.length === 1 ? 'Pokédex' : 'Pokédexes' }} · {{ live.locations.length }} {{ live.locations.length === 1 ? 'localidade' : 'localidades' }}</span>
+          <strong>Catalogação PokéAPI:</strong>{{ ' '
+          }}<span class="numero-tabular"
+            >{{ live.pokedexes.length }}
+            {{ live.pokedexes.length === 1 ? 'Pokédex' : 'Pokédexes' }} ·
+            {{ live.locations.length }}
+            {{ live.locations.length === 1 ? 'localidade' : 'localidades' }}</span
+          >
         </p>
         @if (live.versionGroups.length > 0) {
           <ul class="inspector__versions" aria-label="Edições e grupos de versões da região">
@@ -80,7 +86,11 @@
         @if (regErr.status === 'error') {
           <div class="inspector-error" role="alert">
             <p>{{ regErr.error.message }}</p>
-            <button type="button" class="inspector-btn inspector-btn--secondary" (click)="museum.retryRegion()">
+            <button
+              type="button"
+              class="inspector-btn inspector-btn--secondary"
+              (click)="museum.retryRegion()"
+            >
               Tentar novamente
             </button>
           </div>
@@ -131,7 +141,11 @@
                   @if (dexErr.status === 'error') {
                     <div class="inspector-error" role="alert">
                       <p>{{ dexErr.error.message }}</p>
-                      <button type="button" class="inspector-btn inspector-btn--secondary" (click)="museum.retryPokedex()">
+                      <button
+                        type="button"
+                        class="inspector-btn inspector-btn--secondary"
+                        (click)="museum.retryPokedex()"
+                      >
                         Tentar novamente
                       </button>
                     </div>
@@ -151,8 +165,12 @@
                             loading="lazy"
                           />
                           <div class="native-card__meta">
-                            <span class="native-card__num numero-tabular">#{{ entry.entryNumber }}</span>
-                            <span class="native-card__name">{{ formatName(entry.speciesName) }}</span>
+                            <span class="native-card__num numero-tabular"
+                              >#{{ entry.entryNumber }}</span
+                            >
+                            <span class="native-card__name">{{
+                              formatName(entry.speciesName)
+                            }}</span>
                           </div>
                           <div class="native-card__actions">
                             <button
@@ -179,7 +197,9 @@
                         class="inspector-btn inspector-btn--secondary"
                         (click)="museum.showMoreEntries()"
                       >
-                        Carregar mais espécies ({{ museum.visiblePokedexEntries().length }}/{{ dexData.data.entries.length }})
+                        Carregar mais espécies ({{ museum.visiblePokedexEntries().length }}/{{
+                          dexData.data.entries.length
+                        }})
                       </button>
                     }
                   }

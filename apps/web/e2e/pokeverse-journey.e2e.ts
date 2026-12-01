@@ -10,7 +10,7 @@ test.describe('PokéVerse OS Real Browser E2E Journeys', () => {
     await expect(page.locator('.hud-topbar')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Apenas essenciais' }).click();
-    await page.locator('#btn-iniciar-jogo').click();
+    await page.locator('#btn-abrir-pokedex').click();
 
     await expect(page).toHaveURL(/\/inicio$/);
     await expect(page.locator('.hud-topbar')).toBeVisible();

@@ -35,7 +35,6 @@ export class PokeApiResourceFetcher {
       notFoundMessage: 'Pokémon não encontrado na PokéAPI.',
       parse: (raw) => RawPokeApiPokemonSchema.parse(raw),
       aliasKeys: (p) => [`pokeapi:v2:raw:pokemon:${p.id}`],
-      recordMetrics: false,
     });
     return result.data;
   }
@@ -49,7 +48,6 @@ export class PokeApiResourceFetcher {
       notFoundMessage: 'Espécie de Pokémon não encontrada na PokéAPI.',
       parse: (raw) => RawPokeApiSpeciesSchema.parse(raw),
       aliasKeys: (s) => [`pokeapi:v2:raw:species:${s.id}`],
-      recordMetrics: false,
     });
     return result.data;
   }
@@ -77,7 +75,6 @@ export class PokeApiResourceFetcher {
       staleTtlSec: 0,
       notFoundMessage: 'Cadeia evolutiva não encontrada na PokéAPI.',
       parse: (raw) => RawPokeApiEvolutionChainSchema.parse(raw),
-      recordMetrics: false,
     });
     return result.data;
   }
@@ -90,7 +87,6 @@ export class PokeApiResourceFetcher {
       staleTtlSec: CACHE_STALE_TTL_14D_SEC,
       notFoundMessage: `Tipo ${typeName} não encontrado na PokéAPI.`,
       parse: (raw) => RawPokeApiTypeSchema.parse(raw),
-      recordMetrics: false,
     });
     return result.data;
   }
@@ -105,7 +101,6 @@ export class PokeApiResourceFetcher {
       staleTtlSec: 0,
       notFoundMessage: 'Locais de encontro não encontrados na PokéAPI.',
       parse: (raw) => RawPokeApiEncounterListSchema.parse(raw),
-      recordMetrics: false,
     });
     return result.data;
   }
@@ -119,7 +114,6 @@ export class PokeApiResourceFetcher {
         staleTtlSec: 0,
         notFoundMessage: `Forma ${formSlug} não encontrada na PokéAPI.`,
         parse: (raw) => RawPokeApiFormSchema.parse(raw),
-        recordMetrics: false,
       });
       return result.data;
     } catch (error) {

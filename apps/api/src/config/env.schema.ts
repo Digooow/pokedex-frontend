@@ -10,43 +10,6 @@ const BooleanTrueDefaultSchema = z
   .default('true')
   .transform((value) => value === 'true');
 
-function validateS3Env(
-  env: {
-    readonly S3_ENABLED: boolean;
-    readonly S3_ENDPOINT: string;
-    readonly MINIO_ROOT_USER: string;
-    readonly MINIO_ROOT_PASSWORD: string;
-  },
-  ctx: z.RefinementCtx,
-): void {
-  if (!env.S3_ENABLED) {
-    return;
-  }
-
-  if (!z.url().safeParse(env.S3_ENDPOINT).success) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['S3_ENDPOINT'],
-      message: 'S3_ENDPOINT válido é obrigatório quando S3_ENABLED=true.',
-    });
-  }
-  if (env.MINIO_ROOT_USER.trim().length < 3) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['MINIO_ROOT_USER'],
-      message: 'MINIO_ROOT_USER é obrigatório quando S3_ENABLED=true.',
-    });
-  }
-  if (env.MINIO_ROOT_PASSWORD.trim().length < 8) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['MINIO_ROOT_PASSWORD'],
-      message:
-        'MINIO_ROOT_PASSWORD (>= 8 caracteres) é obrigatória quando S3_ENABLED=true.',
-    });
-  }
-}
-
 function validateUnpooledDatabaseUrl(
   rawUrl: string,
   ctx: z.RefinementCtx,
@@ -65,38 +28,6 @@ function validateUnpooledDatabaseUrl(
       path: ['DATABASE_URL_UNPOOLED'],
       message:
         'DATABASE_URL_UNPOOLED deve iniciar com postgresql:// ou postgres:// quando definida.',
-    });
-  }
-}
-
-function validateSentryDsn(rawDsn: string, ctx: z.RefinementCtx): void {
-  const dsn = rawDsn.trim();
-  if (dsn.length === 0) {
-    return;
-  }
-
-  let parsed: URL;
-  try {
-    parsed = new URL(dsn);
-  } catch {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['SENTRY_DSN'],
-      message: 'SENTRY_DSN deve ser uma URL https:// válida.',
-    });
-    return;
-  }
-
-  const projectId = parsed.pathname.replace(/^\/+/, '');
-  const isValidProject = /^\d+$/.test(projectId);
-  const isHttps = parsed.protocol === 'https:';
-  const hasPublicKey = parsed.username.trim().length > 0;
-  if (!isHttps || !hasPublicKey || !isValidProject) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['SENTRY_DSN'],
-      message:
-        'SENTRY_DSN deve seguir o formato https://<publicKey>@<host>/<projectId>.',
     });
   }
 }
@@ -180,19 +111,6 @@ const ApiEnvSchema = z
       .default(10000),
     KAFKA_REPLICATION_FACTOR: z.coerce.number().int().min(1).max(3).default(1),
     KAFKA_AUTO_CREATE_TOPICS: BooleanTrueDefaultSchema,
-    S3_ENABLED: BooleanTrueDefaultSchema,
-    S3_ENDPOINT: z.string().optional().default(''),
-    MINIO_ROOT_USER: z.string().optional().default(''),
-    MINIO_ROOT_PASSWORD: z.string().optional().default(''),
-    S3_BUCKET_ROMS: z.string().min(1).default('pokeverse-roms'),
-    S3_BUCKET_SAVES: z.string().min(1).default('pokeverse-saves'),
-    OTEL_ENABLED: BooleanFalseDefaultSchema,
-    OTEL_SERVICE_NAME: z.string().min(1).default('pokeverse-api'),
-    OTEL_SERVICE_VERSION: z.string().min(1).default('0.1.0'),
-    OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional().default(''),
-    SENTRY_DSN: z.string().optional().default(''),
-    SENTRY_ENVIRONMENT: z.string().min(1).default('development'),
-    SENTRY_RELEASE: z.string().min(1).default('pokeverse@0.1.0'),
   })
   .superRefine((env, ctx) => {
     if (
@@ -215,8 +133,6 @@ const ApiEnvSchema = z
       });
     }
 
-    validateS3Env(env, ctx);
-
     if (
       env.KAFKA_SASL_MECHANISM.length > 0 &&
       (env.KAFKA_SASL_USERNAME.trim().length === 0 ||
@@ -231,23 +147,6 @@ const ApiEnvSchema = z
     }
 
     validateUnpooledDatabaseUrl(env.DATABASE_URL_UNPOOLED, ctx);
-
-    const otlpEndpoint = env.OTEL_EXPORTER_OTLP_ENDPOINT.trim();
-    if (
-      otlpEndpoint.length > 0 &&
-      (!z.url().safeParse(otlpEndpoint).success ||
-        (!otlpEndpoint.startsWith('http://') &&
-          !otlpEndpoint.startsWith('https://')))
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['OTEL_EXPORTER_OTLP_ENDPOINT'],
-        message:
-          'OTEL_EXPORTER_OTLP_ENDPOINT deve ser uma URL http:// ou https:// válida.',
-      });
-    }
-
-    validateSentryDsn(env.SENTRY_DSN, ctx);
   });
 
 export type ApiEnvConfig = z.infer<typeof ApiEnvSchema>;

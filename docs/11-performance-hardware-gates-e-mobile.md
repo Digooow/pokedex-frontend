@@ -56,8 +56,7 @@ flowchart TD
 | Subsistema | `ULTRA` (Desktop GPU) | `BALANCED` (Mobile Médio / Laptop) | `LITE` (Celular de Entrada / Hardware Fraco) |
 | :--- | :--- | :--- | :--- |
 | **Pixel Ratio (`DPR`)** | `Math.min(dpr, 2.0)` | `Math.min(dpr, 1.5)` | `1.0` fixo (reduz pixels renderizados em até 75%) |
-| **Babylon.js 9 (Holocron / Title)** | Glow/PBR + GLSL shaders + `100%` partículas + sombras suaves | Sem *post-processing* pesado, `40%` partículas, materiais PBR/Standard leves | Substituição elegante para visualização 2D CSS/Sprite HD sem contexto WebGL pesado (ou malha mínima sem shader complexo) |
-| **Phaser Overworld** | Ciclo dia/noite com `Light2D` + partículas de chuva/vagalumes + `60–120 FPS` | Iluminação por tintura leve, `30%` partículas, alvo `60 FPS` | Mapa limpo sem filtros por câmera, partículas desligadas, alvo `30–60 FPS` estável |
+| **Babylon.js 9 (Holocron 3D)** | Glow/PBR + GLSL shaders + `100%` partículas + sombras suaves | Sem *post-processing* pesado, `40%` partículas, materiais PBR/Standard leves | Substituição elegante para visualização 2D CSS/Sprite HD sem contexto WebGL pesado (ou malha mínima sem shader complexo) |
 | **Assets & Cenários** | Desktop WebP/AVIF (`1920px`, `~300–500 KB`), apenas ativo decodificado | Mobile/Tablet WebP/AVIF (`1080px`, `~150–250 KB`), apenas ativo no DOM | Mobile WebP (`720px–800px`, `< 100 KB`), carregamento único sob demanda |
 | **CSS Skeuomórfico (Pokédex 3D)** | Gradientes `oklch`, reflexos e microtexturas em bitmap pré-assado | Mesmo visual nítido sem animar `filter`/`box-shadow` ou `backdrop-filter` | Sem `backdrop-filter`, sem `mix-blend-mode`, sombras simplificadas para compositing instantâneo |
 
@@ -80,12 +79,12 @@ Como a plataforma atende Web Desktop e Smartphones modernos ou modestos:
 3. **Pré-Renderização de Microtexturas (*Texture Baking*):**
    - Filtros SVG pesados (`feTurbulence`, `feDiffuseLighting`) não devem ser recalculados pelo navegador sobre elementos com `mix-blend-mode` durante rotações 3D; texturas granuladas de metal e plástico devem ser pré-geradas em bitmap pequeno *tileable* (`96×96` PNG/WebP cacheado) ou *OffscreenCanvas* único no boot.
 4. **Ergonomia Touch-First & Safe Areas:**
-   - Todos os alvos interativos (botões de cenário, dock HUD, slots, D-Pad virtual do Overworld e botões do portátil) respeitam área mínima de toque **`44 × 44 px`** e `touch-action: manipulation` (elimina atraso de `300ms` e zoom acidental por toque duplo).
-   - O Overworld e o Arcade em mobile exibem controles táteis nas laterais respeitando recortes de tela (`env(safe-area-inset-bottom)`, `safe-area-inset-left/right`) e alternando suavemente entre retrato e paisagem.
+   - Todos os alvos interativos (botões de cenário, HUD, slots e controles da Pokédex) respeitam área mínima de toque **`44 × 44 px`** e `touch-action: manipulation` (elimina atraso de `300ms` e zoom acidental por toque duplo).
+   - Em mobile, a Pokédex respeita recortes de tela (`env(safe-area-inset-bottom)`, `safe-area-inset-left/right`) e alternância entre retrato e paisagem sem overflow horizontal.
 5. **Isolamento de Pintura em Listas Longas:**
-   - Listagens como o catálogo de `1.300+` Pokémon e inventário usam `contain: layout style paint` e `content-visibility: auto` (com `contain-intrinsic-size` exato) ou virtualização quando visíveis simultaneamente.
+   - Listagens como o catálogo de `1.300+` Pokémon usam `contain: layout style paint` e `content-visibility: auto` (com `contain-intrinsic-size` exato) ou virtualização quando visíveis simultaneamente.
 6. **Economia de Bateria:**
-   - Pausa automática de áudio (`AudioContext.suspend()`), timers e render loops Babylon.js/Phaser no evento `visibilitychange` quando o navegador móvel vai para segundo plano.
+   - Pausa automática de áudio (`AudioContext.suspend()`), timers e render loops do Babylon.js no evento `visibilitychange` quando o navegador móvel vai para segundo plano.
 
 ---
 
@@ -109,29 +108,23 @@ Nenhuma estimativa subjetiva: toda camada tem metas numéricas verificáveis.
 
 | Camada | Indicador (SLI) | Orçamento Máximo (SLO) | Regra de Auditoria |
 | :--- | :--- | :---: | :--- |
-| **API HTTP (Cache Hit)** | Latência `p95` / `p99` | `p95 <= 50 ms` \| `p99 <= 120 ms` | Load Test `k6` + OpenTelemetry |
-| **API HTTP (DB Read/Write)** | Latência `p95` / `p99` | `p95 <= 150 ms` \| `p99 <= 350 ms` | Load Test `k6` + OpenTelemetry |
-| **WebSockets (Overworld / Batalha)** | Latência de propagação de turno/movimento | `p95 <= 80 ms` | Teste sintético WS multi-cliente |
-| **PostgreSQL / Prisma** | Queries por requisição HTTP | `<= 3` queries em rotas críticas (**zero N+1**) | Contador via `prisma.$on('query')` em testes |
+| **API HTTP (Cache Hit)** | Latência `p95` / `p99` | `p95 <= 50 ms` \| `p99 <= 120 ms` | Load Test `k6` + logs estruturados |
+| **API HTTP (DB Read/Write)** | Latência `p95` / `p99` | `p95 <= 150 ms` \| `p99 <= 350 ms` | Load Test `k6` + logs estruturados |
+| **WebSockets (`/ws/world`)** | Latência de propagação de ticker | `p95 <= 80 ms` | Teste sintético WS multi-cliente |
+| **PostgreSQL / Prisma** | Queries por requisição HTTP | `<= 3` queries em rotas críticas (**zero N+1**) | Contador via Prisma em testes |
 | **PostgreSQL Planos de Execução** | Varreduras em tabelas quentes | `0 Seq Scan` em tabelas `> 1.000` linhas | `EXPLAIN ANALYZE` automatizado na suíte DB |
-| **Redis Cache** | Cache Hit Ratio (PokéAPI e Museu) | `>= 90%` após aquecimento | Métrica customizada `cache_hits / requests` |
-| **Kafka + Outbox Relay** | Latência fim-a-fim (DB commit -> Consumer) | `p95 <= 250 ms` \| Lag `<= 500` msgs sob carga | Consumer lag exporter + OTel `traceparent` |
+| **Redis Cache** | Cache Hit Ratio (PokéAPI e Enciclopédia) | `>= 90%` após aquecimento | Logs `X-Cache` (`HIT` / `MISS` / `STALE-FALLBACK`) |
+| **Kafka + Outbox Relay** | Latência fim-a-fim (DB commit -> Consumer) | `p95 <= 250 ms` \| Lag `<= 500` msgs sob carga | Integração real + métricas Redpanda |
 | **Confiabilidade HTTP** | Taxa de erro `5xx` sob carga nominal | `< 0.5%` | `k6` thresholds bloqueantes |
 
 ---
 
-## 5. Telemetria Real (RUM) e Painel Interno de Diagnóstico (`PerfHUD`)
+## 5. Logs Estruturados e Proteção de Orçamento no Navegador
 
-1. **Coleta Real de Usuários (*Real User Monitoring* — Implementada via Gate LGPD):**
-   - [`WebTelemetryService`](../apps/web/src/app/core/telemetry/web-telemetry.service.ts) no Angular observa nativamente via `PerformanceObserver` as métricas `largest-contentful-paint` (`LCP`), `layout-shift` (`CLS`) e `longtask` (`LONG_TASK`), anexando a rota normalizada e o perfil de hardware ativo (`ULTRA` / `BALANCED` / `LITE`) sem nenhum dado pessoal (sem PII) e respeitando estritamente o opt-in `PrivacyConsentStore.optionalTelemetryEnabled()`.
-   - Ao sair ou ocultar a página (`visibilitychange` -> `hidden`), envia em JSON (`fetch(..., { keepalive: true, credentials: 'same-origin' })`) para `POST /api/v1/telemetry/rum` ([`ClientTelemetryController`](../apps/api/src/modules/system/client-telemetry.controller.ts)), alimentando o histograma `web.vitals.value` no OpenTelemetry Collector -> Prometheus/Grafana ([doc 19](19-observabilidade-telemetria-e-monitoramento.md)).
-   - Em paralelo, [`telemetryTraceInterceptor`](../apps/web/src/app/core/interceptors/telemetry-trace.interceptor.ts) propaga `traceparent` W3C nas chamadas `/api/*` e [`GlobalErrorHandler`](../apps/web/src/app/core/telemetry/global-error-handler.ts) encaminha crashes de UI (sob opt-in LGPD) para `POST /api/v1/telemetry/errors` -> `SentryErrorReporterService`.
-2. **Painel Técnico Ativável (`PerfHUD` para Desenvolvimento e Portfólio):**
-   - Um atalho discreto (`Ctrl+Shift+P` ou opção de diagnóstico no HUD) exibe um medidor compacto ao vivo com:
-     - **FPS atual e frame time (ms)**;
-     - **Hardware Tier ativo (`ULTRA` / `BALANCED` / `LITE`)** com alternância imediata para comparação ao vivo;
-     - **Uso de memória JS (`performance.memory` quando disponível)** e contadores do Babylon.js (`scene.meshes.length`, `scene.textures.length`, `drawCalls`);
-     - **Últimas latências HTTP/WebSocket e Cache Hit/Miss**.
+1. **Rastreio Leve via `traceparent` e Logs JSON:**
+   - A API emite logs JSON estruturados em [`StructuredLoggerService`](../apps/api/src/common/telemetry/structured-logger.service.ts) com `correlationId` e W3C `traceparent` via [`CorrelationMiddleware`](../apps/api/src/common/middleware/correlation.middleware.ts), sem stack pesada de OTel/Sentry/Grafana neste laboratório.
+2. **Controle de Budget Web & WebGL:**
+   - A cada ciclo de compilação e QA visual, [`scripts/ui-quality-gate.mjs`](../scripts/ui-quality-gate.mjs) e Playwright garantem carregamento sob demanda do `@babylonjs/core` (sem inflar o chunk inicial), limpeza WebGL no `dispose()` e ausência de vazamento em mobile.
 
 ---
 
@@ -158,13 +151,13 @@ flowchart LR
 ### Especificação de cada Gate
 
 1. **Gate 1 — Orçamento de Bundle & Dependências (`angular.json` + Script CI):**
-   - Reprova automaticamente o build caso o JavaScript inicial ultrapasse `220 KB` gzipados ou se bibliotecas pesadas (`@babylonjs/*`, `phaser`, cores WASM) vazarem para o bundle principal em vez de *lazy chunks*.
+   - Reprova automaticamente o build caso o JavaScript inicial ultrapasse `220 KB` gzipados ou se bibliotecas pesadas (`@babylonjs/*`) vazarem para o bundle principal em vez de *lazy chunks*.
 2. **Gate 2 — Lighthouse CI no Perfil Mobile Emulado (`Moto G Power / Slow 4G`):**
-   - Executa auditoria automatizada na rota pública (`/`, `/pokedex`, `/museu`) exigindo `Performance >= 90`, `Accessibility >= 95`, `LCP <= 2.5s`, `CLS <= 0.05`.
+   - Executa auditoria automatizada na rota pública (`/`, `/inicio`, `/pokedex`) exigindo `Performance >= 90`, `Accessibility >= 95`, `LCP <= 2.5s`, `CLS <= 0.05`.
 3. **Gate 3 — Suíte Playwright de Renderização, FPS e Vazamento WebGL:**
    - Emula viewport mobile `375×812` com throttling de CPU `4x`:
      - Abre e fecha a Pokédex 3D validando que o tempo de layout/reflow durante a transição fica dentro do limite (garantindo que nenhum `padding`/`height` esteja sendo animado);
-     - Navega Title Screen -> Holocron 3D / Estúdio 3D -> desmonta -> verifica via inspeção da cena que `scene.dispose()` e `engine.dispose()` liberam malhas, materiais e texturas WebGL sem retenção.
+     - Navega Title Screen -> Holocron 3D -> desmonta -> verifica que `scene.dispose()` e `engine.dispose()` liberam malhas, materiais e texturas WebGL sem retenção.
 4. **Gate 4 — Auditoria de Queries SQL & Anti-N+1 em Integração:**
    - Executa suíte de testes contra PostgreSQL real usando `prisma.$on('query')`: cada endpoint crítico declara um teto máximo de queries (ex.: listar times com membros <= `2` queries; carregar slots <= `1` query). Consultas fora do orçamento ou planos `EXPLAIN ANALYZE` acusando `Seq Scan` em índices obrigatórios quebram o teste.
 5. **Gate 5 — Teste de Carga (`k6`) e Resiliência sob Caos:**

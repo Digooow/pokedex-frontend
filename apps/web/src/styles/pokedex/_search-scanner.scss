@@ -41,7 +41,7 @@
   }
 
   .painel-busca::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     background-image: var(--textura-metal-floco);
@@ -162,7 +162,9 @@
       inset 0 0 18px rgba(56, 189, 248, 0.07),
       0 1px 0 rgba(255, 255, 255, 0.34);
     overflow: hidden;
-    transition: background-color 180ms ease, border-color 180ms ease;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
   }
 
   .painel-busca-form > * {
@@ -171,7 +173,7 @@
   }
 
   .painel-busca-form::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -191,22 +193,14 @@
   }
 
   .painel-busca-form::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 1;
     background-image:
-      repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.08) 0 1px,
-        transparent 1px 3px
-      ),
-      repeating-linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.05) 0 1px,
-        transparent 1px 3px
-      );
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
   }
 
   .painel-busca-form .painel-titulo {
@@ -254,7 +248,9 @@
     box-shadow:
       inset 0 2px 4px rgba(15, 23, 42, 0.22),
       0 1px 0 rgba(255, 255, 255, 0.14);
-    transition: border-color 150ms ease, background-color 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
   }
 
   .campo-input::placeholder {
@@ -402,7 +398,9 @@
       inset 0 0 14px rgba(15, 23, 42, 0.1),
       0 1px 0 rgba(255, 255, 255, 0.48);
     overflow: hidden;
-    transition: background-color 180ms ease, border-color 180ms ease;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
   }
 
   .pokemon-catalogo-area > * {
@@ -411,7 +409,7 @@
   }
 
   .pokemon-catalogo-area::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -431,22 +429,14 @@
   }
 
   .pokemon-catalogo-area::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 1;
     background-image:
-      repeating-linear-gradient(
-        0deg,
-        rgba(15, 23, 42, 0.032) 0 1px,
-        transparent 1px 3px
-      ),
-      repeating-linear-gradient(
-        90deg,
-        rgba(15, 23, 42, 0.02) 0 1px,
-        transparent 1px 3px
-      );
+      repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.032) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.02) 0 1px, transparent 1px 3px);
   }
 
   .catalogo-cabecalho {
@@ -474,7 +464,7 @@
   }
 
   .catalogo-divisor::after {
-    content: "";
+    content: '';
     flex: 1;
     height: 1px;
     background-color: var(--pv-scanner-divider);

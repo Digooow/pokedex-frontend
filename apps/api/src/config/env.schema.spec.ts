@@ -19,11 +19,6 @@ describe('validateApiEnv', () => {
     DATABASE_URL: 'postgresql://user:pass@localhost:5433/db',
     REDIS_URL: 'redis://localhost:6379',
     KAFKA_BROKERS: 'localhost:19092',
-    S3_ENDPOINT: 'http://localhost:9000',
-    MINIO_ROOT_USER: 'pokeverse_minio',
-    MINIO_ROOT_PASSWORD: 'min-8-chars-password',
-    S3_BUCKET_ROMS: 'pokeverse-roms',
-    S3_BUCKET_SAVES: 'pokeverse-saves',
   };
 
   it('parses valid environment configuration with numeric port and boolean coercion', () => {
@@ -38,7 +33,6 @@ describe('validateApiEnv', () => {
     const broken = {
       ...validEnv,
       APP_ENCRYPTION_KEY: 'too-short',
-      MINIO_ROOT_PASSWORD: 'short',
       DATABASE_URL: 'not-a-postgres-url',
       DATABASE_URL_UNPOOLED: 'not-a-direct-postgres-url',
       MAIL_TRANSPORT: 'resend',
@@ -46,11 +40,11 @@ describe('validateApiEnv', () => {
     };
 
     expect(() => validateApiEnv(broken)).toThrow(
-      /APP_ENCRYPTION_KEY|DATABASE_URL|DATABASE_URL_UNPOOLED|MINIO_ROOT_PASSWORD|RESEND_API_KEY/,
+      /APP_ENCRYPTION_KEY|DATABASE_URL|DATABASE_URL_UNPOOLED|RESEND_API_KEY/,
     );
   });
 
-  it('supports managed cloud URLs (rediss://, postgres://), PORT fallback, and S3_ENABLED=false', () => {
+  it('supports managed cloud URLs (rediss://, postgres://) and PORT fallback', () => {
     const cloudEnv: Record<string, unknown> = {
       NODE_ENV: 'production',
       PORT: '8080',
@@ -67,42 +61,14 @@ describe('validateApiEnv', () => {
       REDIS_URL: 'rediss://default:secret@cool-redis.upstash.io:6379',
       KAFKA_BROKERS: 'kafka-demo.aivencloud.com:12345',
       KAFKA_SSL: 'true',
-      S3_ENABLED: 'false',
     };
 
     const parsed = validateApiEnv(cloudEnv);
     expect(parsed.API_PORT).toBe(8080);
     expect(parsed.TRUST_PROXY).toBe(1);
-    expect(parsed.S3_ENABLED).toBe(false);
     expect(parsed.KAFKA_SSL).toBe(true);
     expect(parsed.DATABASE_URL_UNPOOLED).toBe(
       'postgresql://user:pass@ep-cool.neon.tech/neondb?sslmode=require',
     );
-  });
-
-  it('validates optional SENTRY_DSN and OTEL_SERVICE_VERSION format strictly', () => {
-    const withSentry = validateApiEnv({
-      ...validEnv,
-      OTEL_SERVICE_VERSION: '1.4.0',
-      SENTRY_DSN: 'https://publickey@o1.ingest.sentry.io/12345',
-      SENTRY_ENVIRONMENT: 'production',
-      SENTRY_RELEASE: 'pokeverse@1.4.0',
-    });
-    expect(withSentry.OTEL_SERVICE_VERSION).toBe('1.4.0');
-    expect(withSentry.SENTRY_ENVIRONMENT).toBe('production');
-
-    expect(() =>
-      validateApiEnv({
-        ...validEnv,
-        SENTRY_DSN: 'http://insecure@o1.ingest.sentry.io/12345',
-      }),
-    ).toThrow(/SENTRY_DSN/);
-
-    expect(() =>
-      validateApiEnv({
-        ...validEnv,
-        SENTRY_DSN: 'https://o1.ingest.sentry.io/not-numeric',
-      }),
-    ).toThrow(/SENTRY_DSN/);
   });
 });

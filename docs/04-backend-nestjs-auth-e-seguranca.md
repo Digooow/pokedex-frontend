@@ -1,15 +1,15 @@
 # 04 — Back-end NestJS, Autenticação e Segurança
 
-> **Nota de Estado Real (Arquitetura BFF + Decomposição SOLID + Repositórios Isolados — Doc 13 / Doc 17 / Doc 18):** O `AuthModule` opera integralmente com **sessões BFF opacas no Redis + cookies `HttpOnly` (`__Host-` / `__Secure-`)**, máquina de estados `MFA_PENDING -> AUTHENTICATED`, `CsrfOriginGuard`, `RedisThrottlerStorage`, contadores atômicos em Lua (zero TOCTOU), `MailService` em tabela OCP, além da decomposição SOLID completa com 5 repositórios isolados por ISP (`TrainerAccountRepository`, `AuthTokenRepository`, `MfaTotpRepository`, `PasskeyRepository`, `TrainerOAuthRepository`), `totp-crypto.util.ts` e validação Zod na borda HTTP (`GoogleOAuthCallbackQuerySchema`, `PasskeyIdParamSchema`). As seções históricas 2–5 preservam o desenho inicial da Fase 2 como referência evolutiva; detalhes correntes estão em [13 — Dossiê de Segurança](13-dossie-de-seguranca-e-blindagem.md), [14 — Status Real](14-status-e-changelog-implementacao.md), [17 — Plano SOLID](17-plano-solid-clean-code-e-engenharia-big-tech.md) e [18 — Auditoria Técnica](18-auditoria-e-plano-divida-tecnica-arquitetura.md).
+> **Nota de Estado Real (Lab Experimental IAM/BFF + Decomposição SOLID — Doc 13 / Doc 17 / Doc 18):** O `AuthModule` foi mantido intencionalmente neste laboratório da Pokédex para testar recursos de autenticação para projetos mais sérios (como o [`covenant`](../../covenant/README.md)), operando com **sessões BFF opacas no Redis + cookies `HttpOnly` (`__Host-` / `__Secure-`)**, máquina de estados `MFA_PENDING -> AUTHENTICATED`, `CsrfOriginGuard`, `RedisThrottlerStorage`, contadores atômicos em Lua (zero TOCTOU), `MailService` em tabela OCP, 5 repositórios isolados por ISP (`TrainerAccountRepository`, `AuthTokenRepository`, `MfaTotpRepository`, `PasskeyRepository`, `TrainerOAuthRepository`), `totp-crypto.util.ts` e validação Zod na borda HTTP. Rotas de telemetria RUM/OTel, Sentry e adaptadores S3 foram removidos por simplicidade. Veja também [13 — Dossiê de Segurança](13-dossie-de-seguranca-e-blindagem.md), [14 — Status Real](14-status-e-changelog-implementacao.md), [17 — Plano SOLID](17-plano-solid-clean-code-e-engenharia-big-tech.md) e [18 — Auditoria Técnica](18-auditoria-e-plano-divida-tecnica-arquitetura.md).
 
 ## 1. Arquitetura Interna do Back-end (`apps/api`)
 
-O back-end em **NestJS (TypeScript estrito)** concentra regras de negócio autoritativas, persistência relacional, integração com cache/storage/mensageria e comunicação em tempo real via WebSockets.
+O back-end em **NestJS (TypeScript estrito)** serve os endpoints públicos e autenticados da Pokédex, mantendo o módulo de contas experimentais (OAuth, 2FA, Passkeys, LGPD), Redis, Outbox e Kafka/Redpanda.
 
 Cada módulo segue separação estrita em camadas conforme o **[Contrato de Qualidade](ARCHITECTURE.md)** para evitar acoplamento com HTTP ou ORM:
 
 - **Controllers finos (SoC):** apenas recebem requisições já validadas na borda (`ZodValidationPipe`), delegam aos Services de negócio e devolvem HTTP status codes/cookies BFF — nenhuma regra de negócio pode residir em Controllers.
-- **Services desacoplados & Repositórios isolados:** consultas diretas via Prisma não poluem os Services de negócio, ficando isoladas em Repositórios/Portas dedicadas; o backend permanece estritamente **Stateless** (estado transitório no Redis; arquivos pesados via URLs MinIO/S3).
+- **Services desacoplados & Repositórios isolados:** consultas diretas via Prisma não poluem os Services de negócio, ficando isoladas em Repositórios/Portas dedicadas; o backend permanece estritamente **Stateless** (estado transitório e cache no Redis).
 
 ```mermaid
 flowchart LR
@@ -18,24 +18,18 @@ flowchart LR
   Pipe --> UseCase["Services / Use Cases (Domínio)"]
   UseCase --> Ports["Ports / Repositories"]
   Ports --> Prisma["Prisma ORM (PostgreSQL)"]
-  Ports --> Redis["Redis Client (Cache & Ranking)"]
+  Ports --> Redis["Redis Client (Sessões & Cache)"]
   Ports --> Kafka["Kafka Producer (Transactional Outbox)"]
-  Ports --> S3["S3 Client (MinIO / R2)"]
 ```
 
-### Catálogo de Módulos NestJS (Implementados vs. Planejados)
+### Catálogo Real de Módulos NestJS Ativos
 
 | Módulo | Status | Responsabilidade Principal | Acesso |
 | :--- | :---: | :--- | :--- |
-| **`AuthModule`** | **Implementado + Refatorado SOLID & Repos (2A–2B + Docs 17–18)** | Fachada `AuthService` + `CredentialsAuthService`, `TokenRefreshService`, `AccountRecoveryService`, `SessionManagementService` (`distinct: ['familyId']` + `take` + expurgo `OutboxStatus.PUBLISHED`), `TrainerGdprService` (`/me/export`, `DELETE /me`), `TrainerSessionIssuer`, `AuthOutboxPublisher` (`OutboxStatus.PENDING`), `GoogleOAuthService` (`GoogleOAuthHttpClient`, `GoogleOidcVerifier`, `GoogleAccountLinker`), `MfaTotpService` + `totp-crypto.util.ts`, `PasskeyService`, `OtpService`, `SessionService`, 5 repositórios Prisma isolados (`TrainerAccountRepository`, `AuthTokenRepository`, `MfaTotpRepository`, `PasskeyRepository`, `TrainerOAuthRepository`) e borda Zod (`GoogleOAuthCallbackQuerySchema`, `PasskeyIdParamSchema`) | `@Public()` em `/providers`, `/register`, `/login`, `/refresh`, `/logout`, `/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password`, `/google/*`, `/passkeys/login/*` + BFF/CSRF no restante |
-| **`PokedexModule`** | **Implementado (2–4B Passo 2A.3)** | Proxy com cache Redis da PokéAPI (`24h` + `stale-fallback` `7d`, `/catalog/enriched` GraphQL + fallback REST, `/meta/filters` `7d`, `/bundle` + matriz `0x..4x`, `/encounters`, `/forms` e enciclopédia paginada + busca reversa em `PokedexEncyclopediaController`/`Service`, `22/51` recursos ativos) + CRUD atômico dos 10 slots (`409` unicidade e `DELETE /slots`) | Leitura pública (`@Public()` em `GET /pokedex/*` com `ZodValidationPipe` na borda) + Slots protegidos (`SessionAuthGuard` + `RbacGuard` + escopo `pokedex:read`/`pokedex:write`) |
-| **`WorldModule`, `EventsModule` & `NotificationsModule`** | **Implementado (2–Doc 17)** | `OutboxRelayService` (*atomic lease* `UPDATE ... RETURNING`) -> Redpanda -> `BaseIdempotentKafkaConsumer` (`WorldEventsConsumerService` + `EmailNotificationsConsumerService`, rollback de idempotência no `catch`) -> `WorldGateway` (`/ws/world`) e `MailService` via porta `EmailTransport` (`SmtpEmailTransport` / `ResendEmailTransport` + tabela OCP) | Handshake ticker aberto nesta fase (`WsAuthGuard` obrigatório para futuras mutações) |
-| **`HealthModule` & `SystemModule`** | **Implementados (1–Doc 19)** | Endpoints `/health/live`, `/health/ready` (via `ObjectStoragePort` / `S3ObjectStorageAdapter`), `/api/v1/system/bootstrap` (`POKEVERSE_PHASE` dinâmico), `/api/v1/system/telemetry` (métricas RED + snapshot OpenTelemetry/Sentry), túnel BFF `POST /api/v1/telemetry/rum` & `/errors` (`ClientTelemetryController` + `TelemetryIngestionService`) e captura de 5xx via `SentryErrorReporterService` (`ErrorReporterPort`) no `GlobalExceptionFilter` | `@Public()` em `/health/*`, `/system/bootstrap` e `/telemetry/{rum,errors}` (throttle 30/min + Zod `.strict()`); `@Roles('MODERATOR', 'ADMIN')` + `@Scopes('ops:audit')` em `/system/telemetry` |
-| **`TrainersModule`** | **Planejado (Fase 3)** | Perfil do treinador, avatar, últimas coordenadas no Overworld e insígnias | Protegido (`AuthGuard`) |
-| **`MuseumModule`** | **Planejado (Fase 4)** | Entrega estruturada de regiões, ginásios, líderes e linha do tempo de jogos | `@Public()` |
-| **`ArcadeModule`** | **Planejado (Fase 5)** | Catálogo fixo de ROMs, geração de URL/stream autenticado e *Cloud Save States* | Protegido (`AuthGuard`) |
-| **`TeamsModule` & `MinigamesModule`** | **Planejados (Fase 6)** | CRUD de equipes (6 slots), análise assíncrona e sessões temporizadas + Leaderboard Redis | Protegido (`AuthGuard`) |
-| **`BattleModule`** | **Planejado (Fase 6)** | Engine determinística turn-based (PvE e PvP), Matchmaking Kafka e `BattleGateway` | Protegido (`AuthGuard` / `WsAuthGuard`) |
+| **`AuthModule`** | **Ativo (Experimento IAM BFF)** | Fachada `AuthService` + `CredentialsAuthService`, `TokenRefreshService`, `AccountRecoveryService`, `SessionManagementService` (`distinct: ['familyId']` + `take` + expurgo `OutboxStatus.PUBLISHED`), `TrainerGdprService` (`/me/export`, `DELETE /me`), `TrainerSessionIssuer`, `AuthOutboxPublisher` (`OutboxStatus.PENDING`), `GoogleOAuthService` (`GoogleOAuthHttpClient`, `GoogleOidcVerifier`, `GoogleAccountLinker`), `MfaTotpService` + `totp-crypto.util.ts`, `PasskeyService`, `OtpService`, `SessionService`, 5 repositórios Prisma isolados e borda Zod | `@Public()` em `/providers`, `/register`, `/login`, `/refresh`, `/logout`, `/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password`, `/google/*`, `/passkeys/login/*` + BFF/CSRF no restante |
+| **`PokedexModule`** | **Ativo (Pokédex Completa)** | Proxy com cache Redis da PokéAPI (`24h` + `stale-fallback` `7d`, `/catalog/enriched` GraphQL + fallback REST, `/meta/filters` `7d`, `/bundle` + matriz `0x..4x`, `/encounters`, `/forms` e enciclopédia paginada + busca reversa em `PokedexEncyclopediaController`/`Service`, `22/51` recursos ativos) + CRUD atômico dos 10 slots (`409` unicidade e `PATCH/DELETE /slots`) | Leitura pública (`@Public()` em `GET /pokedex/*` com `ZodValidationPipe` na borda) + Slots protegidos (`SessionAuthGuard` + `RbacGuard` + escopo `pokedex:read`/`pokedex:write`) |
+| **`WorldModule`, `EventsModule` & `NotificationsModule`** | **Ativos (Outbox + Kafka + Mail)** | `OutboxRelayService` (*atomic lease* `UPDATE ... RETURNING`) -> Redpanda -> `BaseIdempotentKafkaConsumer` (`WorldEventsConsumerService` + `EmailNotificationsConsumerService`, rollback de idempotência no `catch`) -> `WorldGateway` (`/ws/world`) e `MailService` via porta `EmailTransport` (`SmtpEmailTransport` / `ResendEmailTransport` + tabela OCP) | Ticker `/ws/world` somente leitura com validação de `Origin` e cotas de conexão |
+| **`HealthModule` & `SystemModule`** | **Ativos (Probes & Bootstrap)** | Endpoints `/health/live`, `/health/ready` (`postgres`, `redis`, `kafka` via `InfraProbesService`) e `/api/v1/system/bootstrap` (`POKEVERSE_PHASE` dinâmico), apoiados por `StructuredLoggerService` JSON (PII redacted) e `AuditTrailService` append-only | `@Public()` em `/health/*` e `/api/v1/system/bootstrap` |
 
 ---
 
@@ -72,7 +66,7 @@ sequenceDiagram
 - O `SessionAuthGuard` é registrado como **Guard Global (`APP_GUARD`)** no NestJS (*Secure by Default*): toda rota exige cookie de sessão válido no Redis em estado `AUTHENTICATED`.
 - Endpoints abertos a **Visitantes** recebem explicitamente `@Public()` (ex.: catálogo e detalhe cacheados da PokéAPI, bootstrap de sessão e health checks).
 - Endpoints de conclusão de 2FA ou logout recebem `@AllowMfaPending()`.
-- Toda mutação autenticada (`PokedexSlot`, futuro `PokemonTeam`, `ArcadeSaveState`, `BattleMatch`) deriva `trainerId` exclusivamente da sessão validada no servidor e aplica-o na cláusula `where` da consulta (**IDOR / BOLA zero**).
+- Toda mutação autenticada (`PokedexSlot`) deriva `trainerId` exclusivamente da sessão validada no servidor e aplica-o na cláusula `where` da consulta (**IDOR / BOLA zero**).
 - **RBAC Granular & Escopos (`REQ-SEC-02` — Ativo):** além de `@Public()` e `SessionAuthGuard`, o [`RbacGuard`](../apps/api/src/common/guards/rbac.guard.ts) aplica política *deny-by-default* em todas as rotas privadas exigindo `@Roles(...)` (`VISITOR`, `TRAINER`, `MODERATOR`, `ADMIN`) e `@Scopes(...)` (`pokedex:read`, `pokedex:write`, `account:read`, `account:manage`, `lab:run`, `ops:audit`), preservando `Trainer.role` na sessão Redis inclusive após `/auth/refresh` e login por Passkey e rotacionando o `sid` na promoção `MFA_PENDING -> AUTHENTICATED`.
 - **Evolução de Governança (`REQ-SEC-01`, `16`, `20`, `23`, `28`, `33`, `34`):** WAF/DDoS gerenciado na borda, rotina trimestral de revisão de permissões de terceiros, controle estrito de acesso aos consoles de logs/métricas e restrição contínua de CSP/CORS ([doc 13 §9](13-dossie-de-seguranca-e-blindagem.md#9-governança-ampliada-de-segurança-privacidade-operações-e-ia-35-controles) e [doc 16 §4.3](16-cookies-lgpd-e-requisitos.md#43-catálogo-normativo-de-requisitos-de-segurança-req-sec-01-a-req-sec-35)).
 
@@ -96,15 +90,12 @@ sequenceDiagram
 
 ---
 
-## 4. Arquitetura dos Gateways WebSocket
+## 4. Arquitetura do Gateway WebSocket (`/ws/world`)
 
 - **`/ws/world` (`WorldGateway` — Ativo):**
   - Entrega eventos globais públicos consumidos do Kafka (`world:recent-events` e `world:global-event`) para o Ticker da topbar.
   - Em `NODE_ENV=production`, `isAllowedWebSocketOrigin` **rejeita conexões sem cabeçalho `Origin`** e valida pertencimento exato a `CORS_ORIGINS` (com normalização de barra final).
   - Aplica cota simultânea por IP (`10` conexões/IP) e global (`1000` conexões), desconectando excedentes com `WS_CONNECTION_LIMIT_HIT`.
-  - **Evolução para Fase 6 (Overworld):** antes de aceitar eventos `@SubscribeMessage` (`world:join`, `world:move`, `world:leave`), adicionar `WsAuthGuard` lendo o cookie `HttpOnly` de sessão no handshake, validação Zod por mensagem e rate limit por pacote.
-- **`/ws/battle` (`BattleGateway` — Planejado para Fase 6):**
-  - Gerencia salas autoritativas de batalha PvE e PvP (`match:ready`, `turn:submit-action`, `turn:resolved`, `match:finished`) com `WsAuthGuard` obrigatório e resolução matemática integral no servidor.
 
 ---
 

@@ -85,11 +85,6 @@ export const TrainerProfileSchema = z.object({
   mfaEnabled: z.boolean(),
   hasPassword: z.boolean(),
   role: TrainerRoleSchema.default('TRAINER'),
-  badgesCount: z.number().int().nonnegative(),
-  eloRating: z.number().int().nonnegative(),
-  lastMapId: z.string().min(1),
-  lastX: z.number().int(),
-  lastY: z.number().int(),
   createdAt: z.iso.datetime(),
 });
 

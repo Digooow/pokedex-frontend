@@ -57,11 +57,6 @@ function createTrainerPayload() {
     mfaEnabled: false,
     hasPassword: true,
     role: 'TRAINER',
-    badgesCount: 3,
-    eloRating: 1240,
-    lastMapId: 'pokeverse-town',
-    lastX: 400,
-    lastY: 320,
     createdAt: new Date().toISOString(),
   };
 }
@@ -251,17 +246,12 @@ async function handleApiRoute(
         postgres: { status: 'up', latencyMs: 1 },
         redis: { status: 'up', latencyMs: 1 },
         kafka: { status: 'up', latencyMs: 2 },
-        s3: { status: 'up', latencyMs: 2 },
       },
     });
     return true;
   }
   if (pathname === '/api/v1/system/bootstrap') {
     writeJson(res, 200, { service: 'pokeverse-api', phase: 'phase-2b', modules: [] });
-    return true;
-  }
-  if (pathname.startsWith('/api/v1/telemetry/')) {
-    writeJson(res, 202, { accepted: true, count: 1 });
     return true;
   }
   if (handleAuthRoute(req, res, pathname)) {

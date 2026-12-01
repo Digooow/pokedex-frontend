@@ -37,7 +37,11 @@
             >
               <span>{{ move.displayName }}</span>
               <span class="visor-version-tag">
-                {{ selectedMethod() === 'level-up' && move.levelLearnedAt > 0 ? 'Nv. ' + move.levelLearnedAt : 'Ver' }}
+                {{
+                  selectedMethod() === 'level-up' && move.levelLearnedAt > 0
+                    ? 'Nv. ' + move.levelLearnedAt
+                    : 'Ver'
+                }}
               </span>
             </button>
 
@@ -59,15 +63,15 @@
                   }
                   @case ('success') {
                     <div class="visor-move-meta-grid">
-                      <span
-                        class="tipo-badge"
-                        [attr.data-pokemon-type]="typeSlug(state.data.type)"
-                      >
+                      <span class="tipo-badge" [attr.data-pokemon-type]="typeSlug(state.data.type)">
                         {{ formatType(state.data.type) }}
                       </span>
                       <span>Classe: {{ formatType(state.data.damageClass) }}</span>
                       <span>Poder: {{ state.data.power ?? '—' }}</span>
-                      <span>Precisão: {{ state.data.accuracy !== null ? state.data.accuracy + '%' : '—' }}</span>
+                      <span
+                        >Precisão:
+                        {{ state.data.accuracy !== null ? state.data.accuracy + '%' : '—' }}</span
+                      >
                       <span>PP: {{ state.data.pp ?? '—' }}</span>
                     </div>
                     @if (state.data.shortEffect) {

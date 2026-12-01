@@ -1,7 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import type { TelemetryMetricsPort } from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import type { RedisService } from '../../infra/redis.service';
 import { PokeApiCacheService } from './pokeapi-cache.service';
@@ -95,21 +94,15 @@ function createServiceSetup() {
     ),
   } as unknown as ConfigService<ApiEnvConfig, true>;
 
-  const recordCacheOutcome = jest.fn();
-  const telemetry = {
-    recordCacheOutcome,
-  } as unknown as TelemetryMetricsPort;
-
   const httpCache = new PokeApiHttpCacheClient(
     redis,
     config,
     new StructuredLoggerService(),
-    telemetry,
   );
   const pokeApiCache = new PokeApiCacheService(httpCache);
   const service = new PokedexCatalogService(httpCache, pokeApiCache);
 
-  return { store, redis, service, recordCacheOutcome };
+  return { store, redis, service };
 }
 
 describe('PokedexCatalogService', () => {
@@ -118,7 +111,7 @@ describe('PokedexCatalogService', () => {
   });
 
   it('serves /catalog/enriched via GraphQL, deduplicates inflight calls, and hits Redis cache', async () => {
-    const { store, service, recordCacheOutcome } = createServiceSetup();
+    const { store, service } = createServiceSetup();
     const fetchSpy = jest
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(
@@ -158,8 +151,6 @@ describe('PokedexCatalogService', () => {
     const hit = await service.getEnrichedCatalog();
     expect(hit.cache).toBe('hit');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(recordCacheOutcome).toHaveBeenCalledWith('miss');
-    expect(recordCacheOutcome).toHaveBeenCalledWith('hit');
   });
 
   it('serves stale-fallback when GraphQL fails and :stale exists', async () => {

@@ -73,24 +73,8 @@
 }
 
 $pokemon-type-keys:
-  normal,
-  fire,
-  water,
-  electric,
-  grass,
-  ice,
-  fighting,
-  poison,
-  ground,
-  flying,
-  psychic,
-  bug,
-  rock,
-  ghost,
-  dragon,
-  dark,
-  steel,
-  fairy;
+  normal, fire, water, electric, grass, ice, fighting, poison, ground, flying, psychic, bug, rock,
+  ghost, dragon, dark, steel, fairy;
 
 @each $type in $pokemon-type-keys {
   [data-pokemon-type='#{$type}'] {

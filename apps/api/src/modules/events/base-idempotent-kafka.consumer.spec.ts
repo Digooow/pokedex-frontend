@@ -2,7 +2,6 @@ import type { ConfigService } from '@nestjs/config';
 import type { EachMessagePayload } from 'kafkajs';
 import { z } from 'zod';
 import { StructuredLoggerService } from '../../common/telemetry/structured-logger.service';
-import type { TelemetryMetricsPort } from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
 import type { KafkaService } from '../../infra/kafka.service';
 import type { RedisService } from '../../infra/redis.service';
@@ -25,22 +24,14 @@ class DummyKafkaConsumer extends BaseIdempotentKafkaConsumer<TestEvent> {
     config: ConfigService<ApiEnvConfig, true>,
     logger: StructuredLoggerService,
     private readonly onProcess: (event: TestEvent) => Promise<void> | void,
-    telemetry?: TelemetryMetricsPort,
   ) {
-    super(
-      kafka,
-      redis,
-      config,
-      logger,
-      {
-        consumerGroupId: 'pokeverse-test-group',
-        topic: 'pokeverse.test.events.v1',
-        contextName: 'DummyKafkaConsumer',
-        schema: TestEventSchema,
-        duplicateLogPrefix: 'Duplicate test event skipped',
-      },
-      telemetry,
-    );
+    super(kafka, redis, config, logger, {
+      consumerGroupId: 'pokeverse-test-group',
+      topic: 'pokeverse.test.events.v1',
+      contextName: 'DummyKafkaConsumer',
+      schema: TestEventSchema,
+      duplicateLogPrefix: 'Duplicate test event skipped',
+    });
   }
 
   protected processEvent(event: TestEvent): Promise<void> | void {
@@ -120,15 +111,7 @@ describe('BaseIdempotentKafkaConsumer', () => {
     expect(disconnect).toHaveBeenCalledTimes(1);
   });
 
-  it('records OTel spans/metrics and rolls back idempotency lock when processEvent throws synchronously', async () => {
-    const withSpan = jest.fn(
-      (
-        _name: string,
-        _attributes: Record<string, string | number | boolean>,
-        fn: () => Promise<unknown>,
-      ) => fn(),
-    );
-    const recordKafkaConsume = jest.fn();
+  it('rolls back idempotency lock when processEvent throws synchronously', async () => {
     const acquireIdempotencyLock = jest.fn().mockResolvedValue(true);
     const releaseIdempotencyLock = jest.fn().mockResolvedValue(undefined);
 
@@ -153,10 +136,6 @@ describe('BaseIdempotentKafkaConsumer', () => {
           throw new Error('Sync gateway error');
         }
       },
-      {
-        withSpan,
-        recordKafkaConsume,
-      } as unknown as TelemetryMetricsPort,
     );
 
     const eventId = '550e8400-e29b-41d4-a716-446655440456';
@@ -169,25 +148,9 @@ describe('BaseIdempotentKafkaConsumer', () => {
       'pokeverse-test-group',
       eventId,
     );
-    expect(recordKafkaConsume).not.toHaveBeenCalled();
 
     await expect(
       consumer.handleRawMessage('pokeverse.test.events.v1', raw),
     ).resolves.toBe('processed');
-    expect(withSpan).toHaveBeenCalledWith(
-      'kafka.consume',
-      {
-        'messaging.system': 'kafka',
-        'messaging.destination.name': 'pokeverse.test.events.v1',
-        'messaging.consumer.group.name': 'pokeverse-test-group',
-      },
-      expect.any(Function),
-    );
-    expect(recordKafkaConsume).toHaveBeenCalledWith(
-      'pokeverse.test.events.v1',
-      'pokeverse-test-group',
-      'processed',
-      expect.any(Number),
-    );
   });
 });

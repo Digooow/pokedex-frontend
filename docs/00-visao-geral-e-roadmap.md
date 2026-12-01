@@ -1,137 +1,83 @@
-# 00 — Visão Geral e Roadmap do PokéVerse OS
+# 00 — Visão Geral, Laboratório PokéVerse e Roadmap
 
-> **Direção Atual (Pokédex First + Separação Covenant Engine):** Primeiro colocar a infraestrutura oficial no ar saindo do GitHub Pages e transformar a **Pokédex na enciclopédia Pokémon mais completa e bem animada possível** (visual 3D fiel + motor gráfico WebGL2/**Babylon.js 9**/GSAP + PokéAPI completa + Dados de Jogos + Cartas TCG + História de Anime e Filmes, sustentada por arquitetura híbrida API + Redis + Snapshot por usuário no PostgreSQL). Os módulos autorais de gameplay RPG (`Covenant Engine`, antes `/personagem`, `/devkit`, `apps/mcp` e pipeline Blender) foram separados para o repositório próprio `covenant`. Em fases futuras deste repositório permanecem as expansões da linha Pokémon (Laboratório Genético, Arcade Retrô e Arena).
+> **Identidade Atual (Pokédex Exclusiva + Laboratório de Testes):** Este repositório (**PokéVerse / Pokédex 3D**) concentra única e exclusivamente a **Pokédex 3D skeuomórfica e enciclopédica** em Angular 22 + Babylon.js 9 + BFF NestJS 11 (`@pokeverse/shared`, PostgreSQL, Redis, Kafka/Redpanda). O projeto foi convertido em um **laboratório experimental de arquitetura, visual 3D, cache e segurança** (não é um produto comercial nem pretende ser), servindo de base e inspiração para projetos autorais derivados — qualquer módulo de jogo, narrativa autoral ou evolução de produto vive hoje no repositório **[`covenant`](../../covenant/README.md)**.
 
-## 1. Visão Executiva do Produto
+## 1. Propósito do Laboratório
 
-O **PokéVerse OS** transforma o repositório [pokedex-frontend](../README.md) em uma plataforma web Full-Stack cuja espinha dorsal imediata é a **Pokédex Enciclopédica de Nova Geração**: interface Angular (**Standalone + Signals + Zoneless**), motor gráfico de alta precisão (**Babylon.js 9 + WebGL2/Shaders GLSL** na Pokédex e Holocron 3D; **Phaser 3** quando iniciar eventual etapa futura de exploração 2D), e back-end distribuído orientado a eventos (**NestJS + PostgreSQL + Redis + Apache Kafka/Redpanda + Object Storage S3**).
+O **PokéVerse OS** mantém a fidelidade visual da Pokédex original da Fase 0 (`index.html`, `css/style.css` e `js/app.js`, já migrada para Angular e removida da raiz), enriquecida com:
 
-A Pokédex 3D skeuomórfica original da **Fase 0** (`index.html`, `css/style.css` e `js/app.js`, já migrada e removida da raiz por desuso após substituição completa pelo monorepo) **não foi descartada nem substituída por um mockup simplificado**: ela foi **portada fielmente** para dentro do Angular (`apps/web`) como ponto de partida visual, recebendo upgrades de motor gráfico, animações e dados ricos sem perder sua identidade (com registro preservado no histórico Git e em `docs/`).
+- **Interface & Motor 3D (`apps/web`):** carcaça skeuomórfica dobrável em SCSS + WebGL2/**Babylon.js 9** + DRACO auto-hospedado no Holocron 3D, sintetizador de *cries* (Web Audio), 5 abas de ficha técnica no Visor LCD, busca multi-atributos, Comparador 1v1, Calculadora de Dano/Atributos e Enciclopédia + Atlas das Regiões.
+- **Experimentos de Plataforma (`apps/api` + Redis + Redpanda/Kafka):** contas de usuário, **10 slots salvos** da Pokédex por conta, **Google OAuth 2.0 PKCE**, **2FA TOTP (QR + backup codes)**, **Passkeys WebAuthn**, proteção CSRF/RBAC/Throttling em Lua script, logs JSON estruturados, **Transactional Outbox** (`UPDATE ... RETURNING`) e mensageria idempotente via **Kafka/Redpanda**. Esses fluxos foram mantidos propositalmente como laboratório prático para testar conceitos reais antes de levá-los a projetos mais sérios (como o `covenant`).
 
-> **Evolução Orientada a Evidências (Desempenho & Mobile-First):** após um *post-mortem* real de travamento em smartphone na versão estática inicial (causado por 4 imagens 4K simultâneas de `9,34 MB`, transição com *reflow* via `padding-top`, filtros SVG `feTurbulence` e `backdrop-filter`), a plataforma nasceu com **Detecção Automática de Hardware (`ULTRA` / `BALANCED` / `LITE`)**, **versão Lite para PCs e celulares modestos**, telemetria registrável e **Release Gates automatizados** cobrindo gráficos, APIs, PostgreSQL, Redis e Kafka (ver [11 — Desempenho Ponta a Ponta](11-performance-hardware-gates-e-mobile.md)).
+> **Performance & Mobile-First:** após um *post-mortem* real de travamento em smartphone na versão estática inicial (imagens 4K de `9,34 MB`, *reflow* por `padding-top`, filtros SVG `feTurbulence` e `backdrop-filter`), a Pokédex conta com **Detecção Automática de Hardware (`ULTRA` / `BALANCED` / `LITE`)** e **UI Quality Gate** automatizado ([11 — Desempenho Ponta a Ponta](11-performance-hardware-gates-e-mobile.md)).
 
 ---
 
-## 2. Diagrama de Contexto da Plataforma
+## 2. Diagrama de Arquitetura Ativa
 
 ```mermaid
 flowchart TB
-  Visitor["Visitante (Sem Login)"] --> Title["Tela de Título Cinemática (Babylon.js 9 + GLSL)"]
-  Trainer["Treinador Logado (Sessão BFF Redis)"] --> Title
+  Visitor["Visitante (Leitura Pública)"] --> Title["Tela de Entrada (Abrir Pokédex)"]
+  Trainer["Conta Experimental (Sessão BFF Redis)"] --> Title
 
-  Title -->|"Modo Visitante"| PublicAccess["Acesso Público Somente Leitura"]
-  Title -->|"Entrar no Mundo"| AuthAccess["Overworld Vivo + Viagem Rápida (HUD)"]
+  Title --> Home["Hub Inicial (/inicio) & Pokédex (/pokedex)"]
+  Home --> DexMod["Pokédex 3D, Holocron GLB, Enciclopédia, Comparador, Calculadora & Atlas"]
+  Trainer -->|"Opcional (Experimento)"| SlotsCloud["10 Slots na Nuvem + 2FA/Passkeys/Google OAuth"]
+  SlotsCloud --> DexMod
 
-  PublicAccess --> DexMod["Módulo 02: Pokédex 3D, Holocron, Enciclopédia & Atlas das Regiões (Leitura)"]
-
-  AuthAccess --> Overworld["Phaser 3 / PixiJS (Vila Central & Portais)"]
-  AuthAccess --> QuickTravel["HUD Angular (Dock de Viagem Rápida)"]
-
-  Overworld --> DexModCloud["Pokédex 3D + 10 Slots na Nuvem"]
-  Overworld --> ArcadeMod["Módulo 03: Arcade Retrô 3D (WebAssembly + MinIO/S3)"]
-  Overworld --> ArenaMod["Módulo 04: Battle Frontier (Team Builder, PvE, PvP & Mini-Games)"]
-
-  QuickTravel --> DexModCloud
-  QuickTravel --> ArcadeMod
-  QuickTravel --> ArenaMod
-
-  DexMod -->|"HTTP REST"| NestAPI["Back-end NestJS (API + WebSockets)"]
-  DexModCloud -->|"HTTP REST + WS"| NestAPI
-  ArcadeMod -->|"Presigned Stream + Saves"| NestAPI
-  ArenaMod -->|"REST + WebSockets"| NestAPI
-
-  NestAPI --> PG[("PostgreSQL (Prisma ORM)")]
-  NestAPI --> RD[("Redis (Cache & Sorted Sets)")]
-  NestAPI --> Kafka[["Apache Kafka / Redpanda"]]
-  NestAPI --> S3[("Object Storage (MinIO / R2 / S3)")]
+  DexMod -->|"HTTP REST /api/v1/*"| NestAPI["Back-end NestJS 11 (BFF Stateless)"]
+  NestAPI -->|"Cache 24h/7d + Fair Use"| PokeAPI["PokéAPI v2 + Pokemon-3D-api"]
+  NestAPI --> PG[("PostgreSQL 16 (Prisma 6.19.3)")]
+  NestAPI --> RD[("Redis 7 (Sessões, OTP, Cache, Lua)")]
+  NestAPI -->|"Outbox -> Relay"| Kafka[["Kafka / Redpanda"]]
 ```
 
 ---
 
-## 3. Pilares Funcionais e Motores Gráficos
+## 3. O Que Existe e Permanece Neste Repositório
 
-| Pilar | Tecnologia Principal | Papel no Ecossistema | Experiência Visual |
-| :--- | :--- | :--- | :--- |
-| **Sistema Operacional & HUD** | Angular (Standalone + Signals + Zoneless) | Roteamento, autenticação, barra de viagem rápida, inventário, feed global e formulários | HUD tático de jogo sobreposto ao canvas em 60–120 FPS |
-| **Tela de Título & Hardware 3D** | Babylon.js 9 + WebGL2 + GLSL | Tela *"Press Start"* e Pedestal Holocron 3D | Iluminação dinâmica PBR, reflexos em vidro/safira e partículas |
-| **Overworld Explorável** | Phaser 3 / PixiJS | Vila Central com prédios interativos, ciclo dia/noite, clima e presença multiplayer | Caminhada 2D/HD-2D com portais físicos para cada módulo |
-| **Dispositivo de Campo (Pokédex)** | Pokédex 3D Atual + Holocron 3D | Busca fonética/Damerau-Levenshtein, slots salvos, *cries* (Web Audio), evoluções e tipos | Carcaça metálica realista já implementada + projeção holográfica |
-| **Arcade Retrô** | WebAssembly + Babylon.js 9 + MinIO/S3 | Catálogo fixo no servidor em 1 clique para GB/GBC/GBA/NDS + *Cloud Save States* | Jogo rodando ao vivo dentro da tela do console portátil 3D |
-| **Museu / Atlas das Regiões & Lore (na Pokédex)** | Angular + Babylon.js 9 / Canvas | Atlas interativo de Kanto a Paldea, Líderes, Elite Four e linha do tempo (1996–presente) dentro da Enciclopédia da Pokédex | Enciclopédia viva navegável sem necessidade de conta |
-| **Battle Frontier** | Angular + WebSockets + Kafka + Redis | Team Builder (IVs/EVs/Natures), Mini-Games competitivos e Batalhas Turn-Based (PvE/PvP) | Arena tática em tempo real com placares globais ao vivo |
+| Pilar | Tecnologia | Estado Atual |
+| :--- | :--- | :--- |
+| **Pokédex 3D Skeuomórfica & HUD** | Angular 22 (Standalone + Signals + Zoneless) + SCSS `oklch` | Ativo e polido (`ULTRA` / `BALANCED` / `LITE`) |
+| **Holocron 3D & Espectrograma** | Babylon.js 9 + Draco WASM + Web Audio API | Streaming `.glb` (`1..1025`), rotação isolada e animações |
+| **Enciclopédia & Atlas das Regiões** | `@pokeverse/shared` + PokéAPI GraphQL/REST | 51 endpoints catalogados, busca combinada e linha do tempo 9 gerações |
+| **Camada BFF, Auth & Mensageria** | NestJS 11 + PostgreSQL 16 + Redis 7 + Kafka/Redpanda + Mailpit | Experimento ativo (OAuth, 2FA, Passkeys, LGPD, 10 slots, Outbox + DLQ) |
 
----
-
-## 4. Matriz de Permissões: Visitante vs. Treinador Autenticado
-
-O controle de acesso segue política estrita de **Login Obrigatório para recursos persistentes, jogos e tempo real**, tanto no Front-end (`authGuard` e cadeados visuais no HUD) quanto no Back-end (`SessionAuthGuard` validando sessão opaca no Redis + cookie `HttpOnly` + `CsrfOriginGuard`).
-
-| Módulo / Funcionalidade | Visitante (Sem Login) | Treinador Autenticado (Com Login) | Motivo Arquitetural |
-| :--- | :---: | :---: | :--- |
-| **Tela de Título Cinemática ("Press Start")** | Permitido | Permitido | Recepção universal e entrada para Login ou Modo Visitante |
-| **Pokédex 3D Clássica (Pesquisa + Catálogo)** | Permitido (Leitura) | Permitido | Consulta pública à PokéAPI em cache sem necessidade de gravação |
-| **10 Botões de Slot da Pokédex (Gravar/Editar)** | Bloqueado (Cadeado) | Permitido (Sync PostgreSQL) | Persistência nominal de slots na nuvem vinculada ao treinador |
-| **Holocron 3D (Modelo, Evoluções, Cries, Tipos)** | Permitido (Leitura) | Permitido | Conteúdo enciclopédico público compartilhado |
-| **Museu das Regiões & Linha do Tempo dos Jogos** | Permitido (Leitura) | Permitido | Descoberta pública da história e geografia do universo |
-| **Overworld Explorável 2D/HD-2D (Phaser)** | Bloqueado (Cadeado) | Permitido | Sincroniza coordenadas, presença multiplayer e WebSockets |
-| **Arcade Retrô (ROMs do Servidor + Save States)** | Bloqueado (Cadeado) | Permitido | Emissão de stream/URLs temporárias autenticadas e *Cloud Saves* |
-| **Team Builder Competitivo (Times na Nuvem)** | Bloqueado (Cadeado) | Permitido | Gravação de equipes, IVs/EVs e análise assíncrona via Kafka |
-| **Mini-Games & Simulador de Batalha (PvE / PvP)** | Bloqueado (Cadeado) | Permitido | Matchmaking via Kafka, partidas autoritativas e Ranking no Redis |
-
-> **Regra de UX para Visitantes:** quando um visitante clica em qualquer prédio, botão de slot gravável ou atalho bloqueado no HUD, o sistema exibe uma explicação clara do módulo e um modal elegante de **Login / Criar Conta de Treinador** para desbloqueio imediato sem perder o contexto atual.
+> Recursos de **jogo propriamente dito** (personagens, overworld, Arcade WASM, Battle Frontier, IA Devkit/MCP, Blender), armazenamento S3/MinIO, stack pesada de observabilidade (Grafana/Prometheus/Loki/Tempo/OTel/Datadog/Sentry) e planos de growth/marketing **não pertencem mais a este repositório** e foram removidos ou arquivados em `covenant`.
 
 ---
 
-## 5. Experiência de Entrada e Navegação Dupla
+## 4. Histórico das Fases Concluídas
 
-1. **Tela de Título Cinemática ("Press Start"):**
-   - Ao carregar o site, uma cena em **Babylon.js 9 + Shaders GLSL** sobreposta ao cenário vivo do Overworld apresenta o logotipo em relevo 3D, partículas atmosféricas e trilha tema opcional (respeitando políticas de autoplay dos navegadores e `prefers-reduced-motion`).
-   - Dois botões principais: **Entrar como Treinador (Login / Cadastro)** e **Explorar como Visitante (Pokédex, Enciclopédia & Atlas das Regiões)**.
-2. **Navegação Dupla para Treinadores Autenticados:**
-   - **Exploração Física (Phaser Overworld):** caminhar pela Vila Central até o *Laboratório Pokémon* (Pokédex + Holocron), *Museu Nacional* (Regiões & História), *Game Corner* (Arcade Retrô) e *Battle Frontier* (Team Builder, Mini-Games e Arena).
-   - **Viagem Rápida (Angular HUD Dock):** barra fixa tática com ícones dos módulos e inventário para saltar diretamente para qualquer sistema em 1 clique sem obrigatoriedade de caminhada longa.
-
----
-
-## 6. Roadmap Incremental (Reordenado para Pokédex First + Deploy Oficial)
-
-Cada etapa resulta em uma entrega **executável, testável e utilizável**. Após concluir a fundação Auth/Infra (`Fases 1–2B`), o roadmap foi **repriorizado explicitamente** para entregar primeiro a infraestrutura no ar e a **Pokédex Enciclopédica Definitiva**, antes da construção das mecânicas de jogo:
-
-| Etapa | Nome da Entrega | Status | Escopo Técnico Principal | Critério de Conclusão (DoD) |
-| :--- | :--- | :---: | :--- | :--- |
-| **Fase 0** | **Pokédex 3D Estática (Vanilla)** | **Concluída *(legado removido por desuso)*** | `index.html`, `css/style.css` e `js/app.js` portados integralmente para `apps/web` + `@pokeverse/shared` e **apagados da raiz por não serem mais utilizados** (referências preservadas em [Capítulo 00](capitulo-00-como-tudo-comecou.md) e histórico Git; `assets/` mantido na raiz). | Base visual e funcional portada integralmente para o monorepo. |
-| **Fase 1** | **Fundação Monorepo + Shell Angular** | **Concluída** | Workspaces `@pokeverse/shared`, `pokeverse-api`, `pokeverse-web`, `infra/docker/docker-compose.yml` e integração inicial Angular/API. | Monorepo compila sem erros; containers locais saudáveis. |
-| **Fase 2** | **Back-end NestJS + PostgreSQL + Redis + Kafka** | **Concluída** | Prisma Schema (`6.19.3`) + `idx_outbox_pending`; cache Redis PokéAPI (`X-Cache`); 10 slots ACID; Transactional Outbox (`SKIP LOCKED`) -> Redpanda -> WebSocket `/ws/world`. | API persistindo slots e emitindo eventos via Kafka -> WS; visitantes restritos a leitura. |
-| **Etapa 2A+2B** | **IAM Enterprise BFF (Onda 1)** | **Concluída** | Sessão opaca no Redis (`MFA_PENDING -> AUTHENTICATED`), cookies `HttpOnly`, `CsrfOriginGuard`, Redis Throttler, Argon2id timing shield, OTP assíncrono via Kafka + Mailpit/Resend, TOTP QR + 8 backup codes, Google OAuth PKCE, Passkeys WebAuthn + `.sonarcloud.properties` e `AGENTS.md`. | Fluxos BFF, 2FA, OTP, Passkeys e PKCE validados por testes unitários, E2E e smoke tests; apontamentos SonarQube zerados. |
-| **Fase 3** | **Infraestrutura Cloud & Deploy Oficial (Saída do GitHub Pages)** | **Concluída** | `Dockerfile` multi-stage não-root (`apps/api`), CI/CD no GitHub Actions (`ci.yml` + `deploy.yml`), **Cloudflare Pages** (`https://pokeverse.pages.dev` com proxy same-origin), **Azure Container Apps** (`pokeverse-api` em `brazilsouth`), **Neon** (Postgres 18), **Upstash** (Redis TLS), **Aiven Kafka Free** (mTLS, `3` tópicos) e **Resend**. | Plataforma Full-Stack no ar em HTTPS público com `/health/ready` (`200 OK`), cache `X-Cache=HIT` no Upstash, proteção CSRF/Auth e CI/CD automatizado (restam apenas vínculo do domínio customizado `pokedex.digooow.<ext>` + domínio próprio no Resend). |
-| **Fase 4 (Concluída)** | **Pokédex Suprema: Restauração 3D Fiel, BFF 22/51, Motor Audiovisual & Babylon.js 9** | **Concluída (4A + 4B + Babylon)** | Restauração fiel da carcaça 3D, 5 abas LCD, filtros combinados, comparador 1v1, Enciclopédia + Atlas 9 Regiões, Espectrograma Web Audio e migração de `three` para **Babylon.js 9** (`/assets/draco/`). | Pokédex suprema ativa sobre Babylon.js 9 com cache Redis (`stale-fallback` 7d) e acesso offline aos favoritos. |
-| **Fase 5** | **Back-end do Laboratório Genético & Mecânicas de Jogo** | **Modelagem em `@pokeverse/shared`** | Usar a base validada em [pokemon-lab.ts](../packages/shared/src/domain/pokemon-lab.ts) e a enciclopédia para implementar no NestJS/PostgreSQL: calculadora de atributos e XP por nível (`1..100`), chances de evolução, replicação e clonagem controlada, reciclagem/ascensão de espécimes sem uso (`Rank E..APEX`), além de chances de encontro e dano de skills. | Endpoints `/api/v1/lab/*` e domínio de progressão/combate validados ponta a ponta. |
-| **Fase 6** | **Expansões PokéVerse: Overworld, Museu, Arcade & Battle Frontier** | **Futura** | Ativar o ecossistema de mundo interativo descrito nos [docs 03, 07, 08 e 09](03-motores-graficos-phaser-e-threejs.md): Overworld 2D/HD-2D (Phaser 3 + `WsAuthGuard`), Museu Atlas 3D, Arcade Retrô WASM + R2, Team Builder, Mini-Games e Batalhas PvE/PvP. | Módulos jogáveis integrados ao HUD e à Pokédex sobre os portões de performance do [doc 11](11-performance-hardware-gates-e-mobile.md). |
+| Etapa | Entrega | Estado Real |
+| :--- | :--- | :---: |
+| **Fase 0** | Pokédex 3D Estática (`index.html`, `css/style.css`, `js/app.js`) | Portada integralmente para Angular e removida da raiz |
+| **Fase 1** | Monorepo (`@pokeverse/shared`, `pokeverse-api`, `pokeverse-web`) + Docker local | Concluída |
+| **Fase 2** | BFF NestJS + PostgreSQL + Redis (`X-Cache`) + 10 Slots + Outbox/Redpanda | Concluída |
+| **Etapa 2A+2B** | Experimento IAM BFF completo (Cookies `HttpOnly`, Argon2id, OTP, 2FA TOTP, Passkeys, Google PKCE) | Concluída |
+| **Fase 3** | Pipeline CI/CD (`ci.yml` + `deploy.yml`), Cloudflare Pages + Azure/Neon/Upstash/Aiven/Resend | Concluída |
+| **Fase 4** | Pokédex Suprema (5 abas, Comparador 1v1, Calculadora Showdown, Holocron Babylon.js 9, Atlas das Regiões) | Concluída |
+| **Limpeza Atual** | Separação do `covenant`, remoção de restos de jogo/MinIO/OTel e consolidação como **Laboratório Pokédex** | Concluída |
 
 ---
 
-## 7. Índice Completo da Documentação Arquitetural
+## 5. Índice da Documentação Técnica Ativa
 
+- [00 — Fila Prioritária de Melhorias da Pokédex](00-fila-prioritaria-melhorias.md)
 - [01 — Arquitetura do Monorepo e Padrões de Engenharia](01-arquitetura-monorepo-e-padroes.md)
 - [02 — Front-end Angular, HUD e Gerenciamento de Estado](02-frontend-angular-hud-e-estado.md)
-- [03 — Motores Gráficos: Phaser 3 e Babylon.js 9 (WebGL2/GLSL)](03-motores-graficos-phaser-e-threejs.md)
-- [04 — Back-end NestJS, Autenticação e Segurança](04-backend-nestjs-auth-e-seguranca.md)
+- [04 — Back-end NestJS, Experimentos de Auth e Segurança](04-backend-nestjs-auth-e-seguranca.md)
 - [05 — Banco de Dados PostgreSQL e Prisma ORM](05-banco-de-dados-postgresql-e-prisma.md)
 - [06 — Cache com Redis e Mensageria com Apache Kafka / Redpanda](06-cache-redis-e-eventos-kafka.md)
-- [07 — Arcade Retrô 3D (WebAssembly) e Cloud Save States](07-arcade-retro-wasm-e-cloud-saves.md)
-- [08 — Museu das Regiões, Lore e Pokédex Holocron 3D](08-museu-lore-e-holocron-pokedex.md)
-- [09 — Arena de Batalha (PvE/PvP), Team Builder e Mini-Games](09-arena-batalha-teambuilder-e-minigames.md)
-- [10 — Infraestrutura Docker, Observabilidade e CI/CD](10-infraestrutura-docker-ci-cd-e-deploy.md)
-- [11 — Desempenho Ponta a Ponta, Detecção de Hardware, Mobile e Release Gates](11-performance-hardware-gates-e-mobile.md)
-- [12 — Pokédex 2.0: Catálogo Completo da PokéAPI v2 e Controles sem Novos Botões](12-pokedex-2-0-pokeapi-e-controles.md)
-- [13 — Dossiê Completo de Segurança e Blindagem (AppSec, Auth & Infra)](13-dossie-de-seguranca-e-blindagem.md)
-- [14 — Status Real da Implementação, Mudanças vs. Plano Original e Backlog](14-status-e-changelog-implementacao.md)
-- [15 — Pokédex Suprema: Auditoria, 51 Endpoints e Laboratório Genético](15-pokedex-suprema-51-endpoints-e-laboratorio-genetico.md)
-- [16 — Cookies, Privacidade (LGPD) e Levantamento de Requisitos](16-cookies-lgpd-e-requisitos.md)
-- [17 — Plano SOLID, Clean Code, Post-Mortem e Engenharia Nível Big Tech](17-plano-solid-clean-code-e-engenharia-big-tech.md)
-- [18 — Auditoria Técnica e Plano de Dívida Técnica (`ARCHITECTURE.md`)](18-auditoria-e-plano-divida-tecnica-arquitetura.md)
-- [19 — Observabilidade Híbrida: OpenTelemetry, Prometheus, Loki, Tempo, Grafana, Sentry e Datadog](19-observabilidade-telemetria-e-monitoramento.md)
-- [20 — Polimento Visual, Design System e Dívida Estética do Front-end](20-polimento-visual-e-design-system-frontend.md)
+- [08 — Atlas das Regiões, Lore e Pokédex Holocron 3D](08-museu-lore-e-holocron-pokedex.md)
+- [10 — Infraestrutura Docker, CI/CD e Deploy](10-infraestrutura-docker-ci-cd-e-deploy.md)
+- [11 — Desempenho Ponta a Ponta, Detecção de Hardware e Release Gates](11-performance-hardware-gates-e-mobile.md)
+- [12 — Pokédex 2.0: Catálogo Completo da PokéAPI v2 e Controles](12-pokedex-2-0-pokeapi-e-controles.md)
+- [13 — Dossiê Completo de Segurança e Blindagem](13-dossie-de-seguranca-e-blindagem.md)
+- [14 — Status Real da Implementação e Changelog](14-status-e-changelog-implementacao.md)
+- [15 — Pokédex Suprema: Endpoints e Calculadora/Lab em `@pokeverse/shared`](15-pokedex-suprema-51-endpoints-e-laboratorio-genetico.md)
+- [16 — Cookies, Privacidade (LGPD) e Requisitos](16-cookies-lgpd-e-requisitos.md)
+- [17 — Plano SOLID, Clean Code e Engenharia](17-plano-solid-clean-code-e-engenharia-big-tech.md)
+- [18 — Auditoria Técnica e Dívida Arquitetural (`ARCHITECTURE.md`)](18-auditoria-e-plano-divida-tecnica-arquitetura.md)
+- [20 — Polimento Visual e Design System da Pokédex](20-polimento-visual-e-design-system-frontend.md)
 - [21 — Prioridade Máxima: Qualidade de Código, SonarQube e Regras de CI/CD](21-qualidade-de-codigo-sonarqube-e-regras.md)
-- [22 — Observabilidade em Produção, Guia de Uso Operacional e Painel Admin (`/admin`)](22-observabilidade-em-producao-uso-e-painel-admin.md)
-- [Growth — SEO Técnico, Divulgação, Comunidades e Métricas de Produto](growth-e-marketing/README.md)
