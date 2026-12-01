@@ -9,9 +9,6 @@ export const PermissionScopeSchema = z.enum([
   'account:read',
   'account:manage',
   'lab:run',
-  'character:read',
-  'character:write',
-  'devkit:run',
   'ops:audit',
 ]);
 export type PermissionScope = z.infer<typeof PermissionScopeSchema>;
@@ -22,9 +19,6 @@ const TRAINER_BASE_SCOPES: readonly PermissionScope[] = [
   'account:read',
   'account:manage',
   'lab:run',
-  'character:read',
-  'character:write',
-  'devkit:run',
 ];
 
 export const ROLE_DEFAULT_SCOPES: Readonly<Record<TrainerRole, readonly PermissionScope[]>> = {

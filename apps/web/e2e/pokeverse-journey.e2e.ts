@@ -1,7 +1,7 @@
 import { expect, test } from './bff-e2e-fixture';
 
 test.describe('PokéVerse OS Real Browser E2E Journeys', () => {
-  test('starts on Press Start screen, enters Home Hub, authenticates via BFF, and unlocks Arcade', async ({
+  test('starts on Press Start screen, enters Home Hub, and authenticates via BFF', async ({
     page,
     bff,
   }) => {
@@ -15,14 +15,7 @@ test.describe('PokéVerse OS Real Browser E2E Journeys', () => {
     await expect(page).toHaveURL(/\/inicio$/);
     await expect(page.locator('.hud-topbar')).toBeVisible();
 
-    await page.locator('.hud-modules-trigger').click();
-    const lockedArcadeBtn = page.locator('button.hud-menu-item--locked', {
-      hasText: 'Arcade',
-    });
-    await expect(lockedArcadeBtn).toBeVisible();
-    await expect(lockedArcadeBtn).toHaveAttribute('aria-disabled', 'true');
-    await lockedArcadeBtn.focus();
-    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Entrar / Criar Conta' }).click();
 
     const dialog = page.locator('dialog.visitor-dialog');
     await expect(dialog).toBeVisible();
@@ -34,9 +27,9 @@ test.describe('PokéVerse OS Real Browser E2E Journeys', () => {
     await page.locator('#pv-auth-password').fill('Password1234!');
     await page.locator('.visitor-dialog__btn-primary').click();
 
-    await expect(page).toHaveURL(/\/arcade$/);
     await expect(page.locator('.hud-pill--trainer')).toContainText('Red_Kanto');
-    await expect(page.locator('h1#main-heading')).toContainText('ainda não implementada');
+    await page.getByRole('link', { name: 'Abrir Pokédex' }).click();
+    await expect(page).toHaveURL(/\/pokedex$/);
 
     const cookies = await page.context().cookies();
     expect(cookies.some((c) => c.name === 'pokeverse_session' && c.httpOnly)).toBe(true);
@@ -197,92 +190,6 @@ test.describe('PokéVerse OS Real Browser E2E Journeys', () => {
     await page.locator('.species-holocron-btn').first().click();
     await expect(page.locator('.holocron-embed')).toBeVisible();
     await expect(page.locator('.holocron-embed .cry-spec')).toBeVisible();
-
-    await page.setViewportSize({ width: 375, height: 812 });
-    const hasOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1,
-    );
-    expect(hasOverflow).toBe(false);
-    expect(bff.consoleErrors).toEqual([]);
-  });
-
-  test('creates a classless character on /personagem, preserves draft across login, persists across reload, and allocates points', async ({
-    page,
-    bff,
-  }) => {
-    await page.goto(`${bff.baseUrl}/personagem`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#main-heading')).toContainText('Criação');
-    await expect(page.locator('.creator-classless-banner')).toContainText('Sem Classes');
-
-    await page.locator('#char-name').fill('Kael Norte');
-    await page.locator('.creator-model-card', { hasText: 'Aventureira' }).click();
-    await page.locator('.creator-origin-card', { hasText: 'Aprendiz de Porto' }).click();
-    await page.locator('.creator-submit-btn').click();
-
-    await expect(page.locator('dialog.visitor-dialog')).toBeVisible();
-    await page.locator('#pv-auth-email').fill('red@pokeverse.dev');
-    await page.locator('#pv-auth-password').fill('Password1234!');
-    await page.locator('.visitor-dialog__btn-primary').click();
-
-    await expect(page.locator('#char-name')).toHaveValue('Kael Norte');
-    await page.locator('.creator-submit-btn').click();
-
-    await expect(page.locator('.sheet-hero')).toBeVisible();
-    await expect(page.locator('.char-portrait__name')).toContainText('Kael Norte');
-
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.char-portrait__name')).toContainText('Kael Norte');
-
-    await page.locator('button[aria-label="Adicionar ponto em Percepção"]').click();
-    await page.getByRole('button', { name: /Confirmar Alocação/ }).click();
-    await expect(page.locator('.sheet-card__head .pv-badge')).toContainText('Pontos livres: 0');
-
-    await page.locator('.skill-train-btn').first().click();
-    await expect(page.locator('.trainer-feed')).toBeVisible();
-
-    await page.getByRole('button', { name: 'Bazar de Chars' }).click();
-    await expect(page.locator('.bazaar-card').first()).toBeVisible();
-
-    await page.setViewportSize({ width: 375, height: 812 });
-    const hasOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1,
-    );
-    expect(hasOverflow).toBe(false);
-    expect(bff.consoleErrors).toEqual([]);
-  });
-
-  test('authenticates into /devkit, checks LGPD opt-in, executes LangGraph MCP run and HITL approval on desktop and mobile', async ({
-    page,
-    bff,
-  }) => {
-    await page.goto(`${bff.baseUrl}/inicio`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'Apenas essenciais' }).click();
-    const devkitCta = page.getByRole('button', { name: 'Assistente Devkit IA' });
-    await expect(devkitCta).toHaveAttribute('aria-disabled', 'true');
-    await devkitCta.focus();
-    await page.keyboard.press('Enter');
-
-    await expect(page.locator('dialog.visitor-dialog')).toBeVisible();
-    await page.locator('#pv-auth-email').fill('red@pokeverse.dev');
-    await page.locator('#pv-auth-password').fill('Password1234!');
-    await page.locator('.visitor-dialog__btn-primary').click();
-
-    await expect(page).toHaveURL(/\/devkit$/);
-    await expect(page.locator('#main-heading')).toContainText('Assistente Devkit MCP');
-    await expect(page.locator('.devkit-sidebar')).toContainText('Google Gemini');
-    await expect(page.locator('.devkit-sidebar')).toContainText('PostgreSQL');
-
-    await page.locator('#devkit-ai-consent').check();
-    await page.locator('#devkit-tool-select').selectOption('run_workspace_check');
-    await page.locator('#devkit-prompt-input').fill('Validar typecheck:mcp no workspace');
-    await page.getByRole('button', { name: 'Executar no LangGraph' }).click();
-
-    await expect(page.locator('.devkit-hitl-card')).toBeVisible();
-    await page.locator('#devkit-hitl-note').fill('Aprovado no E2E');
-    await page.getByRole('button', { name: 'Aprovar Execução' }).click();
-
-    await expect(page.locator('.devkit-hitl-card')).toHaveCount(0);
-    await expect(page.locator('.devkit-messages')).toContainText('typecheck:mcp concluído');
 
     await page.setViewportSize({ width: 375, height: 812 });
     const hasOverflow = await page.evaluate(

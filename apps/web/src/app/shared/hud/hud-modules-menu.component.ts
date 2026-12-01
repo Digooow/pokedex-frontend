@@ -13,11 +13,10 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { PLATFORM_MODULES, type PlatformModuleMeta } from '@pokeverse/shared';
 import { filter } from 'rxjs';
 import { AuthStore } from '../../core/stores/auth.store';
-import { RequiresTrainerDirective } from '../directives/requires-trainer.directive';
 
 @Component({
   selector: 'pv-hud-modules-menu',
-  imports: [RouterLink, RequiresTrainerDirective],
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hud-modules-menu.component.html',
   styleUrl: './hud-modules-menu.component.scss',
@@ -48,11 +47,11 @@ export class HudModulesMenuComponent {
     const matched = this.modules.find((mod) => cleanUrl === mod.route);
     return (
       matched ??
-      this.modules[1] ?? {
+      this.modules[0] ?? {
         id: 'pokedex',
         label: 'Pokédex 3D',
         route: '/pokedex',
-        shortcut: '2',
+        shortcut: '1',
         requiresTrainer: false,
         summary: '',
       }
@@ -73,10 +72,6 @@ export class HudModulesMenuComponent {
   isModuleActive(route: string): boolean {
     const cleanUrl = this.currentUrl().split('?')[0] ?? '/inicio';
     return cleanUrl === route;
-  }
-
-  onLockedModuleSelected(): void {
-    this.closed.emit();
   }
 
   @HostListener('window:keydown', ['$event'])

@@ -30,11 +30,11 @@ describe('authGuard & authInterceptor', () => {
     const route = {} as ActivatedRouteSnapshot;
 
     const blockedResult = TestBed.runInInjectionContext(() =>
-      authGuard(route, { url: '/arena' } as RouterStateSnapshot),
+      authGuard(route, { url: '/admin' } as RouterStateSnapshot),
     );
     expect(blockedResult instanceof UrlTree || blockedResult === false).toBe(true);
-    expect(auth.visitorPrompt()?.title).toContain('Battle Frontier');
-    expect(auth.visitorPrompt()?.targetRoute).toBe('/arena');
+    expect(auth.visitorPrompt()?.title).toContain('Área de Treinador');
+    expect(auth.visitorPrompt()?.targetRoute).toBe('/admin');
 
     TestBed.runInInjectionContext(() =>
       authGuard(route, { url: '//evil.example/phish' } as RouterStateSnapshot),
@@ -51,7 +51,7 @@ describe('authGuard & authInterceptor', () => {
     });
 
     const allowedResult = TestBed.runInInjectionContext(() =>
-      authGuard(route, { url: '/arena' } as RouterStateSnapshot),
+      authGuard(route, { url: '/admin' } as RouterStateSnapshot),
     );
     expect(allowedResult).toBe(true);
   });

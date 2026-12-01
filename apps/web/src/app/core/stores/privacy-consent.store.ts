@@ -36,7 +36,6 @@ export class PrivacyConsentStore implements OnDestroy {
   readonly optionalTelemetryEnabled = computed(
     () => this.consentSignal()?.optionalTelemetry ?? false,
   );
-  readonly aiAssistantOptIn = computed(() => this.consentSignal()?.aiAssistantOptIn ?? false);
 
   registerNonEssentialStorageKey(...keys: readonly string[]): void {
     for (const key of keys) {
@@ -67,20 +66,11 @@ export class PrivacyConsentStore implements OnDestroy {
   }
 
   savePreferences(functionalPreferences: boolean, optionalTelemetry: boolean): void {
-    this.persistConsent(functionalPreferences, optionalTelemetry, this.aiAssistantOptIn());
+    this.persistConsent(functionalPreferences, optionalTelemetry);
     if (!functionalPreferences) {
       this.clearLocalNonEssentialStorage();
     }
     this.dialogOpenSignal.set(false);
-  }
-
-  setAiAssistantOptIn(enabled: boolean): void {
-    const current = this.consentSignal();
-    this.persistConsent(
-      current?.functionalPreferences ?? true,
-      current?.optionalTelemetry ?? false,
-      enabled,
-    );
   }
 
   clearLocalNonEssentialStorage(): void {
@@ -100,17 +90,12 @@ export class PrivacyConsentStore implements OnDestroy {
     this.channel?.close();
   }
 
-  private persistConsent(
-    functionalPreferences: boolean,
-    optionalTelemetry: boolean,
-    aiAssistantOptIn = false,
-  ): void {
+  private persistConsent(functionalPreferences: boolean, optionalTelemetry: boolean): void {
     const record = PrivacyConsentSchema.parse({
       version: PRIVACY_CONSENT_VERSION,
       essential: true,
       functionalPreferences,
       optionalTelemetry,
-      aiAssistantOptIn,
       updatedAt: new Date().toISOString(),
     });
     this.consentSignal.set(record);

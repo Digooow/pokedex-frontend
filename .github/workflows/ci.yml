@@ -36,10 +36,9 @@ jobs:
       - name: Audit production dependencies (high and critical gate)
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Generate Prisma Client & build shared/mcp packages
+      - name: Generate Prisma Client & build shared package
         run: |
           npm run build:shared
-          npm run build:mcp
           npx --workspace=pokeverse-api prisma generate
 
       - name: Typecheck all workspaces
@@ -268,10 +267,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Prisma Client & build shared/mcp packages
+      - name: Generate Prisma Client & build shared package
         run: |
           npm run build:shared
-          npm run build:mcp
           npx --workspace=pokeverse-api prisma generate
 
       - name: Apply Prisma migrations to real PostgreSQL

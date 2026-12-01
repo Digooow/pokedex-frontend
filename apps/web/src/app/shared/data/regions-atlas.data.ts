@@ -14,7 +14,6 @@ export interface RegionPreviewCard {
   readonly visualEra: string;
   readonly starterQuery: string;
   readonly landmark: string;
-  readonly arcadeSupported: boolean;
   readonly starters: readonly MuseumSpeciesRef[];
   readonly legendaries: readonly MuseumSpeciesRef[];
 }
@@ -46,7 +45,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Pixel art monocromática / 8-bit',
     starterQuery: 'bulbasaur',
     landmark: 'Indigo Plateau & Pallet Town',
-    arcadeSupported: true,
     starters: [
       sp(1, 'bulbasaur', 'Bulbasaur'),
       sp(4, 'charmander', 'Charmander'),
@@ -64,7 +62,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Sprites coloridos em 8-bit + ciclo dia/noite',
     starterQuery: 'chikorita',
     landmark: 'Bell Tower & Ecruteak',
-    arcadeSupported: true,
     starters: [
       sp(152, 'chikorita', 'Chikorita'),
       sp(155, 'cyndaquil', 'Cyndaquil'),
@@ -82,7 +79,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Pixel art vibrante 16-bit + clima dinâmico',
     starterQuery: 'mudkip',
     landmark: 'Sootopolis & Sky Pillar',
-    arcadeSupported: true,
     starters: [
       sp(252, 'treecko', 'Treecko'),
       sp(255, 'torchic', 'Torchic'),
@@ -100,7 +96,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Mundo 2.5D isométrico com sprites em duas telas',
     starterQuery: 'turtwig',
     landmark: 'Mt. Coronet & Spear Pillar',
-    arcadeSupported: true,
     starters: [
       sp(387, 'turtwig', 'Turtwig'),
       sp(390, 'chimchar', 'Chimchar'),
@@ -118,7 +113,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Sprites animados em batalha + câmera dinâmica 2.5D',
     starterQuery: 'snivy',
     landmark: 'Castelia City & N’s Castle',
-    arcadeSupported: false,
     starters: [
       sp(495, 'snivy', 'Snivy'),
       sp(498, 'tepig', 'Tepig'),
@@ -136,7 +130,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Transição integral para modelos 3D cel-shaded',
     starterQuery: 'chespin',
     landmark: 'Lumiose City & Prism Tower',
-    arcadeSupported: false,
     starters: [
       sp(650, 'chespin', 'Chespin'),
       sp(653, 'fennekin', 'Fennekin'),
@@ -154,7 +147,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Proporções reais em 3D sem grade rígida',
     starterQuery: 'rowlet',
     landmark: 'Mount Lanakila & Altar of the Sunne',
-    arcadeSupported: false,
     starters: [
       sp(722, 'rowlet', 'Rowlet'),
       sp(725, 'litten', 'Litten'),
@@ -172,7 +164,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'HD em console + Wild Area com câmera livre',
     starterQuery: 'grookey',
     landmark: 'Wyndon Stadium & Slumbering Weald',
-    arcadeSupported: false,
     starters: [
       sp(810, 'grookey', 'Grookey'),
       sp(813, 'scorbunny', 'Scorbunny'),
@@ -190,7 +181,6 @@ export const REGIONS_ATLAS_PREVIEW: readonly RegionPreviewCard[] = [
     visualEra: 'Mundo aberto contínuo com texturas PBR',
     starterQuery: 'sprigatito',
     landmark: 'Area Zero & Mesagoza',
-    arcadeSupported: false,
     starters: [
       sp(906, 'sprigatito', 'Sprigatito'),
       sp(909, 'fuecoco', 'Fuecoco'),

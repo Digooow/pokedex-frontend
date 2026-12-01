@@ -1,32 +1,25 @@
-# 03 — Motores Gráficos: Phaser 3 e Babylon.js 9 + Havok Physics (WebGL2 / GLSL / GSAP)
+# 03 — Motores Gráficos: Babylon.js 9 (WebGL2 / GLSL / GSAP) e Visão Phaser 3
 
-> **Migração Concluída (`apps/web`):** O motor 3D anteriormente desenhado com `Three.js` foi migrado integralmente para **Babylon.js 9 (`@babylonjs/core` + `@babylonjs/loaders`) + Havok Physics WASM (`@babylonjs/havok`)**, com decodificação Draco (`/assets/draco/`) e `HavokPhysics.wasm` (`/assets/havok/`) auto-hospedados em `apps/web/public/assets/` para conformidade CSP estrita. O nome histórico deste arquivo (`03-motores-graficos-phaser-e-threejs.md`) foi mantido por compatibilidade de links existentes no repositório.
+> **Migração Concluída (`apps/web`):** O motor 3D anteriormente desenhado com `Three.js` foi migrado para **Babylon.js 9 (`@babylonjs/core` + `@babylonjs/loaders`)**, com decodificação Draco (`/assets/draco/`) auto-hospedada em `apps/web/public/assets/draco/` para conformidade CSP estrita. Os módulos específicos de física/personagem (`@babylonjs/havok`) foram movidos para o repositório independente do Jogo (`covenant`). O nome histórico deste arquivo (`03-motores-graficos-phaser-e-threejs.md`) foi mantido por compatibilidade de links existentes no repositório.
 
-## 1. Arquitetura Gráfica Híbrida
+## 1. Arquitetura Gráfica
 
-Para entregar sensação real de videogame mantendo fluidez e clareza arquitetural, os motores gráficos são divididos por especialidade e nunca disputam o mesmo `<canvas>`:
+Para entregar fluidez e clareza arquitetural, os renders são divididos por especialidade e nunca disputam o mesmo `<canvas>`:
 
 ```mermaid
 flowchart TB
-  Bridge["WorldEngineBridge (Angular Service + Signals)"] --> TitleCanvas["Babylon.js 9 #1: Tela de Título & Estúdio 3D (/personagem)"]
-  Bridge --> OverworldCanvas["Phaser 3 / PixiJS: Overworld Explorável 2D/HD-2D"]
-  Bridge --> HolocronCanvas["Babylon.js 9 #2: Pedestal Holocron 3D & Atlas Globo 3D"]
-  Bridge --> ConsoleCanvas["Babylon.js 9 #3: Console Portátil 3D + Textura Dinâmica"]
-  HavokWasm["Havok Physics WASM (@babylonjs/havok)"] --> HolocronCanvas
-  HavokWasm --> ConsoleCanvas
-  WasmCore["Emulador WebAssembly (Offscreen/Hidden Canvas)"] -->|"DynamicTexture / RawTexture"| ConsoleCanvas
+  Bridge["WorldEngineBridge / HolocronStage"] --> HolocronCanvas["Babylon.js 9: Pedestal Holocron 3D & Modelos Draco"]
+  Holo2D["PokedexDeviceComponent"] --> LcdFx["Web Audio Cry Spectrogram (Canvas 2D) + Chassi 3D CSS/OKLCH"]
 ```
 
-**Regra de Ouro de Performance:** apenas **um motor gráfico renderiza ativamente por vez** na camada principal (com exceção controlada do canvas oculto do emulador WebAssembly alimentando a textura do portátil 3D durante uma partida). Ao trocar de tela pelo Overworld ou pelo HUD, a cena anterior executa `pause()` / interrompe `runRenderLoop`.
+**Regra de Ouro de Performance:** cada `<canvas>` WebGL ativo possui ciclo de vida isolado e descarte explícito ao fechar o modo ou trocar de rota.
 
 ---
 
-## 2. Camada Babylon.js 9 + Havok WASM (WebGL2 + Shaders GLSL + PBR)
+## 2. Camada Babylon.js 9 (WebGL2 + Shaders GLSL + PBR)
 
-### 2.1. Núcleo Compartilhado (`babylon-stage.util.ts` & `babylon-physics.util.ts`)
-- **Infra de Renderização (`apps/web/src/app/core/engine-ports/babylon-stage.util.ts`):** encapsula criação de `Engine` (respeitando `devicePixelRatio` dos perfis `ULTRA`/`BALANCED`/`LITE` e `preserveDrawingBuffer` quando necessário), `Scene`, `ArcRotateCamera`, iluminação PBR (`HemisphericLight` + `DirectionalLight`), resize reativo e descarte determinístico (`scene.dispose()` + `engine.dispose()`).
-- **Decodificação Draco & Física (`apps/web/src/app/core/engine-ports/babylon-physics.util.ts`):** configura `DracoDecoder.DefaultConfiguration` / `DracoCompression.Configuration` apontando para `/assets/draco/` auto-hospedado e inicializa `HavokPhysics({ locateFile })` + `HavokPlugin` apontando para `/assets/havok/HavokPhysics.wasm` sob `@defer`.
-- **Estúdio de Personagem (`/personagem` — `CharacterHologramBabylonRenderer`):** projeta os avatares `.glb` CC0 com nomeação GLTF preservada (`UpperArm.L`/`UpperArm.R`) e composição local em `Quaternion` para pose heroica relaxada, além de controles orbitais e descarte seguro.
+### 2.1. Núcleo Compartilhado (`babylon-stage.util.ts`)
+- **Infra de Renderização (`apps/web/src/app/core/engine-ports/babylon-stage.util.ts`):** encapsula criação de `Engine` (respeitando `devicePixelRatio` dos perfis `ULTRA`/`BALANCED`/`LITE` e `preserveDrawingBuffer` quando necessário), `Scene`, `ArcRotateCamera`, iluminação PBR (`HemisphericLight` + `DirectionalLight`), `DracoCompression.Configuration` apontando para `/assets/draco/` auto-hospedado, resize reativo e descarte determinístico (`scene.dispose()` + `engine.dispose()`).
 
 ### 2.2. Console Portátil 3D (Módulo Arcade Retrô — Planejado Fase 6)
 - **Modelagem:** estrutura 3D modular com variantes visuais por plataforma selecionada (**Game Boy Color**, **Game Boy Advance**, **Nintendo DS**), construída com materiais `PBRMaterial` (simulando plástico texturizado com `roughness`/`clearcoat`, vidro protetor da tela e LED emissivo).
@@ -67,7 +60,7 @@ Vazamentos de memória em WebGL são a principal causa de travamentos em apps 3D
 
 1. **Pausa Automática por Visibilidade (`visibilitychange` e troca de rota):** ao sair da aba do navegador ou abrir um modal sobreposto, o *ticker* / `runRenderLoop` suspende atualizações pesadas.
 2. **Descarte Explícito no `ngOnDestroy()` (`dispose()`):**
-   - Chamada obrigatória de `scene.dispose()` e `engine.dispose()` (liberando malhas, `PBRMaterial`, texturas, `ShaderMaterial`, `AnimationGroup`, pipelines de partículas e instância física Havok) ao desmontar módulos 3D como o Estúdio de Personagem, o Holocron ou o futuro Arcade.
+   - Chamada obrigatória de `scene.dispose()` e `engine.dispose()` (liberando malhas, `PBRMaterial`, texturas, `ShaderMaterial`, `AnimationGroup` e pipelines de partículas) ao desmontar o Holocron 3D ou módulos futuros em WebGL2.
 3. **Detecção de Capacidade, Mobile-First & Degradação Graciosa (Ver [doc 11](11-performance-hardware-gates-e-mobile.md)):**
    - O `HardwareDetectorService` classifica o dispositivo automaticamente entre **`ULTRA`**, **`BALANCED`** e **`LITE`** (`deviceMemory`, `hardwareConcurrency`, `saveData`, suporte WebGL2 e interface touch), ajustando `devicePixelRatio` (`2.0` / `1.5` / `1.0`), contagem de partículas e *post-processing* Bloom.
    - Em tempo de execução, um *FpsWatchdog* rebaixa o perfil automaticamente se a média cair abaixo de `45 FPS` por mais de 3 segundos em celulares modestos; o modo `LITE` oferece fallback em CSS/2D leve quando não houver WebGL2 adequado.

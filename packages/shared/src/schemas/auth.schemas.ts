@@ -250,7 +250,6 @@ export const PrivacyConsentSchema = z.object({
   essential: z.literal(true),
   functionalPreferences: z.boolean(),
   optionalTelemetry: z.boolean(),
-  aiAssistantOptIn: z.boolean().optional().default(false),
   updatedAt: z.iso.datetime(),
 });
 

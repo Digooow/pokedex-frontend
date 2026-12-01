@@ -9,7 +9,6 @@ import { AuthStore } from './core/stores/auth.store';
 import { PrivacyConsentStore } from './core/stores/privacy-consent.store';
 import { QualityStore } from './core/stores/quality.store';
 import { ScenarioStore } from './core/stores/scenario.store';
-import { UnderConstructionComponent } from './features/under-construction/under-construction.component';
 import {
   createTrainerFixture,
   flushInitialRequests,
@@ -70,19 +69,8 @@ describe('PokéVerse OS Shell', () => {
 
     expect(modulesPopover.classList.contains('is-open')).toBe(true);
     expect(modulesPopover.hasAttribute('inert')).toBe(false);
-    expect(compiled.querySelectorAll('#pv-modules-popover .hud-menu-item')).toHaveLength(5);
-    expect(
-      compiled.querySelectorAll('#pv-modules-popover .hud-menu-list button.hud-menu-item--locked'),
-    ).toHaveLength(3);
-
-    const lockedButtons = compiled.querySelectorAll('button.hud-menu-item--locked');
-    expect(lockedButtons).toHaveLength(4);
-    expect(lockedButtons[0]?.getAttribute('aria-disabled')).toBe('true');
-    expect(lockedButtons[3]?.textContent).toContain('Assistente Devkit MCP');
-
-    const auth = TestBed.inject(AuthStore);
-    (lockedButtons[0] as HTMLButtonElement).click();
-    expect(auth.visitorPrompt()?.title).toBe('Vila Central');
+    expect(compiled.querySelectorAll('#pv-modules-popover .hud-menu-item')).toHaveLength(1);
+    expect(compiled.querySelectorAll('#pv-modules-popover .hud-menu-utility')).toHaveLength(3);
   });
 
   it('focuses #main-heading in place when activating the skip link', async () => {
@@ -163,10 +151,6 @@ describe('PokéVerse OS Shell', () => {
       .match((req) => req.url.startsWith('/api/v1/pokedex/'))
       .forEach((req) => req.flush(null, { status: 404, statusText: 'Not Found' }));
 
-    const ucFixture = TestBed.createComponent(UnderConstructionComponent);
-    ucFixture.detectChanges();
-    expect(ucFixture.nativeElement.querySelector('.uc-pokeball')).not.toBeNull();
-
     const modulesTrigger = compiled.querySelector('.hud-modules-trigger') as HTMLButtonElement;
     modulesTrigger.click();
     fixture.detectChanges();
@@ -176,12 +160,7 @@ describe('PokéVerse OS Shell', () => {
     expect(activeLinks[0]?.textContent).toContain('Pokédex 3D');
 
     const auth = TestBed.inject(AuthStore);
-    const lockedArcade = compiled.querySelectorAll(
-      'button.hud-menu-item--locked',
-    )[1] as HTMLButtonElement;
-    lockedArcade.click();
-    expect(auth.visitorPrompt()?.targetRoute).toBe('/arcade');
-
+    auth.requestTrainerAccess('Entrar', 'Faça login para sincronizar slots.', '/pokedex');
     auth.login({ email: 'red@pokeverse.dev', password: 'Password1234!' });
     httpMock.expectOne('/api/v1/auth/login').flush({
       authenticated: true,
@@ -192,12 +171,6 @@ describe('PokéVerse OS Shell', () => {
     });
     await fixture.whenStable();
     fixture.detectChanges();
-
-    expect(router.url).toBe('/arcade');
-    expect(compiled.querySelector('h1#main-heading')?.textContent).toContain(
-      'ainda não implementada',
-    );
-    expect(compiled.querySelector('.uc-pokemon-img')?.getAttribute('alt')).toContain('Porygon');
 
     const rightControls = compiled.querySelector('.hud-topbar__right');
     const userTrigger = rightControls?.querySelector('.hud-pill--trainer') as HTMLButtonElement;

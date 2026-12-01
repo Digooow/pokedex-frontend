@@ -52,61 +52,29 @@
     aria-label="Funcionalidades do PokéVerse"
   >
     <div class="hud-popover__head">
-      <span class="hud-popover__title">Módulos do PokéVerse</span>
-      <span class="hud-popover__hint">Teclas 1–5</span>
+      <span class="hud-popover__title">Navegação PokéVerse</span>
+      <span class="hud-popover__hint">Atalho 1</span>
     </div>
 
     <ul class="hud-menu-list">
       @for (mod of modules; track mod.id) {
         <li>
-          @if (mod.requiresTrainer && !auth.isAuthenticated()) {
-            <button
-              type="button"
-              class="hud-menu-item hud-menu-item--locked"
-              [pvRequiresTrainer]="mod.label"
-              [lockedDescription]="mod.summary"
-              [lockedRoute]="mod.route"
-              (click)="onLockedModuleSelected()"
-            >
-              <span class="hud-menu-item__key tabular-nums" aria-hidden="true">{{ mod.shortcut }}</span>
-              <span class="hud-menu-item__body">
-                <span class="hud-menu-item__title">{{ mod.label }}</span>
-                <span class="hud-menu-item__desc">{{ mod.summary }}</span>
-              </span>
-              <span class="hud-menu-item__lock" aria-hidden="true">
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <rect x="3" y="7" width="10" height="7" rx="1.5" />
-                  <path d="M5 7V5a3 3 0 0 1 6 0v2" />
-                </svg>
-              </span>
-            </button>
-          } @else {
-            <a
-              [routerLink]="mod.route"
-              class="hud-menu-item"
-              [class.is-active]="isModuleActive(mod.route)"
-              [attr.aria-current]="isModuleActive(mod.route) ? 'page' : null"
-              (click)="closed.emit()"
-            >
-              <span class="hud-menu-item__key tabular-nums" aria-hidden="true">{{ mod.shortcut }}</span>
-              <span class="hud-menu-item__body">
-                <span class="hud-menu-item__title">{{ mod.label }}</span>
-                <span class="hud-menu-item__desc">{{ mod.summary }}</span>
-              </span>
-              @if (isModuleActive(mod.route)) {
-                <span class="hud-menu-item__badge">Ativo</span>
-              }
-            </a>
-          }
+          <a
+            [routerLink]="mod.route"
+            class="hud-menu-item"
+            [class.is-active]="isModuleActive(mod.route)"
+            [attr.aria-current]="isModuleActive(mod.route) ? 'page' : null"
+            (click)="closed.emit()"
+          >
+            <span class="hud-menu-item__key tabular-nums" aria-hidden="true">{{ mod.shortcut }}</span>
+            <span class="hud-menu-item__body">
+              <span class="hud-menu-item__title">{{ mod.label }}</span>
+              <span class="hud-menu-item__desc">{{ mod.summary }}</span>
+            </span>
+            @if (isModuleActive(mod.route)) {
+              <span class="hud-menu-item__badge">Ativo</span>
+            }
+          </a>
         </li>
       }
     </ul>
@@ -122,40 +90,33 @@
         <span class="hud-menu-item__key" aria-hidden="true">0</span>
         <span class="hud-menu-item__body">
           <span class="hud-menu-item__title">Tela Inicial</span>
-          <span class="hud-menu-item__desc">Central de módulos e atalhos do Treinador.</span>
+          <span class="hud-menu-item__desc">Central de acesso da Pokédex e conta do Treinador.</span>
         </span>
       </a>
 
-      @if (auth.isAuthenticated()) {
-        <a
-          routerLink="/devkit"
-          class="hud-menu-utility"
-          [class.is-active]="isModuleActive('/devkit')"
-          [attr.aria-current]="isModuleActive('/devkit') ? 'page' : null"
-          (click)="closed.emit()"
-        >
-          <span class="hud-menu-item__key" aria-hidden="true">AI</span>
-          <span class="hud-menu-item__body">
-            <span class="hud-menu-item__title">Assistente Devkit MCP</span>
-            <span class="hud-menu-item__desc">LangChain + LangGraph + Gemini + @pokeverse/mcp.</span>
-          </span>
-        </a>
-      } @else {
-        <button
-          type="button"
-          class="hud-menu-utility hud-menu-item--locked"
-          pvRequiresTrainer="Assistente Devkit MCP"
-          lockedDescription="Orquestra ferramentas @pokeverse/mcp via LangGraph e Gemini com aprovação humana (HITL)."
-          lockedRoute="/devkit"
-          (click)="onLockedModuleSelected()"
-        >
-          <span class="hud-menu-item__key" aria-hidden="true">AI</span>
-          <span class="hud-menu-item__body">
-            <span class="hud-menu-item__title">Assistente Devkit MCP</span>
-            <span class="hud-menu-item__desc">LangChain + LangGraph + Gemini (Treinador).</span>
-          </span>
-        </button>
-      }
+      <a
+        routerLink="/enciclopedia"
+        class="hud-menu-utility"
+        (click)="closed.emit()"
+      >
+        <span class="hud-menu-item__key" aria-hidden="true">E</span>
+        <span class="hud-menu-item__body">
+          <span class="hud-menu-item__title">Enciclopédia Global</span>
+          <span class="hud-menu-item__desc">Golpes, Habilidades, Itens, Berries e Naturezas.</span>
+        </span>
+      </a>
+
+      <a
+        routerLink="/museu"
+        class="hud-menu-utility"
+        (click)="closed.emit()"
+      >
+        <span class="hud-menu-item__key" aria-hidden="true">R</span>
+        <span class="hud-menu-item__body">
+          <span class="hud-menu-item__title">Atlas das Regiões</span>
+          <span class="hud-menu-item__desc">9 Gerações e Pokédexes Regionais integradas.</span>
+        </span>
+      </a>
     </div>
   </nav>
 </div>

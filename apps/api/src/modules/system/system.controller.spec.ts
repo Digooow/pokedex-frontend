@@ -11,16 +11,10 @@ describe('SystemController', () => {
     const data = controller.getBootstrap();
 
     expect(data.phase).toBe('phase-2b');
-    expect(data.modules).toHaveLength(5);
+    expect(data.modules).toHaveLength(1);
     expect(
       data.modules.find((mod) => mod.id === 'pokedex')?.requiresTrainer,
     ).toBe(false);
-    expect(
-      data.modules.find((mod) => mod.id === 'character')?.requiresTrainer,
-    ).toBe(false);
-    expect(
-      data.modules.find((mod) => mod.id === 'arcade')?.requiresTrainer,
-    ).toBe(true);
     await moduleRef.close();
   });
 });

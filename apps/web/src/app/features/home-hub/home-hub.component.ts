@@ -3,11 +3,10 @@ import { RouterLink } from '@angular/router';
 import { PLATFORM_MODULES } from '@pokeverse/shared';
 import { AuthStore } from '../../core/stores/auth.store';
 import { PvMainHeadingDirective } from '../../shared/directives/main-heading.directive';
-import { RequiresTrainerDirective } from '../../shared/directives/requires-trainer.directive';
 
 @Component({
   selector: 'pv-home-hub',
-  imports: [RouterLink, PvMainHeadingDirective, RequiresTrainerDirective],
+  imports: [RouterLink, PvMainHeadingDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-hub.component.html',
   styleUrl: './home-hub.component.scss',

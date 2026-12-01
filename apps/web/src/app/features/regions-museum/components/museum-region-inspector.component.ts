@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { formatPokeApiText } from '@pokeverse/shared';
 import {
   type MuseumSpeciesRef,
@@ -16,7 +15,6 @@ interface HighlightGroup {
 
 @Component({
   selector: 'pv-museum-region-inspector',
-  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './museum-region-inspector.component.html',
   styleUrl: './museum-region-inspector.component.scss',

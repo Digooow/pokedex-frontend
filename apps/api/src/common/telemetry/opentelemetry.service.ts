@@ -33,7 +33,6 @@ import {
   startOtelNodeSdk,
 } from './otel-sdk.bootstrap';
 import type {
-  AiExecutionTelemetry,
   CacheMetricOutcome,
   ErrorSource,
   KafkaConsumeOutcome,
@@ -70,11 +69,6 @@ export class OpenTelemetryService
   private unhandledApiErrors = 0;
   private clientUiErrors = 0;
   private rumSamplesCount = 0;
-  private readonly aiLatenciesMs: number[] = [];
-  private aiRunsCount = 0;
-  private aiRagRetrievalsCount = 0;
-  private aiMcpCallsCount = 0;
-  private aiFallbackCount = 0;
 
   constructor(
     config: ConfigService<ApiEnvConfig, true>,
@@ -243,37 +237,6 @@ export class OpenTelemetryService
     });
   }
 
-  recordAiExecution(params: AiExecutionTelemetry): void {
-    const {
-      stage,
-      outcome,
-      durationMs,
-      tokensUsed = 0,
-      fallback = false,
-      provider = 'unknown',
-    } = params;
-    if (stage === 'graph') this.aiRunsCount += 1;
-    else if (stage === 'rag') this.aiRagRetrievalsCount += 1;
-    else if (stage === 'mcp') this.aiMcpCallsCount += 1;
-    if (fallback) this.aiFallbackCount += 1;
-    if (stage === 'graph' || stage === 'llm')
-      pushLatencySample(this.aiLatenciesMs, durationMs);
-
-    this.instruments.aiExecutionsCounter.add(1, {
-      stage,
-      outcome,
-      provider,
-      fallback,
-    });
-    this.instruments.aiDurationHistogram.record(durationMs, {
-      stage,
-      outcome,
-      provider,
-    });
-    if (tokensUsed > 0)
-      this.instruments.aiTokensCounter.add(tokensUsed, { stage, provider });
-  }
-
   getSnapshot(): TelemetrySnapshot {
     return TelemetrySnapshotSchema.parse(
       buildTelemetrySnapshotPayload({
@@ -282,7 +245,6 @@ export class OpenTelemetryService
         sentryEnabled: this.errorReporter?.isEnabled() ?? false,
         httpLatenciesMs: this.httpLatenciesMs,
         dbLatenciesMs: this.dbLatenciesMs,
-        aiLatenciesMs: this.aiLatenciesMs,
         totalHttpRequests: this.totalHttpRequests,
         error5xxCount: this.error5xxCount,
         cacheHits: this.cacheHits,
@@ -297,10 +259,6 @@ export class OpenTelemetryService
         unhandledApiErrors: this.unhandledApiErrors,
         clientUiErrors: this.clientUiErrors,
         rumSamplesCount: this.rumSamplesCount,
-        aiRunsCount: this.aiRunsCount,
-        aiRagRetrievalsCount: this.aiRagRetrievalsCount,
-        aiMcpCallsCount: this.aiMcpCallsCount,
-        aiFallbackCount: this.aiFallbackCount,
       }),
     );
   }

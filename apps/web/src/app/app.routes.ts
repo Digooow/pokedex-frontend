@@ -1,31 +1,10 @@
 import { inject } from '@angular/core';
-import { type Route, Router, type Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
-import type { UnderConstructionModuleId } from './features/under-construction/under-construction.data';
+import { Router, type Routes } from '@angular/router';
 
 const loadPokedexDevice = () =>
   import('./features/pokedex-device/pokedex-device.component').then(
     (m) => m.PokedexDevicePageComponent,
   );
-
-const loadUnderConstruction = () =>
-  import('./features/under-construction/under-construction.component').then(
-    (m) => m.UnderConstructionComponent,
-  );
-
-function trainerModuleRoute(
-  path: string,
-  title: string,
-  moduleId: UnderConstructionModuleId,
-): Route {
-  return {
-    path,
-    title,
-    canActivate: [authGuard],
-    data: { moduleId },
-    loadComponent: loadUnderConstruction,
-  };
-}
 
 export const routes: Routes = [
   {
@@ -46,23 +25,6 @@ export const routes: Routes = [
     title: 'Pokédex 3D — PokéVerse OS',
     data: { initialCoverOpen: false },
     loadComponent: loadPokedexDevice,
-  },
-  {
-    path: 'personagem',
-    title: 'Personagem — PokéVerse OS',
-    loadComponent: () =>
-      import('./features/character-studio/character-studio-page.component').then(
-        (m) => m.CharacterStudioPageComponent,
-      ),
-  },
-  {
-    path: 'devkit',
-    title: 'Assistente Devkit IA — PokéVerse OS',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/devkit-agent/devkit-agent-page.component').then(
-        (m) => m.DevkitAgentPageComponent,
-      ),
   },
   {
     path: 'museu',
@@ -87,9 +49,6 @@ export const routes: Routes = [
         },
       }),
   },
-  trainerModuleRoute('mundo', 'Vila Central — PokéVerse OS', 'overworld'),
-  trainerModuleRoute('arcade', 'Arcade Retrô 3D — PokéVerse OS', 'arcade'),
-  trainerModuleRoute('arena', 'Battle Frontier — PokéVerse OS', 'arena'),
   {
     path: '**',
     redirectTo: '',

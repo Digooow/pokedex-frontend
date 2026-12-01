@@ -33,10 +33,10 @@ export const ReadinessResponseSchema = z.object({
 export type ReadinessResponse = z.infer<typeof ReadinessResponseSchema>;
 
 export const PlatformModuleSchema = z.object({
-  id: z.enum(['overworld', 'pokedex', 'arcade', 'arena', 'character']),
+  id: z.enum(['pokedex']),
   label: z.string().min(1),
   route: z.string().startsWith('/'),
-  shortcut: z.enum(['1', '2', '3', '4', '5']),
+  shortcut: z.enum(['1']),
   requiresTrainer: z.boolean(),
   summary: z.string().min(1),
 });
@@ -101,15 +101,6 @@ export const TelemetrySnapshotSchema = z.object({
     clientUiErrors: z.number().int().nonnegative(),
     rumSamplesCount: z.number().int().nonnegative(),
   }),
-  ai: z
-    .object({
-      runsCount: z.number().int().nonnegative(),
-      ragRetrievalsCount: z.number().int().nonnegative(),
-      mcpCallsCount: z.number().int().nonnegative(),
-      fallbackCount: z.number().int().nonnegative(),
-      p95DurationMs: z.number().nonnegative(),
-    })
-    .optional(),
 });
 
 export type TelemetrySnapshot = z.infer<typeof TelemetrySnapshotSchema>;

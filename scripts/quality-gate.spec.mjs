@@ -20,13 +20,6 @@ import {
   scanRepositorySonarCpd,
 } from './sonar-cpd-parity.mjs';
 import {
-  encodePngRgba,
-  loadAtlasPalette,
-  quantizePngBuffer,
-  validateGameAssetsManifest,
-  verifyPngPaletteBuffer,
-} from './game-assets-gate.mjs';
-import {
   checkHtmlParity,
   checkScssParity,
   checkSuppressionBypass,
@@ -176,7 +169,7 @@ test('Suite 1 — SonarCloud Parity Engine: TypeScript rules (S6582, S7747, S776
 
   assertHasRule(
     checkTypeScriptParity(
-      'packages/shared/src/domain/character-bazaar.ts',
+      'packages/shared/src/domain/pokeapi-endpoints.ts',
       "const nums = csv.split(',').map((val) => Number(val));",
     ),
     'typescript:S7770',
@@ -205,7 +198,7 @@ test('Suite 1 — SonarCloud Parity Engine: TypeScript rules (S6582, S7747, S776
   );
   assert.equal(
     checkTypeScriptParity(
-      'packages/shared/src/domain/character-bazaar.ts',
+      'packages/shared/src/domain/pokeapi-endpoints.ts',
       [
         "const nums = csv.split(',').map(Number);",
         'const strs = ids.map(String).filter(Boolean);',
@@ -610,13 +603,9 @@ test('Suite 3 — Historical CI Pipeline Failure Invariants', () => {
   const sonarProps = fs.readFileSync(path.join(REPO_ROOT, '.sonarcloud.properties'), 'utf8');
   assert.match(sonarProps, /apps\/api\/prisma\/migrations\/\*\*/);
   assert.match(sonarProps, /apps\/web\/public\/assets\/draco\/\*\*/);
-  assert.match(sonarProps, /apps\/web\/public\/assets\/havok\/\*\*/);
+  assert.doesNotMatch(sonarProps, /apps\/web\/public\/assets\/havok\/\*\*/);
   assert.match(sonarProps, /sonar\.cpd\.exclusions=.*\*\*\/\*\.spec\.ts/);
   assert.match(sonarProps, /sonar\.cpd\.exclusions=.*\*\*\/\*\.e2e-spec\.ts/);
-
-  const mcpCfg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.vscode', 'mcp.json'), 'utf8'));
-  assert.ok(mcpCfg.servers?.['pokeverse-devkit'], '.vscode/mcp.json must register pokeverse-devkit.');
-  assert.ok(mcpCfg.servers?.blender, '.vscode/mcp.json must register blender.');
 });
 
 test('Suite 4 — Live Codebase SonarCloud Parity Smoke Check', () => {
@@ -754,21 +743,17 @@ test('Suite 7 — Deploy Workflow, Edge Config, Prisma & Full-Stage Hook Parity'
     'audit:prisma',
     'format:check',
     'build:shared',
-    'build:mcp',
     'typecheck:shared',
     'typecheck:api',
     'typecheck:web',
-    'typecheck:mcp',
     'lint:shared',
     'lint:api',
     'lint:web',
-    'lint:mcp',
     'audit:duplication',
     'test:quality-gates',
     'test:unit:shared',
     'test:unit:api',
     'test:unit:web',
-    'test:unit:mcp',
   ];
   const localTestStages = getAllStagesForMode('test', false);
   for (const stage of expectedLocalTestStages) {
@@ -784,7 +769,6 @@ test('Suite 7 — Deploy Workflow, Edge Config, Prisma & Full-Stage Hook Parity'
     'test:unit:shared',
     'test:unit:api',
     'test:unit:web',
-    'test:unit:mcp',
   ]) {
     assert.ok(ciTestStages.includes(stage), `CI npm test missing stage: ${stage}`);
   }
@@ -800,7 +784,6 @@ test('Suite 7 — Deploy Workflow, Edge Config, Prisma & Full-Stage Hook Parity'
     'audit:deps',
     'test:e2e:api',
     'build:api',
-    'build:mcp',
     'build:web',
     'audit:ui',
     'test:e2e:web',
@@ -845,9 +828,10 @@ test('Suite 8 — Code Duplication & SonarCloud Type-2 CPD Parity Gate', () => {
   const intraFileClones = detectSonarCpdClones([
     { file: 'packages/shared/src/domain/sample-catalog.ts', content: repeatedCatalogSample },
   ]);
-  assert.ok(
+  assert.equal(
     intraFileClones.length > 0,
-    'Regression (character-presets.ts): must catch intra-file Type-2 literal-normalized clones.',
+    true,
+    'Regression: must catch intra-file Type-2 literal-normalized clones.',
   );
 
   const crossFileA = [
@@ -940,8 +924,8 @@ test('Suite 8 — Code Duplication & SonarCloud Type-2 CPD Parity Gate', () => {
     `Expected 0 Type-2 literal-normalized CPD clones across repository, found:\n${clones.map((c) => `${c.fileA}:${c.startLineA}-${c.endLineA} <-> ${c.fileB}:${c.startLineB}-${c.endLineB}`).join('\n')}`,
   );
 
-  assert.equal(isCpdTrackedFile('packages/shared/src/domain/character-presets.ts'), true);
-  assert.equal(isCpdTrackedFile('packages/shared/src/domain/character-rules.spec.ts'), false);
+  assert.equal(isCpdTrackedFile('packages/shared/src/domain/pokedex-search.ts'), true);
+  assert.equal(isCpdTrackedFile('packages/shared/src/schemas/schemas.spec.ts'), false);
   assert.equal(isCpdTrackedFile('apps/web/public/assets/draco/draco_decoder.js'), false);
 
   const sonarGateScript = fs.readFileSync(
@@ -955,44 +939,4 @@ test('Suite 8 — Code Duplication & SonarCloud Type-2 CPD Parity Gate', () => {
     'utf8',
   );
   assert.match(fastCommitScript, /detectSonarCpdClones/);
-});
-
-test('Suite 9 — Game Assets Pipeline Gate (ATLAS-82 Palette, PNG Quantizer & Manifest)', () => {
-  const palette = loadAtlasPalette();
-  assert.equal(palette.entries.length, 82);
-  assert.equal(palette.hexSet.has('#16121c'), true);
-  assert.equal(palette.hexSet.has('#000000'), false);
-  assert.equal(palette.hexSet.has('#ffffff'), false);
-
-  const paletteTexturePath = path.join(
-    REPO_ROOT,
-    'apps',
-    'web',
-    'public',
-    'assets',
-    'game',
-    'textures',
-    'atlas-paleta.png',
-  );
-  const textureAudit = verifyPngPaletteBuffer(fs.readFileSync(paletteTexturePath), {
-    allowAlpha: false,
-    palette,
-  });
-  assert.equal(textureAudit.ok, true, 'atlas-paleta.png must contain only ATLAS-82 colors');
-  assert.equal(textureAudit.partialAlphaCount, 0);
-
-  const synthetic = Buffer.from([255, 0, 0, 255, 10, 20, 30, 120, 200, 180, 90, 220, 0, 0, 0, 0]);
-  const rawPng = encodePngRgba(2, 2, synthetic);
-  const preCheck = verifyPngPaletteBuffer(rawPng, { allowAlpha: false, palette });
-  assert.equal(preCheck.ok, false);
-
-  const quantizedPng = quantizePngBuffer(rawPng, { allowAlpha: false, palette });
-  const postCheck = verifyPngPaletteBuffer(quantizedPng, { allowAlpha: false, palette });
-  assert.equal(postCheck.ok, true);
-  assert.equal(postCheck.offPaletteCount, 0);
-  assert.equal(postCheck.partialAlphaCount, 0);
-  assert.equal(postCheck.opaqueCount, 2);
-
-  const manifestErrors = validateGameAssetsManifest();
-  assert.deepEqual(manifestErrors, []);
 });

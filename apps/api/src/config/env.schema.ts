@@ -193,42 +193,6 @@ const ApiEnvSchema = z
     SENTRY_DSN: z.string().optional().default(''),
     SENTRY_ENVIRONMENT: z.string().min(1).default('development'),
     SENTRY_RELEASE: z.string().min(1).default('pokeverse@0.1.0'),
-    AI_PROVIDER_MODE: z
-      .enum(['auto', 'gemini', 'deterministic'])
-      .default('auto'),
-    GEMINI_API_KEY: z.string().optional().default(''),
-    GEMINI_MODEL: z.string().min(1).default('gemini-2.5-flash'),
-    GEMINI_EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-001'),
-    AI_MAX_OUTPUT_TOKENS: z.coerce
-      .number()
-      .int()
-      .min(128)
-      .max(8192)
-      .default(2048),
-    AI_DAILY_TOKEN_BUDGET: z.coerce
-      .number()
-      .int()
-      .min(1000)
-      .max(5_000_000)
-      .default(120_000),
-    AI_TIMEOUT_MS: z.coerce
-      .number()
-      .int()
-      .min(1000)
-      .max(120_000)
-      .default(25_000),
-    MCP_TOOL_TIMEOUT_MS: z.coerce
-      .number()
-      .int()
-      .min(1000)
-      .max(120_000)
-      .default(30_000),
-    RAG_ENABLED: BooleanTrueDefaultSchema,
-    RAG_TOP_K: z.coerce.number().int().min(1).max(12).default(5),
-    LANGGRAPH_CHECKPOINTER: z
-      .enum(['auto', 'postgres', 'memory'])
-      .default('auto'),
-    MCP_TRANSPORT_MODE: z.enum(['in-memory', 'stdio']).default('in-memory'),
   })
   .superRefine((env, ctx) => {
     if (
@@ -284,17 +248,6 @@ const ApiEnvSchema = z
     }
 
     validateSentryDsn(env.SENTRY_DSN, ctx);
-
-    if (
-      env.AI_PROVIDER_MODE === 'gemini' &&
-      env.GEMINI_API_KEY.trim().length < 16
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['GEMINI_API_KEY'],
-        message: 'GEMINI_API_KEY é obrigatória quando AI_PROVIDER_MODE=gemini.',
-      });
-    }
   });
 
 export type ApiEnvConfig = z.infer<typeof ApiEnvSchema>;

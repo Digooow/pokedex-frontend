@@ -117,11 +117,16 @@ describe('Pokedex UI Async States & VisitorLockDialogComponent', () => {
     dialogEl.showModal = vi.fn();
     dialogEl.close = vi.fn();
 
-    auth.requestTrainerAccess('Arcade Retrô', 'Entre para salvar seus scores.', '/arcade', 'login');
+    auth.requestTrainerAccess(
+      'Slots da Pokédex',
+      'Entre para salvar seus favoritos.',
+      '/pokedex',
+      'login',
+    );
     fixture.detectChanges();
 
     const hostEl = fixture.nativeElement as HTMLElement;
-    expect(hostEl.querySelector('#pv-visitor-title')?.textContent).toContain('Arcade Retrô');
+    expect(hostEl.querySelector('#pv-visitor-title')?.textContent).toContain('Slots da Pokédex');
 
     const form = hostEl.querySelector('form.auth-form') as HTMLFormElement;
     form.dispatchEvent(new Event('submit', { cancelable: true }));

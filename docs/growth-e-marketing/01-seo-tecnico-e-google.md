@@ -56,7 +56,7 @@ Criar um serviço leve no Angular usando `Title`, `Meta` (`@angular/platform-bro
 | `/pokedex?mode=comparar` | `Comparador Pokémon 1v1 — Stats, BST e Efetividade | PokéVerse OS` | Comparação lado a lado e matriz defensiva `0x..4x`. |
 | `/museu` | `Museu das Regiões Pokémon (Kanto a Paldea) | PokéVerse OS` | Linha do tempo de 1996–2022, mapas e iniciais das 9 regiões. |
 
-> **Atenção a rotas privadas:** rotas protegidas por `authGuard` (`/mundo`, `/arcade`, `/arena` e o futuro `/admin`) devem receber `<meta name="robots" content="noindex, nofollow">` para não desperdiçar *crawl budget* nem indexar telas bloqueadas.
+> **Atenção a rotas privadas:** rotas protegidas por `authGuard` (como o futuro `/admin`) devem receber `<meta name="robots" content="noindex, nofollow">` para não desperdiçar *crawl budget* nem indexar telas bloqueadas.
 
 ---
 

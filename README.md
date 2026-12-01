@@ -26,8 +26,8 @@
   <img alt="Redis" src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white">
   <img alt="Kafka" src="https://img.shields.io/badge/Kafka-Redpanda-231F20?logo=apachekafka&logoColor=white">
   <img alt="Zod" src="https://img.shields.io/badge/Zod-v4-3E67B1">
-  <img alt="Testes" src="https://img.shields.io/badge/testes-266_unit_%2B_11_quality_gates_%2B_31_E2E_%2B_4_integra%C3%A7%C3%A3o-3ddc84">
-  <img alt="Fase" src="https://img.shields.io/badge/fase-4B_%2B_devkit_LangGraph-ffd23f">
+  <img alt="Testes" src="https://img.shields.io/badge/testes-226_unit_%2B_10_quality_gates_%2B_26_E2E_%2B_4_integra%C3%A7%C3%A3o-3ddc84">
+  <img alt="Fase" src="https://img.shields.io/badge/fase-4B_Pok%C3%A9dex_Suprema-ffd23f">
 </p>
 
 # PokéVerse OS
@@ -64,19 +64,12 @@ O projeto começou como a **atividade final de Front-end no Senac**: uma Pokéde
 
 ## Estado atual em um olhar
 
-A entrada da plataforma abre na **Tela Inicial retrô (`/`)** com o botão **Iniciar Jogo** (sem barra superior) e leva ao **Hub Inicial (`/inicio`)**. A partir dele e do seletor de módulos na barra superior ao lado de **PokéVerse OS** (ou pelos atalhos `1` a `5`), você acessa os **cinco módulos** e o **Assistente Devkit IA (`/devkit`)**. Hoje a prioridade é a **Pokédex 3D** (módulo 2, que centraliza fichas, Holocron 3D, comparador 1v1, calculadora de atributos, Enciclopédia Global e Atlas das Regiões em `/pokedex`), o módulo **Personagem** (módulo 5 em `/personagem`, com **Holograma 3D** em **Babylon.js 9 + Havok WASM** usando 2 modelos CC0 — *Aventureiro* e *Aventureira* —, radar heptagonal, progressão **sem nível** por treino de skills em cascata, classes livres emergentes, 15 profissões e **Bazar de Personagens**) e o **Assistente Devkit IA (`/devkit`)**, exclusivo para treinadores autenticados (`authGuard`), orquestrado por **LangChain + LangGraph + Gemini** sobre `@pokeverse/mcp` com checkpoint PostgreSQL (`PostgresSaver`) e aprovação humana (**HITL**).
+A entrada da plataforma abre na **Tela Inicial retrô (`/`)** com o botão **Iniciar** (sem barra superior) e leva ao **Hub Inicial (`/inicio`)**. A partir dele e do seletor de módulos na barra superior ao lado de **PokéVerse OS** (ou pelo atalho `1`), você acessa a **Pokédex 3D** (`/pokedex`, que centraliza fichas, Holocron 3D, comparador 1v1, calculadora competitiva, Enciclopédia Global e Atlas das Regiões; `/enciclopedia` e `/museu` redirecionam para os respectivos modos). Os módulos autorais de gameplay RPG (`Covenant Engine`) foram separados para o repositório independente **`covenant`**, mantendo este repositório focado 100% no ecossistema Pokédex.
 
 | # | Módulo | Rota | Acesso | Estado | Progresso |
 | :-: | :--- | :--- | :---: | :--- | :--- |
 | 0 | **Tela Inicial & Hub** (Start Retrô + Central) | `/` e `/inicio` | Público | **Em produção** (`StartScreen` + `HomeHub`) | `████████░░` Hub v1 |
-| 1 | **Vila Central** (overworld 2D/HD-2D) | `/mundo` | Treinador | Em construção (tela de status) | `█░░░░░░░░░` 18% |
-| 2 | **Pokédex 3D** | `/pokedex` (`/enciclopedia` e `/museu` redirecionam) | Público | **Em produção** (Ficha, 3D, 1v1, Calc, Enciclo + Atlas das Regiões) | `██████████` Fase 4B |
-| 3 | **Arcade Retrô** (WASM + cloud saves) | `/arcade` | Treinador | Em construção (tela de status) | `█░░░░░░░░░` 14% |
-| 4 | **Battle Frontier** (PvE/PvP e mini-games) | `/arena` | Treinador | Em construção (tela de status) | `██░░░░░░░░` 28% |
-| 5 | **Personagem** (Holograma 3D, Treino & Bazar) | `/personagem` | Público (prévia) / Treinador (salvar) | **Em produção** (Holograma 3D Babylon.js 2 modelos, evolução sem nível, skills em cascata e Bazar) | `██████████` Passo 1B |
-| AI | **Assistente Devkit IA** (LangChain + LangGraph) | `/devkit` | Treinador (opt-in LGPD + HITL) | **Em produção** (StateGraph + Gemini + `@pokeverse/mcp/server` + `PostgresSaver`) | `██████████` LangGraph |
-
-> Os percentuais são os exibidos nas telas de módulo em construção ([`under-construction.data.ts`](apps/web/src/app/features/under-construction/under-construction.data.ts)). Eles medem preparação (modelagem, contratos, schema), não entrega do módulo.
+| 1 | **Pokédex 3D** | `/pokedex` (`/enciclopedia` e `/museu` redirecionam) | Público (leitura) / Treinador (slots) | **Em produção** (Ficha, 3D, 1v1, Calc, Enciclo + Atlas das Regiões) | `██████████` Fase 4B |
 
 ### O que já funciona
 
@@ -95,7 +88,7 @@ A entrada da plataforma abre na **Tela Inicial retrô (`/`)** com o botão **Ini
 - **10 slots azuis** de gravação, com luz azul (livre) ou verde (ocupado), 1 Pokémon por botão, abertura instantânea ao clicar em slot ocupado (sem modal desnecessário de confirmação), reordenação por **arrastar e soltar (Drag & Drop)** ou botões `↑`/`↓` na tela de configuração (persistida localmente e via `PATCH /api/v1/pokedex/slots/swap`), badge animada de salvamento e apelidos
 - **Visor LCD Compacto + Projeção Holográfica (`MEL-03`):** o visor interno da Pokédex exibe o **Resumo completo** do Pokémon selecionado em destaque, com botões exclusivos para projetar no **Holograma expandido** (`#btn-visor-expand`, `Comparar 1v1`, `Ficha Completa`, `Holocron 3D`, `Calculadora` e `Enciclopédia`) — sem duplicar controles na busca nem espremer módulos complexos na tela pequena (`Esc` ou clique externo recolhem restaurando a carcaça 3D intacta):
   - **Ficha (`Resumo` no visor; `Stats`, `Evolução`, `Golpes` e `Mapa` no Holograma):** `Resumo & Lore` (Arte/Home/Animado respeitando perfil `LITE`, Normal/Shiny, *Cry* `latest`/`Retrô` com espectrograma Web Audio em Canvas 2D), `Atributos & Tipos` (6 Base Stats, `BST`, *EV Yield*, matriz defensiva explícita `Fraco contra (4x/2x)` / `Forte contra (0.5x/0.25x)` / `Imune a (0x)`, biologia e habilidades expansíveis lazy via `/abilities/:name`), `Evolução & Formas` (árvore clicável + `/forms` lazy), `Golpes & Itens` (filtros `Nível`/`TM/HM`/`Ovo`/`Tutor`, paginação, ficha lazy via `/moves/:name` e *held items*) e `Mapa & Sprites` (`/encounters` lazy + galeria histórica Gen I–IX), navegáveis por clique, `ArrowLeft`/`ArrowRight` ou D-Pad `◀`/`▶`
-  - **Holocron 3D (`mode=holocron` — `MEL-01`):** projetor holográfico embutido no visor (`@babylonjs/core` + `@babylonjs/loaders` em chunk lazy sob demanda, com fundação Havok WASM em `@babylonjs/havok`) com modelos **3D `.glb` reais** (`Pokemon-3D-api/assets`, regular e shiny `1..1025`) decodificados via Draco auto-hospedado (`/assets/draco/`), animações esqueléticas via `AnimationGroup` com seletor de clipes, movimento procedural *idle* para modelos sem trilhas esqueléticas, sincronização automática ao trocar de Pokémon na busca, inclinação/zoom 360°, pedestal elemental hexagonal e fallback ao prisma 3D / modo 2D em `LITE`/`webglcontextlost`
+  - **Holocron 3D (`mode=holocron` — `MEL-01`):** projetor holográfico embutido no visor (`@babylonjs/core` + `@babylonjs/loaders` em chunk lazy sob demanda) com modelos **3D `.glb` reais** (`Pokemon-3D-api/assets`, regular e shiny `1..1025`) decodificados via Draco auto-hospedado (`/assets/draco/`), animações esqueléticas via `AnimationGroup` com seletor de clipes, movimento procedural *idle* para modelos sem trilhas esqueléticas, sincronização automática ao trocar de Pokémon na busca, inclinação/zoom 360°, pedestal elemental hexagonal e fallback ao prisma 3D / modo 2D em `LITE`/`webglcontextlost`
   - **Comparador 1v1 (`mode=comparar`):** abre diretamente no **Holograma expandido** com os 2 Pokémon lado a lado em alta leitura (avatar amplo, genus, tipos, habilidades, placar `VS`, delta de `BST`, barras espelhadas e perfil defensivo `Fraco contra (4x/2x)` / `Forte contra (0.5x/0.25x)` / `Imune a (0x)`)
   - **Calculadora Competitiva (`mode=calculadora` — Fase 2 `MEL-04`):** cálculo em tempo real no Holograma (`calculateStatsAtLevel`, `calculateXpForLevel`, `calculatePokemonDamage` e `formatShowdownSpread`/`parseShowdownSpread` em `@pokeverse/shared`) com nível `1–100`, IVs (`0–31`), EVs (`0–252`, teto `510`), **25 naturezas oficiais**, **8 presets Smogon OU / VGC**, **Simulador de Dano 1v1** (STAB, eficácia 18 tipos, clima, crítico, queimado, VGC spread, itens, golpes aprendidos e 16 rolls + KO verdict) e **Import/Export Pokémon Showdown**
   - **Enciclopédia Global & Atlas das Regiões (`mode=enciclopedia`):** os 11 recursos do BFF integrados dentro do Holograma da Pokédex (`/enciclopedia` e `/museu` redirecionam automaticamente para `/pokedex?mode=enciclopedia`), unificando na categoria **Regiões & História** a linha do tempo única das **9 regiões canônicas (Kanto–Paldea, `1996–2022`)**, iniciais, guardiões lendários, *version groups*, Pokédexes regionais e localidades clicáveis — com navegação direta para Ficha, **Holocron 3D** e busca reversa sem sair da Pokédex
@@ -234,9 +227,8 @@ flowchart TD
   end
 
   subgraph apps["apps/"]
-    web["pokeverse-web<br/>Angular 22 + Babylon.js 9 + Havok"]
-    api["pokeverse-api<br/>NestJS 11 + Prisma + LangChain/LangGraph"]
-    mcp["@pokeverse/mcp<br/>Game Devkit MCP (stdio + @pokeverse/mcp/server)"]
+    web["pokeverse-web<br/>Angular 22 + Babylon.js 9"]
+    api["pokeverse-api<br/>NestJS 11 + Prisma"]
   end
 
   infra["infra/docker<br/>Postgres, Redis, Redpanda,<br/>MinIO/S3, Mailpit"]
@@ -247,7 +239,6 @@ flowchart TD
   root --- apps
   shared -->|"contratos e regras de domínio"| web
   shared -->|"contratos e regras de domínio"| api
-  shared -->|"domínio de personagem e devkit"| mcp
   api -.->|"docker compose"| infra
   gate -.->|"audita o build de"| web
 
@@ -263,11 +254,9 @@ flowchart TD
 
 | Camada | Tecnologias |
 | :--- | :--- |
-| **Front-end** | Angular 22 (Standalone, Signals, Zoneless, `@defer`), Babylon.js 9 (`@babylonjs/core`, `@babylonjs/loaders`, `@babylonjs/havok`), SCSS com tokens `oklch`, `socket.io-client` e `@simplewebauthn/browser` carregados sob demanda |
+| **Front-end** | Angular 22 (Standalone, Signals, Zoneless, `@defer`), Babylon.js 9 (`@babylonjs/core`, `@babylonjs/loaders`), SCSS com tokens `oklch`, `socket.io-client` e `@simplewebauthn/browser` carregados sob demanda |
 | **Back-end** | NestJS 11, Express, Socket.IO, Helmet, Throttler com storage em Redis, `argon2` (Argon2id), `qrcode`, `nodemailer` |
-| **IA & Orquestração** | LangChain (`@langchain/core`, `langchain`, `@langchain/google-genai`, `@langchain/mcp-adapters`), **LangGraph** (`@langchain/langgraph`, `PostgresSaver` / `MemorySaver` com checkpoint **HITL** `interrupt()` / `Command({ resume })`) e fallback offline determinístico |
-| **Devkit MCP** | `@pokeverse/mcp` (`dist/index.js` `stdio` + subpath `@pokeverse/mcp/server` em `InMemoryTransport`/`stdio`, `8` tools / `5` resources / `3` prompts) + integração Blender (`mcp-for-blender` via `uvx` em `.vscode/mcp.json` e `.mcp.json`) |
-| **Dados** | PostgreSQL com Prisma 6.19 (17 modelos, 7 enums, 5 migrações), Redis 7 via `ioredis`, Kafka via `kafkajs` (Redpanda no local, Aiven na nuvem) |
+| **Dados** | PostgreSQL com Prisma 6.19 (14 modelos, 5 enums, 7 migrações), Redis 7 via `ioredis`, Kafka via `kafkajs` (Redpanda no local, Aiven na nuvem) |
 | **Contratos** | Zod v4 em `@pokeverse/shared`, compilado com `tsup` |
 | **Qualidade** | Vitest 5, Jest 30, `jest-mock-extended`, Playwright, ESLint 9, Prettier, SonarCloud, UI Quality Gate próprio |
 | **Observabilidade** | OpenTelemetry SDK (Traces, Metrics e Logs OTLP), OTel Collector, Prometheus + Postgres/Redis Exporters + alertas, Grafana Loki + Promtail, Grafana Tempo, Grafana, Sentry Envelope v7 e Datadog Agent |
@@ -413,7 +402,7 @@ sequenceDiagram
 
 ## Modelo de dados
 
-O schema Prisma tem **17 modelos**, **7 enums** (`TrainerRole`, `CharacterPresenceMode` e `DevkitThreadStatus` incluídos) e **5 migrações** (incluindo `AuditLog` protegido por trigger SQL *append-only*, `Character`/`CharacterAttribute` com `CHECK` constraints de atributos e unicidade global `normalizedName`, e `DevkitAgentThread` com estado resumido do **LangGraph** e aprovação pendente HITL). Os módulos futuros (Arcade, Arena, times) já têm tabelas para não exigir reestruturação depois.
+O schema Prisma tem **14 modelos**, **5 enums** (`TrainerRole`, `ArcadeConsole`, `OutboxStatus`, `BattleMode`, `BattleStatus`) e **7 migrações** (com remoção das tabelas autorais do Jogo na migração `20261201180000_remove_game_modules`, mantendo `AuditLog` protegido por trigger SQL *append-only*). Os módulos futuros da linha Pokédex/Competitivo (`ArcadeRom`, `ArcadeSaveState`, `PokemonTeam`, `BattleMatch`) preservam as tabelas planejadas para não exigir reestruturação depois.
 
 ```mermaid
 erDiagram
@@ -422,9 +411,6 @@ erDiagram
   Trainer ||--o{ TrainerOAuthAccount : "Google"
   Trainer ||--o{ TrainerPasskey : "WebAuthn"
   Trainer ||--o{ PokedexSlot : "10 slots"
-  Trainer ||--o{ Character : "até 5 personagens"
-  Trainer ||--o{ DevkitAgentThread : "threads LangGraph"
-  Character ||--|| CharacterAttribute : "aloca 7 atributos"
   Trainer ||--o{ PokemonTeam : monta
   PokemonTeam ||--o{ PokemonTeamMember : contem
   Trainer ||--o{ ArcadeSaveState : grava
@@ -490,10 +476,6 @@ Prefixo global `/api/v1` (exceto `/health`). Validação de entrada com Zod na f
 | | `POST /auth/mfa/totp/setup` · `enable` · `disable` · `POST /auth/mfa/verify` | TOTP e códigos de backup |
 | | `GET /auth/passkeys` · `DELETE /auth/passkeys/:id` | Gestão de Passkeys |
 | | `POST /auth/passkeys/register/{options,verify}` · `login/{options,verify}` | Fluxos WebAuthn |
-| **Personagem** | `GET /characters` · `GET /characters/:id` | Lista paginada e Ficha Viva do personagem do usuário |
-| | `POST /characters` · `POST /characters/:id/attributes/allocate` | Criação livre (*classless*) e alocação atômica de atributos |
-| **Devkit IA** | `GET /devkit-agent/catalog` · `GET /devkit-agent/threads` · `/:threadId` | Catálogo Gemini + tools MCP, cota diária Lua e threads LangGraph do usuário (`@Scopes('devkit:run')`) |
-| | `POST /devkit-agent/runs` · `POST /threads/:threadId/resume` · `DELETE` | Execução `StateGraph`, checkpoint PostgreSQL **HITL** (`interrupt` / `Command({ resume })`) e remoção de thread |
 | **Tempo real** | `WS /ws/world` | Ticker global (Socket.IO) |
 
 ---
@@ -510,11 +492,11 @@ flowchart LR
   subgraph v["CI Verification (ci.yml: verify)"]
     direction LR
     s0["Gitleaks<br/>+ npm audit high"] --> s1["Prisma generate<br/>+ build shared"] --> s2["Typecheck + Lint (SonarJS)<br/>+ Prettier + Paridade/CPD"]
-    s2 --> s4["Testes unitários<br/>262 Vitest + Jest"]
-    s4 --> s5["E2E HTTP Edge<br/>25 testes (infra mockada)"]
+    s2 --> s4["Testes unitários<br/>226 Vitest + Jest"]
+    s4 --> s5["E2E HTTP Edge<br/>22 testes (infra mockada)"]
     s5 --> s6["Build<br/>+ legado da raiz"]
     s6 --> s7["UI Quality Gate"]
-    s7 --> s7b["Playwright E2E Web<br/>6 jornadas reais"]
+    s7 --> s7b["Playwright E2E Web<br/>4 jornadas reais"]
     s7b --> s8["Docker build + Trivy<br/>+ SBOM CycloneDX"]
   end
 
@@ -547,7 +529,7 @@ O repositório opera sob **tolerância zero** no SonarQube Cloud (`Quality Gate 
 
 ### UI Quality Gate
 
-`npm run audit:ui` ([`scripts/ui-quality-gate.mjs`](scripts/ui-quality-gate.mjs)) abre o **bundle compilado** em Chrome headless via CDP, em Desktop (`1440×900`) e Mobile (`375×812`). Ele percorre `/`, `/pokedex?q=pikachu`, `/personagem`, `/devkit`, `/museu` e `/mundo`, e **reprova o build** quando encontra:
+`npm run audit:ui` ([`scripts/ui-quality-gate.mjs`](scripts/ui-quality-gate.mjs)) abre o **bundle compilado** em Chrome headless via CDP, em Desktop (`1440×900`) e Mobile (`375×812`). Ele percorre `/`, `/inicio`, `/pokedex?q=pikachu` e `/pokedex?mode=enciclopedia&cat=region`, e **reprova o build** quando encontra:
 
 | Verificação | Critério de reprovação |
 | :--- | :--- |
@@ -560,29 +542,28 @@ O repositório opera sob **tolerância zero** no SonarQube Cloud (`Quality Gate 
 
 | Workspace | Runner | Testes |
 | :--- | :--- | :-: |
-| `@pokeverse/shared` | Vitest 5 | 46 (12 arquivos) |
-| `pokeverse-api` (unit) | Jest 30 + `jest-mock-extended` | 133 (45 suítes) |
-| `pokeverse-api` (E2E HTTP edge) | Jest + Supertest | 25 (7 suítes) |
+| `@pokeverse/shared` | Vitest 5 | 36 (9 arquivos) |
+| `pokeverse-api` (unit) | Jest 30 + `jest-mock-extended` | 115 (40 suítes) |
+| `pokeverse-api` (E2E HTTP edge) | Jest + Supertest | 22 (5 suítes) |
 | `pokeverse-api` (integração real CI / Testcontainers) | Jest + Postgres/Redis/Kafka/S3 | 4 (1 suíte) |
-| `pokeverse-web` (unit) | Vitest 5 + TestBed | 78 (23 arquivos) |
-| `@pokeverse/mcp` (unit) | Vitest 5 + `InMemoryTransport` | 5 (1 arquivo) |
-| `pokeverse-web` (E2E navegador) | Playwright | 6 (1 arquivo) |
+| `pokeverse-web` (unit) | Vitest 5 + TestBed | 75 (21 arquivos) |
+| `pokeverse-web` (E2E navegador) | Playwright | 4 (1 arquivo) |
 | `scripts` (`test:quality-gates`) | `node --test` | 10 (1 suíte — CI/Sonar/CPD/Docker) |
-| **Total** | | **262 unitários + 10 quality gates + 31 E2E + 4 integração real (307 verificações)** |
+| **Total** | | **226 unitários + 10 quality gates + 26 E2E + 4 integração real (266 verificações)** |
 
 ```mermaid
 xychart-beta
   title "Testes automatizados por workspace"
-  x-axis ["shared", "api unit", "api edge", "api integ", "web unit", "mcp unit", "web e2e"]
-  y-axis "Testes" 0 --> 140
-  bar [46, 137, 25, 4, 78, 5, 6]
+  x-axis ["shared", "api unit", "api edge", "api integ", "web unit", "web e2e"]
+  y-axis "Testes" 0 --> 125
+  bar [36, 115, 22, 4, 75, 4]
 ```
 
-Os testes cobrem busca fuzzy, catálogo dos 51 endpoints e consultas avançadas (`pokeapi-endpoints.spec.ts`), domínio puro e schemas de Personagem Livre (`character-rules.spec.ts`), contratos do Assistente Devkit IA (`devkit-agent.schemas.spec.ts`), calculadora competitiva de dano 1v1 e Showdown I/O (`pokemon-battle-calc.spec.ts`), contratos de catálogo enriquecido, filtros e enciclopédia paginada via subpath `@pokeverse/shared/pokedex-encyclopedia` (`pokedex-catalog.schemas.spec.ts`, `pokedex-encyclopedia.schemas.spec.ts`), matriz defensiva `0x..4x` (`type-effectiveness.spec.ts`), schemas de bundle/encontros/formas (`pokedex-bundle.schemas.spec.ts`), regras do Laboratório, schemas (incluindo validação `https:` em URLs, parâmetros de rota da Pokédex, callback Google OAuth, Passkey ID e contratos RUM/Crash Reporting), `ZodValidationPipe`, `SessionAuthGuard`, `CsrfOriginGuard`, `TrainerThrottlerGuard`, `RbacGuard` (*deny-by-default* em rotas privadas), `GlobalExceptionFilter`, `AuditTrailService` + `TrainerGdprService` (`export`/`delete` pseudonimizado), `assertSafeOutboundUrl` (anti-SSRF pós-DNS), `StructuredLoggerService` (redator DLP de segredos/PII + OTel Logs), `SentryErrorReporterService` (Envelope HTTP v7 + anti-SSRF), `TelemetryIngestionService` (`/api/v1/telemetry/{rum,errors}`), `WorldGateway` (origem em produção, cota/IP e anti-spoofing de `x-forwarded-for`), `UpstreamCircuitBreaker` + `PokeApiHttpCacheClient`, `PokeApiCacheService`, `PokedexCatalogService`, `PokedexEncyclopediaService`, `PokedexEnrichmentService`, `PokedexSlotRepository`, `PokedexSlotsService`, `CharacterRepository`, `CharactersService`, `DevkitAgentSecurityService`, `DevkitRagRepository` + `DevkitRagService` (RAG Híbrido `pgvector` + FTS), `DevkitLangGraphOrchestrator` (HITL `interrupt`/`Command({ resume })` + `@pokeverse/mcp/server`), `DevkitAgentService` (`devkit-rag-and-mcp.spec.ts`), `totp-crypto.util`, `TrainerAccountRepository`, `AuthTokenRepository`, `MfaTotpRepository`, `TrainerOAuthRepository`, `PasskeyRepository`, `MailService`, `S3ObjectStorageAdapter` (`assertSafeStorageKey` anti-traversal + SHA-256), `InfraProbesService`, TOTP, Passkeys WebAuthn, OAuth PKCE (`GETDEL` atômico), OTP concorrente, `OutboxEventRepository`, `OutboxRelayService`, consumidores Kafka, deleção LGPD, expurgo temporal, limites `413`/`400` de body parser, E2E HTTP simulado de criação e alocação de personagem ([`characters.e2e-spec.ts`](apps/api/test/characters.e2e-spec.ts)), E2E HTTP de orquestração LangGraph + HITL + RBAC/EDoS ([`devkit-agent.e2e-spec.ts`](apps/api/test/devkit-agent.e2e-spec.ts)), Google OAuth PKCE + cache `MISS -> HIT -> STALE-FALLBACK` ([`oauth-cache-storage.e2e-spec.ts`](apps/api/test/oauth-cache-storage.e2e-spec.ts)), enriquecimento `/bundle`, `/encounters` e `/forms` ([`pokedex-enrichment.e2e-spec.ts`](apps/api/test/pokedex-enrichment.e2e-spec.ts)), catálogo enriquecido + metadados de filtros ([`pokedex-catalog.e2e-spec.ts`](apps/api/test/pokedex-catalog.e2e-spec.ts)) e enciclopédia paginada + busca reversa ([`pokedex-encyclopedia.e2e-spec.ts`](apps/api/test/pokedex-encyclopedia.e2e-spec.ts)), integração real com PostgreSQL/Redis/Kafka/S3 (`pgsty/silo`), testes unitários Angular (`app-shell.spec.ts`, `auth-guard-interceptor.spec.ts`, `character-studio.spec.ts`, `devkit-agent.spec.ts`, `pokedex-device.spec.ts`, `pokedex-ui-states.spec.ts`, `pokedex-visor-tabs.spec.ts`, `pokedex-filters-compare.spec.ts`, `encyclopedia-page.spec.ts`, `regions-atlas-panel.spec.ts`, `holocron-audio.spec.ts`, `pokemon-type-style.util.spec.ts`, `privacy-consent.store.spec.ts`, `auth-iam.spec.ts`, `world-ticker.store.spec.ts`, `web-telemetry.spec.ts`, `pokedex-view-mapper.util`, `PokedexLocalSlotsStorage`, `auth-dialog-validator.util`, `test-fixtures.spec-helper.ts`, `pokemon-bundle-fixture.spec-helper.ts` e `visor-fixtures.spec-helper.ts`) e `6` jornadas reais no navegador com **Playwright** ([`pokeverse-journey.e2e.ts`](apps/web/e2e/pokeverse-journey.e2e.ts)).
+Os testes cobrem busca fuzzy, catálogo dos 51 endpoints e consultas avançadas (`pokeapi-endpoints.spec.ts`), calculadora competitiva de dano 1v1 e Showdown I/O (`pokemon-battle-calc.spec.ts`), contratos de catálogo enriquecido, filtros e enciclopédia paginada via subpath `@pokeverse/shared/pokedex-encyclopedia` (`pokedex-catalog.schemas.spec.ts`, `pokedex-encyclopedia.schemas.spec.ts`), matriz defensiva `0x..4x` (`type-effectiveness.spec.ts`), schemas de bundle/encontros/formas (`pokedex-bundle.schemas.spec.ts`), regras do Laboratório, schemas (incluindo validação `https:` em URLs, parâmetros de rota da Pokédex, callback Google OAuth, Passkey ID e contratos RUM/Crash Reporting), `ZodValidationPipe`, `SessionAuthGuard`, `CsrfOriginGuard`, `TrainerThrottlerGuard`, `RbacGuard` (*deny-by-default* em rotas privadas), `GlobalExceptionFilter`, `AuditTrailService` + `TrainerGdprService` (`export`/`delete` pseudonimizado), `assertSafeOutboundUrl` (anti-SSRF pós-DNS), `StructuredLoggerService` (redator DLP de segredos/PII + OTel Logs), `SentryErrorReporterService` (Envelope HTTP v7 + anti-SSRF), `TelemetryIngestionService` (`/api/v1/telemetry/{rum,errors}`), `WorldGateway` (origem em produção, cota/IP e anti-spoofing de `x-forwarded-for`), `UpstreamCircuitBreaker` + `PokeApiHttpCacheClient`, `PokeApiCacheService`, `PokedexCatalogService`, `PokedexEncyclopediaService`, `PokedexEnrichmentService`, `PokedexSlotRepository`, `PokedexSlotsService`, `totp-crypto.util`, `TrainerAccountRepository`, `AuthTokenRepository`, `MfaTotpRepository`, `TrainerOAuthRepository`, `PasskeyRepository`, `MailService`, `S3ObjectStorageAdapter` (`assertSafeStorageKey` anti-traversal + SHA-256), `InfraProbesService`, TOTP, Passkeys WebAuthn, OAuth PKCE (`GETDEL` atômico), OTP concorrente, `OutboxEventRepository`, `OutboxRelayService`, consumidores Kafka, deleção LGPD, expurgo temporal, limites `413`/`400` de body parser, E2E HTTP simulado de Google OAuth PKCE + cache `MISS -> HIT -> STALE-FALLBACK` ([`oauth-cache-storage.e2e-spec.ts`](apps/api/test/oauth-cache-storage.e2e-spec.ts)), enriquecimento `/bundle`, `/encounters` e `/forms` ([`pokedex-enrichment.e2e-spec.ts`](apps/api/test/pokedex-enrichment.e2e-spec.ts)), catálogo enriquecido + metadados de filtros ([`pokedex-catalog.e2e-spec.ts`](apps/api/test/pokedex-catalog.e2e-spec.ts)) e enciclopédia paginada + busca reversa ([`pokedex-encyclopedia.e2e-spec.ts`](apps/api/test/pokedex-encyclopedia.e2e-spec.ts)), integração real com PostgreSQL/Redis/Kafka/S3 (`pgsty/silo`), testes unitários Angular (`app-shell.spec.ts`, `auth-guard-interceptor.spec.ts`, `pokedex-device.spec.ts`, `pokedex-ui-states.spec.ts`, `pokedex-visor-tabs.spec.ts`, `pokedex-filters-compare.spec.ts`, `encyclopedia-page.spec.ts`, `regions-atlas-panel.spec.ts`, `holocron-audio.spec.ts`, `pokemon-type-style.util.spec.ts`, `privacy-consent.store.spec.ts`, `auth-iam.spec.ts`, `world-ticker.store.spec.ts`, `web-telemetry.spec.ts`, `pokedex-view-mapper.util`, `PokedexLocalSlotsStorage`, `auth-dialog-validator.util`, `test-fixtures.spec-helper.ts`, `pokemon-bundle-fixture.spec-helper.ts` e `visor-fixtures.spec-helper.ts`) e `4` jornadas reais no navegador com **Playwright** ([`pokeverse-journey.e2e.ts`](apps/web/e2e/pokeverse-journey.e2e.ts)).
 
 ### Bundle do front-end
 
-`639.42 kB` raw e `156.41 kB` de transferência estimada no bundle inicial (`0` warnings de budget). O CSS global tem `118.91 kB` (`18.55 kB` transferido) e o `main` tem `88.10 kB` (`18.24 kB` transferido). O motor **Babylon.js 9 + Havok WASM** (`character-hologram-babylon-renderer` em `57.40 kB` / `12.57 kB` transferido e chunks lazy do Holocron/GLTF/PBR + `/assets/draco/` e `/assets/havok/` auto-hospedados) e a rota `/devkit` são carregados apenas sob demanda ao abrir as telas correspondentes, junto com `pokedex-device-component` (`345.38 kB` / `69.75 kB` transferido), `character-studio-page-component` (`84.98 kB` / `17.75 kB` transferido), `socket.io-client` e diálogos sob `@defer`.
+`616.92 kB` raw e `143.24 kB` de transferência estimada no bundle inicial (`0` warnings de budget). O CSS global tem `118.91 kB` (`18.55 kB` transferido) e o `main` tem `498.01 kB` (`124.69 kB` transferido). O motor **Babylon.js 9** (`holocron-babylon-renderer` em `1.59 MB` / `300.21 kB` transferido + `/assets/draco/` auto-hospedado) é carregado apenas sob demanda ao abrir o Holocron 3D, junto com `pokedex-device-component` (`351.30 kB` / `71.36 kB` transferido), `socket.io-client` e diálogos sob `@defer`.
 
 ---
 
@@ -624,7 +605,7 @@ flowchart TB
 | **Infra & CI/CD** | Container multi-stage não-root stateless (migrations pré-deploy separadas em `deploy.yml` via `DATABASE_URL_UNPOOLED` e step `db-secret`), backing services reais no `ci.yml` (`postgres`, `redis`, `apache/kafka`), **Testcontainers** local (`test:integration:tc`), **Gitleaks** (pré-`npm ci` + `.gitleaks.toml`), **Trivy** (`CRITICAL`, pinado por SHA + SBOM CycloneDX), **CodeQL** SAST, `npm audit --omit=dev --audit-level=high` (`0` vulnerabilidades), `.github/CODEOWNERS` + template de PR, TLS e mTLS em nuvem |
 | **Qualidade Estática & SAST (`SonarQube`)** | `SonarQube Cloud` bloqueante com `0` vulnerabilidades, `0` Security Hotspots `TO_REVIEW`, prevenção de ReDoS (`S8786`) e `0%` CPD; paridade estática local pré-push via `npm run audit:sonar:local` + skills preventivas `sonarqube-clean-code` e `sonarqube-quality-gate` ([doc 21](docs/21-qualidade-de-codigo-sonarqube-e-regras.md)) |
 | **Observabilidade** | **OpenTelemetry SDK (3 sinais OTLP)** ponta a ponta (HTTP, Prisma, Redis, KafkaJS + *Child Spans*, WebSocket e RUM Angular via `/api/v1/telemetry/rum` sob gate LGPD) -> **OTel Collector** -> **Prometheus** (+ Postgres/Redis Exporters e `alerts.yml`), **Grafana Loki** (`30d`) + Promtail, **Grafana Tempo** e **Grafana** (`:3005` autenticado em `127.0.0.1`), além de **`SentryErrorReporterService`** (Envelope v7 + anti-SSRF pós-DNS via `/api/v1/telemetry/errors`) e perfil paralelo `datadog` (`Datadog Agent`) ([doc 19](docs/19-observabilidade-telemetria-e-monitoramento.md)) |
-| **Governança & Gate Pré-IA (35 controles)** | Matriz completa `REQ-SEC-01..35`: RBAC granular (`devkit:run` incluído), CORS/CSP estritos, anti-SSRF pós-DNS, rate limit por usuário (`15/min` + cota diária de tokens EDoS em Redis Lua `ai:devkit:budget:*`), chave Gemini restrita ao servidor, scrub de PII/DSN/JWT/segredos pré-LLM, bloqueio anti-*prompt-injection*, DLP + truncamento na saída, *Least Agency* (8 tools MCP Zod sem shell arbitrário), **HITL** `interrupt()` / `Command({ resume })`, opt-in LGPD `aiAssistantOptIn`, trilha `AuditLog` imutável e SCA/SBOM + CodeQL; evoluções futuras mapeadas (WAF/KMS cloud, DAST, moderação semântica, *drift*, Red Teaming periódico e assinatura criptográfica de respostas) |
+| **Governança & AppSec** | Matriz `REQ-SEC-01..35`: RBAC granular (`pokedex:*`, `account:*`, `ops:audit`), CORS/CSP estritos, anti-SSRF pós-DNS, rate limit por usuário (`TrainerThrottlerGuard` Lua), trilha `AuditLog` imutável e SCA/SBOM + CodeQL; evoluções futuras mapeadas para WAF/KMS cloud e DAST ([doc 13](docs/13-dossie-de-seguranca-e-blindagem.md)) |
 
 Os detalhes estão no [Dossiê 13](docs/13-dossie-de-seguranca-e-blindagem.md), nos [requisitos de privacidade, LGPD e segurança (`REQ-SEC-01..35`)](docs/16-cookies-lgpd-e-requisitos.md) e no [guia de qualidade de código e SonarQube](docs/21-qualidade-de-codigo-sonarqube-e-regras.md).
 
@@ -685,11 +666,10 @@ flowchart LR
 | 2A e 2B | IAM Enterprise BFF e hardening | Concluída | MFA, Passkeys, OAuth PKCE, OTP, SonarCloud |
 | Fase 3 | Deploy em nuvem | Concluída | Cloudflare Pages, Azure, Neon, Upstash, Aiven, Resend, CI/CD |
 | Fase 4A | Restauração fiel 3D, CSP e bundle | Concluída | Giro reversível, unicidade de slots, `stale-fallback`, 51 endpoints e Lab modelados |
-| **Fase 4B** | **Pokédex Suprema** | **Concluída (Passos 2A.1–2A.3 + 2B.1–2B.3)** | `22/51` endpoints ativos no BFF (`/catalog/enriched` + `/meta/filters`, `/bundle`, `/encounters`, `/forms` e enciclopédia paginada + busca reversa), **Visor LCD 2.0 (5 abas paginadas)**, **filtros combinados**, **Comparador 1v1** (`@defer`), rota **`/enciclopedia`**, **Museu das 9 Regiões com dados vivos**, **Espectrograma Web Audio** e **Projetor Holocron 3D** *(entregue em `three` no `@defer`; migrado para Babylon.js 9 + Havok WASM)* |
-| **UI Polish (Ondas 1–2)** | **Design System & Ergonomia da Pokédex 3D** | **Concluídas (Ondas 1–2 / Doc 20)** | Tokens `--pv-*` unificados (`0` legados em `apps/web/src/app/**`), paleta WCAG AA+ dos **18 tipos Pokémon**, primitivos compartilhados (`_primitives.scss`), *segmented controls* no Visor LCD 2.0 + destaque do sprite por tipo e filtros em 2 abas rápidas (`Tipos & Gen` / `Taxonomia & Ordem`) preservando 100% da carcaça 3D — próxima onda: Onda 3 ([doc 20](docs/20-polimento-visual-e-design-system-frontend.md)) |
-| **Passo 1B + MCP & Motor 3D** | **Personagem 3D, `@pokeverse/mcp`, Blender MCP & Babylon.js 9 + Havok** | **Concluída** | Módulo `/personagem` (evolução sem nível, skills em cascata e Bazar), workspace **`apps/mcp` (`@pokeverse/mcp` em `stdio` + `@pokeverse/mcp/server` com 8 tools / 5 resources / 3 prompts)**, [`.vscode/mcp.json`](.vscode/mcp.json) + [`.mcp.json`](.mcp.json) (`pokeverse-devkit` + `blender` via `uvx mcp-for-blender`) e migração total de `three` para **`@babylonjs/core@^9.38.0` + `@babylonjs/loaders` + `@babylonjs/havok@^1.3.14`** com Draco/Havok auto-hospedados |
-| **Assistente Devkit IA (LangChain + LangGraph)** | **Orquestrador `DevkitAgentModule`, `@pokeverse/mcp/server`, Gemini, `PostgresSaver` HITL & `/devkit`** | **Concluída** | Orquestrador LangGraph (`StateGraph`: `agent_planner`, `approval_gate` HITL, `execute_mcp_tools`, `rejection_summary`) com `@langchain/google-genai` (fallback offline determinístico), `@langchain/mcp-adapters`, `PostgresSaver`/`MemorySaver`, controles Onda 5 Gate Pré-IA, rota **`/devkit`** em `apps/web` e build CI/Docker com `apps/mcp` |
-| Fase 5 | Back-end do Laboratório e mecânicas | Modelada | Atributos por nível, evolução, clonagem, Bio-Essência, encontros e combate |
+| **Fase 4B** | **Pokédex Suprema** | **Concluída (Passos 2A.1–2A.3 + 2B.1–2B.3)** | `22/51` endpoints ativos no BFF (`/catalog/enriched` + `/meta/filters`, `/bundle`, `/encounters`, `/forms` e enciclopédia paginada + busca reversa), **Visor LCD 2.0 (5 abas paginadas)**, **filtros combinados**, **Comparador 1v1** (`@defer`), rota **`/enciclopedia`**, **Atlas das Regiões com dados vivos**, **Espectrograma Web Audio** e **Projetor Holocron 3D** em **Babylon.js 9** |
+| **UI Polish (Ondas 1–2)** | **Design System & Ergonomia da Pokédex 3D** | **Concluídas (Ondas 1–2 / Doc 20)** | Tokens `--pv-*` unificados (`0` legados em `apps/web/src/app/**`), paleta WCAG AA+ dos **18 tipos Pokémon**, primitivos compartilhados (`_primitives.scss`), *segmented controls* no Visor LCD 2.0 + destaque do sprite por tipo e filtros em tabs rápidas mantendo 100% da carcaça 3D — próxima onda: Onda 3 ([doc 20](docs/20-polimento-visual-e-design-system-frontend.md)) |
+| **Separação Pokédex × Jogo** | **Extração do Covenant Engine (`covenant`)** | **Concluída** | Extração definitiva dos módulos autorais do Jogo (`/personagem`, `/devkit`, `apps/mcp`, `@babylonjs/havok`, `scripts/blender/*`) para repositório próprio, mantendo `pokedex-frontend` focado na Pokédex + migração Prisma `20261201180000_remove_game_modules` |
+| Fase 5 | Back-end do Laboratório e mecânicas | Modelada | Atributos por nível, evolução, clonagem e Bio-Essência |
 | Fase 6 | Expansões do mundo | Futura | Overworld Phaser 3, Museu em globo 3D, Arcade WASM e Battle Frontier |
 
 ### Em andamento: Fase 4B, Pokédex Suprema
@@ -699,7 +679,7 @@ flowchart LR
 - **Passo 2A.3 (Concluído):** rotas enciclopédicas (`/moves`, `/abilities`, `/items`, `/berries`, `/regions`, `/pokedexes`, `/locations`, `/egg-groups`, `/growth-rates`) com **listagem paginada (`limit`/`offset`/`q` sobre chave única Redis) + detalhe `/:idOrName`** (busca reversa) e `/natures`/`/types` cacheados `7d` + `14d` stale via `PokedexEncyclopediaController`, `PokedexEncyclopediaService` e mappers dedicados (`22/51` ativos no BFF).
 - **Passo 2B.1 (Concluído — Visor LCD 2.0):** consumo de `/bundle` (com fallback transparente para `/pokemon/:idOrName` e PokéAPI direta) e cargas lazy por aba (`/forms`, `/encounters`, `/moves/:idOrName`, `/abilities/:idOrName`) nas **5 abas internas do Visor LCD** (`Resumo & Lore`, `Atributos & Tipos`, `Evolução & Formas`, `Golpes & Itens`, `Mapa & Sprites`) via `PokedexVisorDetailStore` e `components/visor-tabs/*`, com navegação por clique, teclado e D-Pad `◀`/`▶` sem alterar a carcaça física 3D.
 - **Passo 2B.2 (Concluído — Filtros Combinados, Comparador 1v1 & Enciclopédia):** painel colapsável de filtros combinados na ala esquerda (`/catalog/enriched` + `/meta/filters`), **Comparador 1v1** (`<dialog>` em `@defer`), rota pública lazy **`/enciclopedia`** com 11 recursos do BFF + busca reversa para `/pokedex?q=<nome>` e dossiê de dívida visual no [doc 20](docs/20-polimento-visual-e-design-system-frontend.md).
-| **Passo 2B.3 (Concluído — Atlas das Regiões, Motor Web Audio & Projetor Holocron 3D):** linha do tempo das **9 regiões canônicas (`1996–2022`)** + dossiê vivo (`/regions/:id` e `/pokedexes/:id`), posteriormente unificados dentro da **Enciclopédia da Pokédex** (`ENT-19`, com `/museu` redirecionando para `/pokedex?mode=enciclopedia&cat=region`), espectrograma Web Audio (`AudioStore` + `AudioEngineService` + `CrySpectrogramComponent`) nos *Cries* e **Projetor Holocron 3D** *(originalmente `three` em chunk lazy `@defer`; migrado para **Babylon.js 9 + Havok WASM** com shader GLSL, pedestal elemental e fallback 2D em `LITE`/`webglcontextlost`)*.
+| **Passo 2B.3 (Concluído — Atlas das Regiões, Motor Web Audio & Projetor Holocron 3D):** linha do tempo das **9 regiões canônicas (`1996–2022`)** + dossiê vivo (`/regions/:id` e `/pokedexes/:id`), posteriormente unificados dentro da **Enciclopédia da Pokédex** (`ENT-19`, com `/museu` redirecionando para `/pokedex?mode=enciclopedia&cat=region`), espectrograma Web Audio (`AudioStore` + `AudioEngineService` + `CrySpectrogramComponent`) nos *Cries* e **Projetor Holocron 3D** em **Babylon.js 9** com shader GLSL, pedestal elemental e fallback 2D em `LITE`/`webglcontextlost`.
 - **UI Polish — Ondas Visuais 1 e 2 (Concluídas — Design System & Ergonomia da Pokédex 3D):** unificação dos tokens `--pv-*` em [`_tokens.scss`](apps/web/src/styles/_tokens.scss) (`0` legados em `apps/web/src/app/**`, `0` hex literais em `_search-scanner.scss`, `_visor-lcd.scss`, `_visor-tabs.scss` e `_filters-panel.scss`), paleta WCAG AA+ dos **18 tipos Pokémon** ([`_pokemon-types.scss`](apps/web/src/styles/_pokemon-types.scss) + [`pokemon-type-style.util.ts`](apps/web/src/app/shared/utils/pokemon-type-style.util.ts)), primitivos visuais compartilhados ([`_primitives.scss`](apps/web/src/styles/_primitives.scss)), *segmented controls* no Visor LCD 2.0 + destaque do sprite por tipo e painel de filtros em 2 abas rápidas (`Tipos & Gen` / `Taxonomia & Ordem`) preservando 100% da carcaça 3D — próxima onda: 3 em [doc 20](docs/20-polimento-visual-e-design-system-frontend.md).
 - **UX Unificada & Fila Prioritária (Concluída — Consolidação na Pokédex, Holocron 3D real, Slots & Atlas das Regiões):** tela inicial retrô em `/` (`TitleScreenComponent`), Hub `/inicio` (`HomeHubComponent`), consolidação de **Holocron 3D**, **Comparador 1v1**, **Enciclopédia Global** (com **Regiões & História** embutido; `/enciclopedia` e `/museu` redirecionam para `/pokedex?mode=enciclopedia`) e **Calculadora de Atributos** (`calculateStatsAtLevel` / `calculateXpForLevel`) dentro do Visor da Pokédex (`visor-modes/`), correção do giro 360° real no Holocron 3D + hook `GLTFLoader` para `.glb` leves, abertura direta de slots azuis ocupados sem modal de confirmação, reordenação Drag & Drop + `↑`/`↓` nos slots (`PATCH /api/v1/pokedex/slots/swap`) e criação da fila prioritária permanente em [doc 00-fila](docs/00-fila-prioritaria-melhorias.md).
 - **`TrainerPokemonSnapshot` no PostgreSQL**: snapshot dos favoritos para continuar disponível mesmo com as APIs externas fora do ar
@@ -715,8 +695,8 @@ Aqui está o estado atualizado das dívidas mapeadas após a execução do [doc 
 | Lint, formatação, Zero Duplicação e SonarCloud no CI | **Concluída (Onda 4 + Remediação SonarCloud + Fechamento Doc 17 + Sonar Gate Bloqueante + Protocolo Nunca Falhar Duas Vezes + CPD Type-2):** `npm run lint` (`--max-warnings=0`, `eslint-plugin-sonarjs`, `no-await-in-loop`, `eslint-plugin-prettier/recommended`, `@typescript-eslint/no-explicit-any: error`, `complexity: ['error', 15]`, `max-depth: ['error', 3]`, `max-lines` `300`/`200` no web, `max-lines-per-function: 65`, além de `@typescript-eslint/require-await`, `prefer-includes`, `prefer-optional-chain` e `prefer-readonly` nos 3 workspaces *type-checked*) via base compartilhada [`eslint.base.mjs`](eslint.base.mjs), `npm run format:check`, **`npm run audit:duplication`** (`jscpd` Type-1 a `0%` + [`scripts/sonar-cpd-parity.mjs`](scripts/sonar-cpd-parity.mjs) Type-2 literal-normalized a `0%` respeitando `.sonarcloud.properties` + paridade em [`scripts/sonar-parity-rules.mjs`](scripts/sonar-parity-rules.mjs)), paridade local de todas as etapas não-Sonar em [`scripts/ci-parity-checks.mjs`](scripts/ci-parity-checks.mjs) + [`scripts/verify-docker-build.mjs`](scripts/verify-docker-build.mjs) (`audit:secrets`, `audit:prisma`, `audit:docker`), suíte de regressão [`scripts/quality-gate.spec.mjs`](scripts/quality-gate.spec.mjs) (`npm run test:quality-gates`), runner paralelo [`scripts/run-verify-suite.mjs`](scripts/run-verify-suite.mjs) + pré-commit rápido [`scripts/verify-commit-fast.mjs`](scripts/verify-commit-fast.mjs) nos hooks [`.githooks/`](.githooks/pre-commit) (`npm run verify:commit` / `npm run verify:push` / `npm test`) e **`npm run audit:sonar`** + job bloqueante `sonarqube` no [`ci.yml`](.github/workflows/ci.yml) (`Quality Gate OK`, `0` issues de qualquer severidade, `0` hotspots `TO_REVIEW` e `0` duplicação CPD), `0` cores literais em `apps/web/src/app/**/*.scss` (tokens `--pv-*`) e governança `.github/CODEOWNERS` + template de PR |
 | Decomposição SOLID, Portas DIP/LSP e IAM | **Concluída:** `AuthService` fatiado em 5 serviços especializados + 5 repositórios isolados (`TrainerAccount`, `AuthToken`, `MfaTotp`, `Passkey`, `TrainerOAuth`) + portas DIP/LSP (`EmailTransport`, `SessionRepository`, `OtpStore`, `ObjectStoragePort`, `TelemetryMetricsPort`) + `totp-crypto.util` + `TrainerSessionIssuer` + `AuthOutboxPublisher`; `GoogleOAuthService` em 3 serviços; `AuthStore` (`<= 291` linhas) com `AuthRecoveryService` + `AuthCrossTabSyncService` e validação do diálogo em `auth-dialog-validator.util.ts` (`DIALOG_VALIDATORS`) |
 | Pokédex 3D, DIP, Hub e Tokens HUD (`apps/web`) | **Concluída (Ondas 3–4 + Doc 17 + Refino HUD + Passos 2B.1–2B.3 + UI Polish Ondas 1–2 + UX Unificada + `MEL-01`):** stores e serviços (`PokedexStore` + `PokedexApiClient`, `PokedexFiltersStore`, `PokedexCompareStore`, `PokedexVisorDetailStore`, `PokedexSlotsStore` + `PokedexLocalSlotsStorage`, `PokedexRpgNavService`, `PokedexInputShortcutsService`, `PokedexLidPhysicsService`) e componentes UI (`TitleScreen`, `HomeHub`, `PokedexDevicePage`, `PokedexCover`, `PokedexSearchPanel`, `PokedexFiltersPanel`, `PokedexPhysicalControls`, `PokedexVisor` + 5 abas em `visor-tabs/` + 4 modos integrados em `visor-modes/` [Holocron 3D com `.glb` Draco animado, Comparador 1v1 Arena, Calculadora de Atributos, Enciclopédia], `PokedexSlotsConfig` com Drag & Drop/`↑`/`↓`, `PokedexSlotsGrid`, `SlotConfirmDialog`, `HudTopbar`, `HudModulesMenu`, `HudUserMenu`, `HudSettingsMenu`, `PokeballMarkComponent`) fatiados com `.html`/`.scss` dedicados, diretivas `[pvRpgFocusable]`, `[pvRpgAction]`, `[pvRpgEditForm]` e `[pvMainHeading]`, utilitários `pokemon-type-style.util.ts`, `pokedex-stat-calc.util.ts`, `holocron-animation.util.ts` e `holocron-media-loader.util.ts`, tokens `--pv-*`/`--pv-hud-*`/`--pv-type-*` em `_tokens.scss`, `_pokemon-types.scss`, `_primitives.scss` e 7 parciais `styles/pokedex/` (Onda Visual 3 planejada no [doc 20](docs/20-polimento-visual-e-design-system-frontend.md) e backlog em [doc 00-fila](docs/00-fila-prioritaria-melhorias.md)) |
-| Cobertura e integração reais | **262 unitários + 10 suítes de regressão CI/Sonar (`test:quality-gates`) + 31 E2E + 4 integração real (`307` verificações):** `10` blocos em [`scripts/quality-gate.spec.mjs`](scripts/quality-gate.spec.mjs) (32 regras SonarCloud, CPD Type-2 literal-normalized, paridade Gitleaks, simulação Docker/lifecycle com `apps/mcp/package.json`, `prisma validate`, `deploy.yml` e falhas históricas do CI), `46` shared (`12` arquivos, incluindo `character-rules.spec.ts` e `devkit-agent.schemas.spec.ts`), `133` api unit (`45` suítes com `jest-mock-extended`, incluindo `CharacterRepository`/`CharactersService`, `DevkitAgentSecurityService`/`DevkitLangGraphOrchestrator`/`DevkitAgentService` e `swapSlots`/`swapSlotsWithOutbox`), `25` api E2E HTTP edge (`app.e2e-spec.ts` + `characters.e2e-spec.ts` + `devkit-agent.e2e-spec.ts` + `oauth-cache-storage.e2e-spec.ts` + `pokedex-enrichment.e2e-spec.ts` + `pokedex-catalog.e2e-spec.ts` + `pokedex-encyclopedia.e2e-spec.ts`), `4` integração real (`app.integration-spec.ts` com Postgres 16 + Redis 7 + Apache Kafka 3.9 + `pgsty/silo` S3 no job `integration-e2e` do CI e Testcontainers local via `test:integration:tc`), `5` MCP Game Devkit (`apps/mcp/src/mcp-server.spec.ts` com `InMemoryTransport`), `78` web Vitest em `23` arquivos (`devkit-agent.spec.ts`, `character-studio.spec.ts`, `pokedex-attribute-lookup.service.spec.ts`, `pokedex-attribute-search.util.spec.ts`, `pokedex-catalog-companions.util.spec.ts`, `pokedex-visor-expand-calc.spec.ts`, `regions-atlas-panel.spec.ts`, `holocron-audio.spec.ts`, `app-shell.spec.ts`, `pokedex-device.spec.ts` e `pokemon-type-style.util.spec.ts` incluídos) e `6` jornadas Playwright E2E em `pokeverse-journey.e2e.ts` |
-| Observabilidade & Segurança (Ondas 2–5) | **Onda 1 + Onda 4 (Código + CI/CD) + Fechamento Doc 17 + Onda 5 Core (`DevkitAgentModule`) concluídos** (`gitleaks`, `Trivy` + **SBOM CycloneDX**, **SAST CodeQL**, `npm audit --omit=dev --audit-level=high` zerado, **OpenTelemetry SDK + métricas RED** em `/api/v1/system/telemetry`, migrations pré-deploy fora do container, `RbacGuard` *deny-by-default* em todas as rotas privadas incluindo `devkit:run` com preservação de `TrainerRole` e rotação de `sid` no MFA, `TrainerThrottlerGuard`, `assertSafeOutboundUrl` anti-SSRF pós-DNS, `AuditLog` append-only por trigger SQL + `AuditTrailService`, DLP ampliado, `WorldGateway` com resolução direita-esquerda, e Gate Pré-IA em runtime com scrub PII, anti-*prompt-injection*, EDoS Lua, opt-in LGPD e **HITL** `PostgresSaver`); pendente `WsAuthGuard` + `ngCspNonce` + regras R2/WASM (**Ondas 2–3 / Fase 6**), WAF/cofre centralizado/DAST/playbooks IRP/revisão de terceiros (**Onda 4 Cloud/Ops**) e camadas ML avançadas (`#9`, `#12`, `#14`, `#24` da **Onda 5**) conforme [Dossiê 13](docs/13-dossie-de-seguranca-e-blindagem.md) e [doc 16](docs/16-cookies-lgpd-e-requisitos.md) |
+| Cobertura e integração reais | **226 unitários + 10 suítes de regressão CI/Sonar (`test:quality-gates`) + 26 E2E + 4 integração real (`266` verificações):** `10` blocos em [`scripts/quality-gate.spec.mjs`](scripts/quality-gate.spec.mjs) (32 regras SonarCloud, CPD Type-2 literal-normalized, paridade Gitleaks, simulação Docker/lifecycle, `prisma validate`, `deploy.yml` e falhas históricas do CI), `36` shared (`9` arquivos), `115` api unit (`40` suítes com `jest-mock-extended`, incluindo `swapSlots`/`swapSlotsWithOutbox`), `22` api E2E HTTP edge (`app.e2e-spec.ts` + `oauth-cache-storage.e2e-spec.ts` + `pokedex-enrichment.e2e-spec.ts` + `pokedex-catalog.e2e-spec.ts` + `pokedex-encyclopedia.e2e-spec.ts`), `4` integração real (`app.integration-spec.ts` com Postgres 16 + Redis 7 + Apache Kafka 3.9 + `pgsty/silo` S3 no job `integration-e2e` do CI e Testcontainers local via `test:integration:tc`), `75` web Vitest em `21` arquivos (`pokedex-attribute-lookup.service.spec.ts`, `pokedex-attribute-search.util.spec.ts`, `pokedex-catalog-companions.util.spec.ts`, `pokedex-visor-expand-calc.spec.ts`, `regions-atlas-panel.spec.ts`, `holocron-audio.spec.ts`, `app-shell.spec.ts`, `pokedex-device.spec.ts`, `pokemon-type-style.util.spec.ts` incluídos) e `4` jornadas Playwright E2E em `pokeverse-journey.e2e.ts` |
+| Observabilidade & Segurança (Ondas 1–4) | **Onda 1 + Onda 4 (Código + CI/CD) + Fechamento Doc 17 concluídos** (`gitleaks`, `Trivy` + **SBOM CycloneDX**, **SAST CodeQL**, `npm audit --omit=dev --audit-level=high` zerado, **OpenTelemetry SDK + métricas RED** em `/api/v1/system/telemetry`, migrations pré-deploy fora do container, `RbacGuard` *deny-by-default* em todas as rotas privadas com preservação de `TrainerRole` e rotação de `sid` no MFA, `TrainerThrottlerGuard`, `assertSafeOutboundUrl` anti-SSRF pós-DNS, `AuditLog` append-only por trigger SQL + `AuditTrailService`, DLP ampliado e `WorldGateway` com resolução direita-esquerda); pendente `WsAuthGuard` + `ngCspNonce` + WAF/cofre centralizado/DAST/playbooks IRP/revisão de terceiros conforme [Dossiê 13](docs/13-dossie-de-seguranca-e-blindagem.md) e [doc 16](docs/16-cookies-lgpd-e-requisitos.md) |
 | Domínio próprio | Opcional: conectar `pokedex.<domínio>` no Cloudflare e atualizar `CORS_ORIGINS`, `WEBAUTHN_*` e `GOOGLE_REDIRECT_URI` |
 | `WsAuthGuard` | O `/ws/world` aceita visitantes para o ticker. Ações do Overworld exigirão sessão autenticada |
 
@@ -729,18 +709,6 @@ Aqui está o estado atualizado das dívidas mapeadas após a execução do [doc 
 - **Node.js 22+** e **npm 11+**
 - **Docker** (opcional, para PostgreSQL, Redis, Redpanda, MinIO/S3 e Mailpit locais)
 - **Chrome, Chromium ou Edge** (só para `npm run audit:ui`; defina `CHROME_BIN` se necessário)
-- **Blender + `uv` (`uvx`)** (opcional, para ativar o servidor MCP `blender` via `mcp-for-blender` junto com o `pokeverse-devkit` em [`.vscode/mcp.json`](.vscode/mcp.json) / [`.mcp.json`](.mcp.json))
-
-### Servidor MCP Game Devkit (`apps/mcp`) & Blender MCP
-
-Para expor ferramentas de inspeção `.glb`, auditoria/geração de texturas, simulação **Babylon.js + Havok**, blueprints de personagem e verificação WCAG/HUD no editor:
-
-```bash
-npm run build:shared
-npm run build:mcp
-```
-
-Os arquivos [`.vscode/mcp.json`](.vscode/mcp.json) (`servers`) e [`.mcp.json`](.mcp.json) (`mcpServers`) já registram **`pokeverse-devkit`** (`node apps/mcp/dist/index.js`) e **`blender`** (`uvx mcp-for-blender`, exigindo [`uv`](https://docs.astral.sh/uv/) no `PATH` e o add-on ativo no Blender). Consulte [`apps/mcp/README.md`](apps/mcp/README.md).
 
 ### Modo rápido: só o front-end
 
@@ -788,10 +756,10 @@ npm run dev:web               # Web em http://localhost:4200 (proxy para /api, /
 
 | Comando | O que faz |
 | :--- | :--- |
-| `npm run build` | Build de `shared`, `api`, `web` e `mcp` (`build:mcp`) |
-| `npm run typecheck` | `tsc --noEmit` nos 4 workspaces (`shared`, `api`, `web`, `mcp`) |
-| `npm run lint` | ESLint (`--max-warnings=0`, `eslint-plugin-sonarjs`, `no-await-in-loop`, `complexity`, `max-depth`, `max-params`, `max-lines`, `max-lines-per-function`, `prefer-nullish-coalescing`, `prefer-optional-chain` e `prefer-readonly` nos type-checked) nos 4 workspaces |
-| `npm run format:check` | Valida formatação Prettier nos 4 workspaces (`shared`, `api`, `web`, `mcp`) |
+| `npm run build` | Build de `shared`, `api` e `web` (`build:shared`, `build:api`, `build:web`) |
+| `npm run typecheck` | `tsc --noEmit` nos 3 workspaces (`shared`, `api`, `web`) |
+| `npm run lint` | ESLint (`--max-warnings=0`, `eslint-plugin-sonarjs`, `no-await-in-loop`, `complexity`, `max-depth`, `max-params`, `max-lines`, `max-lines-per-function`, `prefer-nullish-coalescing`, `prefer-optional-chain` e `prefer-readonly` nos type-checked) nos 3 workspaces |
+| `npm run format:check` | Valida formatação Prettier nos 3 workspaces (`shared`, `api`, `web`) |
 | `npm run audit:secrets` | Varredura local estilo Gitleaks sobre arquivos rastreados/não ignorados (`.gitleaks.toml`) |
 | `npm run audit:prisma` | Valida `schema.prisma` (`DATABASE_URL_UNPOOLED`) e ordem das migrations (`prisma validate`) |
 | `npm run audit:deps` | Audita dependências de produção contra vulnerabilidades `high` e `critical` (`npm audit --omit=dev`) |
@@ -799,12 +767,7 @@ npm run dev:web               # Web em http://localhost:4200 (proxy para /api, /
 | `npm run audit:sonar:local` | Executa `lint` (SonarJS) + `audit:duplication` (CPD + paridade SonarCloud) antes do `git push` |
 | `npm run audit:sonar` | Consulta a API do SonarQube Cloud e reprova se houver qualquer issue, hotspot ou duplicação |
 | `npm run audit:docker` | Simula contexto e lifecycle hooks de `infra/docker/api.Dockerfile` (e executa `docker build` quando o daemon estiver ativo) |
-| `npm run audit:boundaries` | Audita acoplamentos entre os módulos do Jogo e da Pokédex e contabiliza referências de marca para a separação em 2 repositórios |
-| `npm run blender:setup` | Instala/habilita o add-on **Atlas Vivo Studio** (`scripts/blender/atlas_studio_addon.py`) no Blender e gera `art-source/scenes/atlas-studio-master.blend` |
-| `npm run assets:quantize` | Quantiza renders PNG para a paleta `ATLAS-82` (`scripts/game-assets-gate.mjs quantize`) |
-| `npm run assets:verify-palette` | Valida se PNGs contêm apenas cores da paleta `ATLAS-82` (`scripts/game-assets-gate.mjs verify-palette`) |
-| `npm run assets:gate` | Audita `apps/web/public/assets/game/asset-manifest.json`, convenção de nomes, licenças e `.glb` |
-| `npm run test:quality-gates` | Suíte de regressão (`11` blocos: paridade SonarCloud, ESLint/SonarJS AST, CPD Type-2, Gitleaks, Docker lifecycle, Prisma, pipeline de assets e invariantes históricos do CI/Deploy) |
+| `npm run test:quality-gates` | Suíte de regressão (`10` testes em `scripts/quality-gate.spec.mjs`: paridade SonarCloud, ESLint/SonarJS AST, CPD Type-2, Gitleaks, Docker lifecycle, Prisma e invariantes históricos do CI/Deploy) |
 | `npm run verify:commit` | Portão pré-commit rápido (`scripts/verify-commit-fast.mjs`: `audit:secrets`, paridade Sonar/Prettier e CPD Type-2 nos arquivos *staged* + `audit:prisma` condicional) acionado por `.githooks/pre-commit` |
 | `npm run verify:push` | Portão pré-push paralelo por ondas (`scripts/run-verify-suite.mjs --mode=push`, com cache por *tree SHA* limpo e `--no-cache`) cobrindo 100% do CI (`audit:secrets`, `audit:prisma`, `format:check`, `audit:deps`, `build:shared`, `typecheck:*`, `lint:*`, `audit:duplication`, `test:quality-gates`, `test:unit:*`, `test:e2e:api`, `build:*`, `audit:ui`, `test:e2e:web`, `audit:docker`) acionado por `.githooks/pre-push` |
 | `npm run test:unit` | Vitest (`shared`, `web`) + Jest (`api` unitários) |
@@ -824,7 +787,7 @@ npm run dev:web               # Web em http://localhost:4200 (proxy para /api, /
 
 Todas as chaves estão em [`.env.example`](.env.example) e são validadas **na inicialização** da API ([`env.schema.ts`](apps/api/src/config/env.schema.ts)). Se algo estiver errado, ela falha sem imprimir os valores. Os grupos principais são:
 
-`NODE_ENV`, `API_PORT` · `CORS_ORIGINS`, `COOKIE_*` · `APP_ENCRYPTION_KEY` · `DATABASE_URL`, `DATABASE_URL_UNPOOLED` · `REDIS_URL` · `KAFKA_*` · `MAIL_*`, `SMTP_*`, `RESEND_API_KEY` · `GOOGLE_*` · `WEBAUTHN_*` · `S3_*` · `AI_PROVIDER_MODE`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`, `AI_MAX_OUTPUT_TOKENS`, `AI_DAILY_TOKEN_BUDGET`, `AI_TIMEOUT_MS`, `MCP_TOOL_TIMEOUT_MS`, `RAG_ENABLED`, `RAG_TOP_K`, `LANGGRAPH_CHECKPOINTER`, `MCP_TRANSPORT_MODE`
+`NODE_ENV`, `API_PORT` · `CORS_ORIGINS`, `COOKIE_*` · `APP_ENCRYPTION_KEY` · `DATABASE_URL`, `DATABASE_URL_UNPOOLED` · `REDIS_URL` · `KAFKA_*` · `MAIL_*`, `SMTP_*`, `RESEND_API_KEY` · `GOOGLE_*` · `WEBAUTHN_*` · `S3_*` · `OTEL_*`, `SENTRY_*`
 
 > Nunca faça commit de `.env` ou `.env.cloud`. Eles estão no `.gitignore`.
 
@@ -840,33 +803,32 @@ Os arquivos estáticos da Fase 0 (`index.html`, `css/style.css` e `js/app.js`, q
 pokedex-frontend/
 ├── apps/
 │   ├── api/                       # NestJS 11 + Prisma 6 + Redis + Kafka + Socket.IO
-│   │   ├── prisma/                #   schema.prisma (18 modelos, 7 enums) e 6 migrações (+ vector/FTS DevkitKnowledgeChunk)
+│   │   ├── prisma/                #   schema.prisma (14 modelos, 5 enums) e 7 migrações
 │   │   └── src/
-│   │       ├── common/            #   guards, filtros, pipes, middleware, telemetria (OTel 3 sinais + métricas IA + Sentry Envelope v7 + AuditTrail), crypto
-│   │       ├── config/            #   env.schema.ts (validação fail-fast com Zod + IA/RAG/MCP timeouts)
+│   │       ├── common/            #   guards, filtros, pipes, middleware, telemetria (OTel 3 sinais + Sentry Envelope v7 + AuditTrail), crypto
+│   │       ├── config/            #   env.schema.ts (validação fail-fast com Zod)
 │   │       ├── infra/             #   Prisma, Redis, Kafka e probes de saúde
-│   │       └── modules/           #   auth (SOLID IAM: AuthService fachada, 5 services, 5 repositórios [TrainerAccount, AuthToken, MfaTotp, Passkey, TrainerOAuth], totp-crypto.util, SessionIssuer, OutboxPublisher, GoogleOAuth*), characters (CharacterRepository, CharactersService, CharactersController + criação livre e alocação atômica), devkit-agent (LangChain + LangGraph StateGraph `retrieve_context -> agent -> tools`, DevkitRagService/Repository híbrido pgvector+FTS, DevkitLlmFactoryService + fallback determinístico, PostgresSaver/MemorySaver, McpDevkitBridgeService + McpSessionFactory, DevkitAgentSecurityService Onda 5, DevkitThreadRepository), pokedex (UpstreamCircuitBreaker, PokeApiHttpCacheClient, PokeApiResourceFetcher, PokeApiCacheService, PokedexCatalogService, PokedexEnrichmentService, PokedexEncyclopediaController, PokedexEncyclopediaService, PokedexSlotsService com swapSlots, specs, mappers e PokedexSlotRepository com swapSlotsWithOutbox) · events (OutboxEventRepository, BaseIdempotentKafkaConsumer) · notifications · world · health · system (System, Telemetry, ClientTelemetry)
-│   ├── mcp/                       # @pokeverse/mcp (+ @pokeverse/mcp/server): Servidor MCP Game Devkit (stdio + InMemoryTransport: 10 tools, 5 resources, 3 prompts — GLB, texturas, Havok, Babylon, HUD, RAG/docs e checks)
-│   └── web/                       # Angular 22 Standalone + Zoneless + Babylon.js 9 + Havok
+│   │       └── modules/           #   auth (SOLID IAM: AuthService fachada, 5 services, 5 repositórios [TrainerAccount, AuthToken, MfaTotp, Passkey, TrainerOAuth], totp-crypto.util, SessionIssuer, OutboxPublisher, GoogleOAuth*), pokedex (UpstreamCircuitBreaker, PokeApiHttpCacheClient, PokeApiResourceFetcher, PokeApiCacheService, PokedexCatalogService, PokedexEnrichmentService, PokedexEncyclopediaController, PokedexEncyclopediaService, PokedexSlotsService com swapSlots, specs, mappers e PokedexSlotRepository com swapSlotsWithOutbox) · events (OutboxEventRepository, BaseIdempotentKafkaConsumer) · notifications · world · health · system (System, Telemetry, ClientTelemetry)
+│   └── web/                       # Angular 22 Standalone + Zoneless + Babylon.js 9
 │       ├── functions/             #   Cloudflare Pages Functions (proxy same-origin)
-│       ├── public/assets/game/    #   Exportados do jogo (models, sprites, ui, icons, fonts, audio, textures/atlas-paleta.png, asset-manifest.json, CREDITS.txt)
+│       ├── public/assets/         #   Draco WASM/JS (`/assets/draco/`) e ícones públicos
 │       └── src/
-│           ├── app/core/          #   guards · interceptors (auth + telemetryTrace) · http (api-error.util) · audio (AudioEngineService) · engine-ports (avatar-stage.port.ts, babylon-stage.util.ts, babylon-physics.util.ts) · telemetry (WebTelemetryService RUM + GlobalErrorHandler + traceparent) · stores (ApiCredits, Audio, Auth, AuthCrossTabSync, AuthRecovery, SecurityIam, PrivacyConsent, Quality, Scenario, SystemStatus, WorldTicker) · suítes auth-iam, privacy-consent e web-telemetry
-│           ├── app/features/      #   title-screen (/) · home-hub (/inicio) · devkit-agent (/devkit: Estúdio LangChain + LangGraph HITL com Sidebar, ChatPanel, Store, ApiClient + devkit-agent.spec.ts) · character-studio (/personagem: Holograma 3D Babylon.js com 2 modelos CC0, RadarChart, SkillTrainer em cascata, BazaarPanel 8%, CreatorForm, SheetView, Store, ApiClient + character-studio.spec.ts) · pokedex-device (services/ [PokedexApiClient, PokedexAttributeLookupService, PokedexFiltersStore, PokedexCompareStore, PokedexVisorDetailStore, PokedexLocalSlotsStorage, PokedexInputShortcuts, PokedexLidPhysics, PokedexRpgNav, mapper/compare/stat-calc/damage-sim/visor-format/nav/companions/attribute-search utils], directives/ [pvRpgFocusable, pvRpgEditForm], components/ [Cover, SearchPanel, FiltersPanel, PhysicalControls, Visor + visor-tabs/ + visor-modes/ (Holocron 3D, Comparador 1v1, Calculadora Competitiva + DamageSim + SpreadIO, Enciclopédia + Atlas das Regiões), SlotsConfig com Drag & Drop, SlotsGrid, SlotConfirmDialog] e suítes pokedex-device, pokedex-ui-states, pokedex-visor-tabs, pokedex-filters-compare, pokedex-visor-expand-calc, pokedex-attribute-lookup.service, pokedex-catalog-companions.util, pokedex-attribute-search.util) · holocron (HolocronStore, HolocronStage, holocron-babylon.renderer/orbit/media-loader + holocron-audio.spec.ts) · encyclopedia (EncyclopediaStore + EncyclopediaDetailPanel consumidos no visor da Pokédex + encyclopedia-page.spec.ts) · regions-museum (RegionsAtlasPanel, MuseumStore, MuseumRegionInspector embutidos na Enciclopédia da Pokédex + regions-atlas-panel.spec.ts; /museu redireciona) · under-construction
+│           ├── app/core/          #   guards · interceptors (auth + telemetryTrace) · http (api-error.util) · audio (AudioEngineService) · engine-ports (babylon-stage.util.ts) · telemetry (WebTelemetryService RUM + GlobalErrorHandler + traceparent) · stores (ApiCredits, Audio, Auth, AuthCrossTabSync, AuthRecovery, SecurityIam, PrivacyConsent, Quality, Scenario, SystemStatus, WorldTicker) · suítes auth-iam, privacy-consent e web-telemetry
+│           ├── app/features/      #   title-screen (/) · home-hub (/inicio) · pokedex-device (services/ [PokedexApiClient, PokedexAttributeLookupService, PokedexFiltersStore, PokedexCompareStore, PokedexVisorDetailStore, PokedexLocalSlotsStorage, PokedexInputShortcuts, PokedexLidPhysics, PokedexRpgNav, mapper/compare/stat-calc/damage-sim/visor-format/nav/companions/attribute-search utils], directives/ [pvRpgFocusable, pvRpgEditForm], components/ [Cover, SearchPanel, FiltersPanel, PhysicalControls, Visor + visor-tabs/ + visor-modes/ (Holocron 3D, Comparador 1v1, Calculadora Competitiva + DamageSim + SpreadIO, Enciclopédia + Atlas das Regiões), SlotsConfig com Drag & Drop, SlotsGrid, SlotConfirmDialog] e suítes pokedex-device, pokedex-ui-states, pokedex-visor-tabs, pokedex-filters-compare, pokedex-visor-expand-calc, pokedex-attribute-lookup.service, pokedex-catalog-companions.util, pokedex-attribute-search.util) · holocron (HolocronStore, HolocronStage, holocron-babylon.renderer/orbit/media-loader + holocron-audio.spec.ts) · encyclopedia (EncyclopediaStore + EncyclopediaDetailPanel consumidos no visor da Pokédex + encyclopedia-page.spec.ts) · regions-museum (RegionsAtlasPanel, MuseumStore, MuseumRegionInspector embutidos na Enciclopédia da Pokédex + regions-atlas-panel.spec.ts; /museu redireciona)
 │           ├── app/shared/        #   components (CrySpectrogramComponent, PokeballMarkComponent) · data (regions-atlas.data.ts com 9 regiões) · utils (pokemon-type-style.util.ts) · HUD (_hud-controls.scss, Topbar, ModulesMenu, UserMenu, SettingsMenu, CenariosBackdrop) · diálogos (ApiCredits, VisitorLock + auth-dialog-validator.util, SecuritySettings, PrivacyConsent) e diretivas (RequiresTrainer, MainHeading, DialogLightDismiss)
 │           ├── app/testing/       #   test-fixtures.spec-helper.ts, pokemon-bundle-fixture.spec-helper.ts e visor-fixtures.spec-helper.ts (fixtures compartilhados Vitest/E2E) + app-shell.spec.ts na raiz de app/
 │           └── styles/            #   _tokens.scss (--pv-*, --pv-hud-*, --pv-rpg-*) · _pokemon-types.scss (paleta 18 tipos) · _primitives.scss (.pv-glass-card, .pv-btn*, .pv-chip, .pv-badge, .pv-dialog*) · _pokedex-classic.scss + parciais styles/pokedex/ (_chassis-3d, _search-scanner, _controls-dpad, _slots-grid, _visor-lcd, _visor-tabs, _filters-panel)
 ├── packages/
-│   └── shared/                    # @pokeverse/shared (+ subpath @pokeverse/shared/pokedex-encyclopedia): schemas Zod (devkit-agent.schemas.ts, rbac.schemas.ts `devkit:run`, auth, pokedex, character, events, telemetry), Personagem Livre, busca fuzzy, matriz 0x..4x, 51 endpoints, Laboratório, motor de dano 1v1 e Showdown I/O
+│   └── shared/                    # @pokeverse/shared (+ subpath @pokeverse/shared/pokedex-encyclopedia): schemas Zod (auth, pokedex, events, telemetry), busca fuzzy, matriz 0x..4x, 51 endpoints, Laboratório, motor de dano 1v1 e Showdown I/O
 ├── infra/
 │   ├── docker/                    # api.Dockerfile e docker-compose.yml (dados + observabilidade + perfil datadog)
 │   └── observability/             # otel-collector, prometheus (+ alerts.yml), loki, promtail, tempo e grafana
-├── scripts/                       # ui-quality-gate.mjs (CDP), game-assets-gate.mjs, audit-game-boundaries.mjs, blender/ (atlas_studio_addon.py, atlas-palette.json), sonar-quality-gate.mjs, sonar-cpd-parity.mjs, sonar-parity-rules.mjs, ci-parity-checks.mjs, verify-docker-build.mjs, verify-commit-fast.mjs, run-verify-suite.mjs, quality-gate.spec.mjs e setup-git-hooks.mjs
+├── scripts/                       # ui-quality-gate.mjs (CDP), sync-draco-assets.mjs, sonar-quality-gate.mjs, sonar-cpd-parity.mjs, sonar-parity-rules.mjs, ci-parity-checks.mjs, verify-docker-build.mjs, verify-commit-fast.mjs, run-verify-suite.mjs, quality-gate.spec.mjs e setup-git-hooks.mjs
 ├── .githooks/                     # Hooks Git versionados (pre-commit -> verify:commit, pre-push -> verify:push)
 ├── .github/                       # CODEOWNERS, pull_request_template.md e workflows (ci.yml, deploy.yml)
 ├── assets/                        # Cenários WebP (-desktop e -mobile) e texturas da galeria
-├── docs/                          # Documentação (00 a 28), Growth/SEO (`growth-e-marketing/`), Capítulo 00 e Manual Capítulo 01 (`capitulo-01-guia-de-estudos/`)
-├── eslint.base.mjs                # Base compartilhada do ESLint v9 para os 4 workspaces
+├── docs/                          # Documentação (00 a 23), Growth/SEO (`growth-e-marketing/`), Capítulo 00 e Manual Capítulo 01 (`capitulo-01-guia-de-estudos/`)
+├── eslint.base.mjs                # Base compartilhada do ESLint v9 para os 3 workspaces
 └── AGENTS.md                      # Regras inegociáveis de fidelidade visual e engenharia
 ```
 
@@ -883,7 +845,7 @@ pokedex-frontend/
 | 00 | [Visão geral, regras de acesso e roadmap](docs/00-visao-geral-e-roadmap.md) |
 | 01 | [Arquitetura do monorepo e padrões de engenharia](docs/01-arquitetura-monorepo-e-padroes.md) |
 | 02 | [Front-end Angular, HUD de jogo e gerenciamento de estado](docs/02-frontend-angular-hud-e-estado.md) |
-| 03 | [Motores gráficos: Phaser 3 e Babylon.js 9 + Havok (WebGL2/GLSL)](docs/03-motores-graficos-phaser-e-threejs.md) |
+| 03 | [Motores gráficos: Phaser 3 e Babylon.js 9 (WebGL2/GLSL)](docs/03-motores-graficos-phaser-e-threejs.md) |
 | 04 | [Back-end NestJS, autenticação e segurança](docs/04-backend-nestjs-auth-e-seguranca.md) |
 | 05 | [PostgreSQL e Prisma ORM](docs/05-banco-de-dados-postgresql-e-prisma.md) |
 | 06 | [Cache Redis e mensageria Kafka / Redpanda](docs/06-cache-redis-e-eventos-kafka.md) |
@@ -902,12 +864,7 @@ pokedex-frontend/
 | 19 | [Observabilidade híbrida: OpenTelemetry, Prometheus, Loki, Tempo, Grafana, Sentry e Datadog](docs/19-observabilidade-telemetria-e-monitoramento.md) |
 | 20 | [Polimento visual, Design System e dívida estética do front-end](docs/20-polimento-visual-e-design-system-frontend.md) |
 | 22 | [Observabilidade em produção, guia operacional e especificação do Painel Admin (`/admin`)](docs/22-observabilidade-em-producao-uso-e-painel-admin.md) |
-| 23 | [**Plano Mestre: Separação Pokédex × Jogo e Evolução IA/MCP/RAG/Infra**](docs/23-plano-separacao-e-evolucao-ia-infra.md) |
-| 24 | [**Diagnóstico de Erros: Infra, RAG, MCP, LangChain e LangGraph (`ERR-01..08`)**](docs/24-diagnostico-erros-ia-mcp-rag-infra.md) |
-| 25 | [Guia Completo de MCP (Model Context Protocol)](docs/25-guia-mcp-model-context-protocol.md) |
-| 26 | [Guia Completo de RAG & Busca Híbrida (`pgvector` + FTS)](docs/26-guia-rag-busca-hibrida-pgvector.md) |
-| 27 | [Guia Completo de LangChain e LangGraph (Do Zero ao Grafo HITL)](docs/27-guia-langchain-e-langgraph.md) |
-| 28 | [Guia do Blender (`Atlas Vivo Studio`) e de Todas as Ferramentas do Projeto](docs/28-guia-blender-e-ferramentas-do-projeto.md) |
+| 23 | [**Registro de Arquitetura: Separação Pokédex × Covenant Engine**](docs/23-plano-separacao-e-evolucao-ia-infra.md) |
 | **Growth** | **[SEO Técnico, Divulgação, Comunidades e Métricas de Produto](docs/growth-e-marketing/README.md)** |
 | Guia 00 | **[Capítulo 00 — Guia de estudos da Pokédex (Fase 0)](docs/capitulo-00-guia-de-estudos-pokedex.md)**, a "colinha" e manual técnico para a apresentação no Senac |
 | Guia 01 | **[Capítulo 01 — Manual Técnico e Guia de Estudos Full-Stack](docs/capitulo-01-guia-de-estudos-pokedex.md)** (`docs/capitulo-01-guia-de-estudos/`: Vols. 01–03 concluídos — Anatomia de Pastas/Arquivos, Linguagens/Frameworks/Estruturas de Dados com exemplos reais + `@pokeverse/shared` e Glossário Técnico; Vols. 04–10 planejados) |

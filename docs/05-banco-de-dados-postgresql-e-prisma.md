@@ -12,8 +12,6 @@ O **PostgreSQL** é a fonte de verdade transacional (**ACID**) para contas de tr
 erDiagram
   TRAINER ||--o{ REFRESH_TOKEN : "possui sessões"
   TRAINER ||--o{ POKEDEX_SLOT : "salva até 10 slots"
-  TRAINER ||--o{ CHARACTER : "cria até 5 personagens"
-  CHARACTER ||--|| CHARACTER_ATTRIBUTE : "aloca 7 atributos"
   TRAINER ||--o{ POKEMON_TEAM : "monta equipes"
   POKEMON_TEAM ||--o{ POKEMON_TEAM_MEMBER : "contém até 6"
   TRAINER ||--o{ ARCADE_SAVE_STATE : "salva progresso"

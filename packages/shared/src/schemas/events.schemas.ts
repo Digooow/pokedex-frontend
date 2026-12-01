@@ -3,9 +3,6 @@ import * as z from 'zod';
 export const KAFKA_TOPICS = {
   WORLD_EVENTS: 'pokeverse.world.events.v1',
   NOTIFICATIONS_EMAIL: 'pokeverse.notifications.email.v1',
-  ARCADE_SAVESTATE: 'pokeverse.arcade.savestate.v1',
-  BATTLE_MATCHMAKING: 'pokeverse.battle.matchmaking.v1',
-  BATTLE_RESULTS: 'pokeverse.battle.results.v1',
   DLQ: 'pokeverse.dlq.v1',
 } as const;
 

@@ -10,27 +10,14 @@
         }
       </h1>
       <p class="hub-hero__subtitle">
-        Escolha para onde seguir no PokéVerse. A Pokédex centraliza fichas, Holocron 3D,
-        Comparador 1v1, Calculadora de Atributos, Enciclopédia e Atlas das Regiões.
+        Explore a Pokédex 3D completa com fichas enciclopédicas, Holocron 3D, Comparador 1v1,
+        Calculadora de Atributos e 10 Slots sincronizados na nuvem.
       </p>
     </div>
 
     <div class="hub-hero__actions">
       <a routerLink="/pokedex" class="pv-btn pv-btn--primary">Abrir Pokédex</a>
-      <a routerLink="/personagem" class="pv-btn pv-btn--secondary">Criar Personagem</a>
-      @if (auth.isAuthenticated()) {
-        <a routerLink="/devkit" class="pv-btn pv-btn--secondary">Assistente Devkit IA</a>
-      } @else {
-        <button
-          type="button"
-          class="pv-btn pv-btn--secondary"
-          pvRequiresTrainer="Assistente Devkit MCP"
-          lockedDescription="Orquestra ferramentas @pokeverse/mcp via LangGraph e Gemini com aprovação humana (HITL)."
-          lockedRoute="/devkit"
-        >
-          Assistente Devkit IA
-        </button>
-      }
+      <a routerLink="/enciclopedia" class="pv-btn pv-btn--secondary">Enciclopédia &amp; Atlas</a>
       @if (!auth.isAuthenticated()) {
         <button type="button" class="pv-btn pv-btn--secondary" (click)="requestTrainerLogin()">
           Entrar / Criar Conta
@@ -45,29 +32,15 @@
       <li class="pv-glass-card hub-card">
         <div class="hub-card__head">
           <span class="hub-card__key tabular-nums">{{ mod.shortcut }}</span>
-          <span class="hub-card__access">
-            {{ mod.requiresTrainer ? 'Treinador' : 'Público' }}
-          </span>
+          <span class="hub-card__access">Público</span>
         </div>
 
         <h2 class="hub-card__title">{{ mod.label }}</h2>
         <p class="hub-card__desc">{{ mod.summary }}</p>
 
-        @if (mod.requiresTrainer && !auth.isAuthenticated()) {
-          <button
-            type="button"
-            class="pv-btn pv-btn--secondary hub-card__cta"
-            [pvRequiresTrainer]="mod.label"
-            [lockedDescription]="mod.summary"
-            [lockedRoute]="mod.route"
-          >
-            Desbloquear {{ mod.label }}
-          </button>
-        } @else {
-          <a [routerLink]="mod.route" class="pv-btn pv-btn--primary hub-card__cta">
-            Acessar {{ mod.label }} →
-          </a>
-        }
+        <a [routerLink]="mod.route" class="pv-btn pv-btn--primary hub-card__cta">
+          Acessar {{ mod.label }} →
+        </a>
       </li>
     }
   </ul>

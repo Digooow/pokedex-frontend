@@ -64,25 +64,6 @@ describe('OpenTelemetryService', () => {
     service.recordUnhandledError('api', 'INTERNAL_SERVER_ERROR');
     service.recordUnhandledError('web', 'CLIENT_UI_ERROR');
 
-    service.recordAiExecution({
-      stage: 'rag',
-      outcome: 'ok',
-      durationMs: 18,
-    });
-    service.recordAiExecution({
-      stage: 'mcp',
-      outcome: 'ok',
-      durationMs: 22,
-    });
-    service.recordAiExecution({
-      stage: 'graph',
-      outcome: 'ok',
-      durationMs: 140,
-      tokensUsed: 320,
-      fallback: true,
-      provider: 'deterministic-fallback',
-    });
-
     const spanValue = await service.withSpan(
       'test.operation',
       { 'test.flag': true },
@@ -123,13 +104,6 @@ describe('OpenTelemetryService', () => {
       unhandledApiErrors: 1,
       clientUiErrors: 1,
       rumSamplesCount: 1,
-    });
-    expect(snapshot.ai).toEqual({
-      runsCount: 1,
-      ragRetrievalsCount: 1,
-      mcpCallsCount: 1,
-      fallbackCount: 1,
-      p95DurationMs: 140,
     });
 
     await service.onModuleDestroy();

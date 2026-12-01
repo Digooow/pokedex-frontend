@@ -49,7 +49,7 @@ describe('AuthStore & SecurityIamStore', () => {
     const router = TestBed.inject(Router);
     router.resetConfig(routes);
     const navSpy = vi.spyOn(router, 'navigateByUrl');
-    auth.requestTrainerAccess('Verificar E-mail', 'Confirme seu OTP.', '/arena', 'verify-email');
+    auth.requestTrainerAccess('Verificar E-mail', 'Confirme seu OTP.', '/pokedex', 'verify-email');
     expect(auth.visitorPrompt()).not.toBeNull();
 
     auth.verifyEmailOtp({ email: 'RED@POKEVERSE.DEV', code: '123456' });
@@ -58,9 +58,9 @@ describe('AuthStore & SecurityIamStore', () => {
       .flush({ message: 'E-mail verificado com sucesso.' });
     expect(auth.trainer()?.emailVerifiedAt).not.toBeNull();
     expect(auth.visitorPrompt()).toBeNull();
-    expect(navSpy).toHaveBeenCalledWith('/arena');
+    expect(navSpy).toHaveBeenCalledWith('/pokedex');
     await navSpy.mock.results[0]?.value;
-    expect(router.url).toBe('/arena');
+    expect(router.url).toBe('/pokedex');
 
     auth.logout();
     httpMock
