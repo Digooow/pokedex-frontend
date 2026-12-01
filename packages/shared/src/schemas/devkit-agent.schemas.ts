@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-export const DEVKIT_AGENT_PROMPT_VERSION = 'devkit-graph-v1' as const;
+export const DEVKIT_AGENT_PROMPT_VERSION = 'devkit-graph-v2' as const;
 
 export const DEVKIT_MCP_TOOL_NAMES = [
   'inspect_glb_asset',
@@ -11,6 +11,8 @@ export const DEVKIT_MCP_TOOL_NAMES = [
   'build_character_blueprint',
   'audit_hud_tokens_and_contrast',
   'run_workspace_check',
+  'search_devkit_knowledge',
+  'read_devkit_resource',
 ] as const;
 
 export type DevkitMcpToolName = (typeof DEVKIT_MCP_TOOL_NAMES)[number];
@@ -50,11 +52,29 @@ export const DevkitToolCallTraceSchema = z.object({
 });
 export type DevkitToolCallTrace = z.infer<typeof DevkitToolCallTraceSchema>;
 
+export const DevkitRagSourceSchema = z.object({
+  sourcePath: z.string().min(1).max(200),
+  title: z.string().min(1).max(160),
+  section: z.string().min(1).max(160),
+  snippet: z.string().min(1).max(600),
+  matchType: z.enum(['hybrid', 'vector', 'lexical']),
+  score: z.number().nonnegative(),
+});
+export type DevkitRagSource = z.infer<typeof DevkitRagSourceSchema>;
+
+export const DevkitPendingCallItemSchema = z.object({
+  toolName: z.string().min(1).max(80),
+  argsPreview: z.record(z.string(), z.unknown()),
+  requiresApproval: z.boolean(),
+});
+export type DevkitPendingCallItem = z.infer<typeof DevkitPendingCallItemSchema>;
+
 export const DevkitPendingApprovalSchema = z.object({
   interruptId: z.string().min(1).max(128),
   toolName: z.string().min(1).max(80),
   reason: z.string().min(1).max(400),
   argsPreview: z.record(z.string(), z.unknown()),
+  pendingCalls: z.array(DevkitPendingCallItemSchema).optional(),
   requestedAt: z.iso.datetime(),
 });
 export type DevkitPendingApproval = z.infer<typeof DevkitPendingApprovalSchema>;
@@ -64,6 +84,7 @@ export const DevkitAgentMessageSchema = z.object({
   role: z.enum(['user', 'assistant', 'system', 'tool']),
   content: z.string().max(24_000),
   toolCalls: z.array(DevkitToolCallTraceSchema).optional(),
+  ragSources: z.array(DevkitRagSourceSchema).optional(),
   createdAt: z.iso.datetime(),
 });
 export type DevkitAgentMessage = z.infer<typeof DevkitAgentMessageSchema>;
@@ -105,6 +126,31 @@ export const DevkitMcpToolDescriptorSchema = z.object({
 });
 export type DevkitMcpToolDescriptor = z.infer<typeof DevkitMcpToolDescriptorSchema>;
 
+export const DevkitMcpResourceDescriptorSchema = z.object({
+  uri: z.string().min(1).max(160),
+  name: z.string().min(1).max(80),
+  title: z.string().min(1).max(120),
+  description: z.string().min(1).max(400),
+});
+export type DevkitMcpResourceDescriptor = z.infer<typeof DevkitMcpResourceDescriptorSchema>;
+
+export const DevkitMcpPromptDescriptorSchema = z.object({
+  name: z.string().min(1).max(80),
+  title: z.string().min(1).max(120),
+  description: z.string().min(1).max(400),
+  argumentNames: z.array(z.string().min(1).max(60)),
+});
+export type DevkitMcpPromptDescriptor = z.infer<typeof DevkitMcpPromptDescriptorSchema>;
+
+export const DevkitRagStatusSchema = z.object({
+  enabled: z.boolean(),
+  backend: z.enum(['pgvector-hybrid', 'fts-hybrid', 'memory-hybrid']),
+  embeddingMode: z.enum(['gemini', 'deterministic-lexical']),
+  chunkCount: z.number().int().nonnegative(),
+  sourceCount: z.number().int().nonnegative(),
+});
+export type DevkitRagStatus = z.infer<typeof DevkitRagStatusSchema>;
+
 export const DevkitAgentCatalogResponseSchema = z.object({
   provider: DevkitAgentProviderSchema,
   modelName: z.string().min(1).max(80),
@@ -115,6 +161,9 @@ export const DevkitAgentCatalogResponseSchema = z.object({
   dailyTokensRemaining: z.number().int().nonnegative(),
   tools: z.array(DevkitMcpToolDescriptorSchema),
   resources: z.array(z.string().min(1).max(120)),
+  resourceDetails: z.array(DevkitMcpResourceDescriptorSchema).optional(),
+  promptTemplates: z.array(DevkitMcpPromptDescriptorSchema).optional(),
+  rag: DevkitRagStatusSchema.optional(),
 });
 export type DevkitAgentCatalogResponse = z.infer<typeof DevkitAgentCatalogResponseSchema>;
 

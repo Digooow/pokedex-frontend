@@ -1,41 +1,33 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { DynamicStructuredTool } from '@langchain/core/tools';
 import type { StructuredToolInterface } from '@langchain/core/tools';
-import { MCPAdapter } from '@langchain/mcp-adapters';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createPokeverseMcpServer, findRepoRoot } from '@pokeverse/mcp/server';
-import {
-  DEVKIT_SENSITIVE_MCP_TOOLS,
-  type DevkitMcpToolDescriptor,
-  type DevkitMcpToolName,
+import { findRepoRoot } from '@pokeverse/mcp/server';
+import type {
+  DevkitMcpPromptDescriptor,
+  DevkitMcpResourceDescriptor,
+  DevkitMcpToolDescriptor,
 } from '@pokeverse/shared';
+import {
+  TELEMETRY_METRICS_PORT,
+  type TelemetryMetricsPort,
+} from '../../common/telemetry/telemetry.port';
 import type { ApiEnvConfig } from '../../config/env.schema';
+import { runWithTimeout } from './devkit-rag-embedding.util';
+import {
+  type McpSessionHandle,
+  createInMemoryMcpSession,
+  createStdioMcpSession,
+} from './mcp-session.factory';
 
-interface McpSessionHandle {
-  readonly mode: 'in-memory' | 'stdio';
-  readonly tools: StructuredToolInterface[];
-  readonly descriptors: DevkitMcpToolDescriptor[];
-  readonly resourceUris: string[];
-  close(): Promise<void>;
-}
+export { buildAllowedStdioEnv } from './mcp-session.factory';
 
-function formatMcpContentResult(result: {
-  readonly content?: ReadonlyArray<{
-    readonly type: string;
-    readonly text?: string;
-  }>;
-}): string {
-  const parts = (result.content ?? [])
-    .map((block) =>
-      typeof block.text === 'string' ? block.text : JSON.stringify(block),
-    )
-    .filter(Boolean);
-  return parts.join('\n') || '{}';
+export interface McpResourceSnapshot {
+  readonly uri: string;
+  readonly name: string;
+  readonly title: string;
+  readonly text: string;
 }
 
 export function isSensitiveDevkitToolCall(
@@ -55,11 +47,18 @@ export function isSensitiveDevkitToolCall(
 @Injectable()
 export class McpDevkitBridgeService implements OnModuleDestroy {
   private readonly transportMode: 'in-memory' | 'stdio';
+  private readonly toolTimeoutMs: number;
   private readonly repoRoot: string;
   private sessionPromise: Promise<McpSessionHandle> | null = null;
 
-  constructor(config: ConfigService<ApiEnvConfig, true>) {
+  constructor(
+    config: ConfigService<ApiEnvConfig, true>,
+    @Optional()
+    @Inject(TELEMETRY_METRICS_PORT)
+    private readonly telemetry?: TelemetryMetricsPort,
+  ) {
     this.transportMode = config.get('MCP_TRANSPORT_MODE', { infer: true });
+    this.toolTimeoutMs = config.get('MCP_TOOL_TIMEOUT_MS', { infer: true });
     this.repoRoot = findRepoRoot(process.cwd());
   }
 
@@ -82,6 +81,29 @@ export class McpDevkitBridgeService implements OnModuleDestroy {
     return session.resourceUris;
   }
 
+  async listResourceDescriptors(): Promise<DevkitMcpResourceDescriptor[]> {
+    const session = await this.ensureSession();
+    return session.resourceDescriptors;
+  }
+
+  async listPromptDescriptors(): Promise<DevkitMcpPromptDescriptor[]> {
+    const session = await this.ensureSession();
+    return session.promptDescriptors;
+  }
+
+  async readAllResources(): Promise<readonly McpResourceSnapshot[]> {
+    const session = await this.ensureSession();
+    const contents = await Promise.all(
+      session.resourceDescriptors.map(async (desc) => ({
+        uri: desc.uri,
+        name: desc.name,
+        title: desc.title,
+        text: await session.readResource(desc.uri).catch(() => ''),
+      })),
+    );
+    return contents.filter((entry) => entry.text.length > 0);
+  }
+
   async onModuleDestroy(): Promise<void> {
     if (!this.sessionPromise) {
       return;
@@ -102,6 +124,11 @@ export class McpDevkitBridgeService implements OnModuleDestroy {
   }
 
   private createSession(): Promise<McpSessionHandle> {
+    const invokeWithTelemetry = (
+      toolName: string,
+      callFn: () => Promise<string>,
+    ) => this.invokeToolWithTelemetry(toolName, callFn);
+
     if (this.transportMode === 'stdio') {
       const cliEntry = path.join(
         this.repoRoot,
@@ -111,121 +138,45 @@ export class McpDevkitBridgeService implements OnModuleDestroy {
         'index.js',
       );
       if (fs.existsSync(cliEntry)) {
-        return this.createStdioMcpSession(cliEntry);
+        return createStdioMcpSession({
+          repoRoot: this.repoRoot,
+          cliEntry,
+          invokeWithTelemetry,
+        });
       }
     }
-    return this.createInMemoryMcpSession();
+    return createInMemoryMcpSession({
+      repoRoot: this.repoRoot,
+      invokeWithTelemetry,
+    });
   }
 
-  private async createInMemoryMcpSession(): Promise<McpSessionHandle> {
-    const server: McpServer = createPokeverseMcpServer(this.repoRoot);
-    const client = new Client({
-      name: 'pokeverse-api-langgraph',
-      version: '0.1.0',
-    });
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
-
-    const [toolList, resourceList] = await Promise.all([
-      client.listTools(),
-      client.listResources(),
-    ]);
-
-    const tools: StructuredToolInterface[] = toolList.tools.map(
-      (mcpTool) =>
-        new DynamicStructuredTool({
-          name: mcpTool.name,
-          description: mcpTool.description ?? mcpTool.name,
-          schema: mcpTool.inputSchema,
-          func: async (args: Record<string, unknown>) => {
-            const response = await client.callTool({
-              name: mcpTool.name,
-              arguments: args,
-            });
-            const content = Array.isArray(response.content)
-              ? (response.content as ReadonlyArray<{
-                  readonly type: string;
-                  readonly text?: string;
-                }>)
-              : undefined;
-            const formatted = formatMcpContentResult({ content });
-            if (response.isError) {
-              throw new Error(formatted);
-            }
-            return formatted;
-          },
-        }),
-    );
-
-    const descriptors = toolList.tools.map((tool) => ({
-      name: tool.name,
-      title: tool.title ?? tool.name,
-      description: tool.description ?? tool.name,
-      requiresApproval: DEVKIT_SENSITIVE_MCP_TOOLS.includes(
-        tool.name as DevkitMcpToolName,
-      ),
-    }));
-
-    return {
-      mode: 'in-memory',
-      tools,
-      descriptors,
-      resourceUris: resourceList.resources.map((res) => res.uri),
-      close: async () => {
-        await Promise.all([client.close(), server.close()]);
-      },
-    };
-  }
-
-  private async createStdioMcpSession(
-    cliEntry: string,
-  ): Promise<McpSessionHandle> {
-    const mcpClient = new MCPAdapter({
-      throwOnLoadError: true,
-      prefixToolNameWithServerName: false,
-      servers: {
-        'pokeverse-devkit': {
-          transport: 'stdio',
-          command: process.execPath,
-          args: [cliEntry],
-          env: {
-            ...process.env,
-            POKEVERSE_REPO_ROOT: this.repoRoot,
-          },
-        },
-      },
-    });
-
-    const [tools, resourcesMap] = await Promise.all([
-      mcpClient.listTools(),
-      mcpClient.listResources('pokeverse-devkit'),
-    ]);
-
-    const descriptors: DevkitMcpToolDescriptor[] = tools.map((tool) => ({
-      name: tool.name,
-      title: tool.name,
-      description: tool.description,
-      requiresApproval: DEVKIT_SENSITIVE_MCP_TOOLS.includes(
-        tool.name as DevkitMcpToolName,
-      ),
-    }));
-
-    const resourceUris = Object.values(resourcesMap)
-      .flat()
-      .map((entry) => entry.uri);
-
-    return {
-      mode: 'stdio',
-      tools,
-      descriptors,
-      resourceUris,
-      close: async () => {
-        await mcpClient.close();
-      },
-    };
+  private async invokeToolWithTelemetry(
+    toolName: string,
+    callFn: () => Promise<string>,
+  ): Promise<string> {
+    const started = Date.now();
+    try {
+      const output = await runWithTimeout(
+        callFn(),
+        this.toolTimeoutMs,
+        `Timeout (${this.toolTimeoutMs}ms) na ferramenta MCP "${toolName}".`,
+      );
+      this.telemetry?.recordAiExecution?.({
+        stage: 'mcp',
+        outcome: 'ok',
+        durationMs: Date.now() - started,
+        provider: this.transportMode,
+      });
+      return output;
+    } catch (error) {
+      this.telemetry?.recordAiExecution?.({
+        stage: 'mcp',
+        outcome: 'error',
+        durationMs: Date.now() - started,
+        provider: this.transportMode,
+      });
+      throw error;
+    }
   }
 }

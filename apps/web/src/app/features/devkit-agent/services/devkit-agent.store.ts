@@ -38,6 +38,11 @@ const STARTER_TUPLES = [
     'run_workspace_check',
     'Execute typecheck:mcp no workspace com validação humana (HITL).',
   ],
+  [
+    'Consultar Docs (RAG + MCP)',
+    'search_devkit_knowledge',
+    'Explique como funcionam MCP, RAG, LangChain e LangGraph neste projeto.',
+  ],
 ] as const;
 
 export const DEVKIT_STARTER_PROMPTS = STARTER_TUPLES.map(([label, tool, prompt]) => ({

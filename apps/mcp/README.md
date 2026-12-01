@@ -17,6 +17,8 @@ Servidor **Model Context Protocol (MCP)** em TypeScript estrito para desenvolvim
 | `build_character_blueprint` | Constrói e simula fichas de personagem sem classe (atributos, vitais, treino em cascata, arquétipos emergentes e contrato de cápsula/rig GLB) via `@pokeverse/shared`. |
 | `audit_hud_tokens_and_contrast` | Valida contraste WCAG 2.2 AA/AAA, consulta tokens `--pv-*` de `_tokens.scss` e verifica limites de componentes/bundle Angular. |
 | `run_workspace_check` | Executa scripts allowlisted (`typecheck:*`, `lint:*`, `audit:duplication`, `test:quality-gates`, `test:unit:*`, `build:*`) com timeout e saída limitada. |
+| `search_devkit_knowledge` | Busca por relevância na documentação pública do repositório (`README.md`, `AGENTS.md`, `docs/*.md`) e tokens de design para respostas fundamentadas (RAG/MCP). |
+| `read_devkit_resource` | Lê sob demanda o payload JSON ao vivo de qualquer Resource MCP registrado (`pokeverse://devkit/*`). |
 
 ## Recursos (`Resources`) e Prompts
 

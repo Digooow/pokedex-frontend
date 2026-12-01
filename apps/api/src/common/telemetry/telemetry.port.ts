@@ -5,6 +5,17 @@ export const TELEMETRY_METRICS_PORT = Symbol('TELEMETRY_METRICS_PORT');
 export type CacheMetricOutcome = 'hit' | 'miss' | 'stale-fallback';
 export type KafkaConsumeOutcome = 'processed' | 'duplicate' | 'dlq';
 export type ErrorSource = 'api' | 'web';
+export type AiExecutionStage = 'graph' | 'rag' | 'mcp' | 'llm';
+export type AiExecutionOutcome = 'ok' | 'hitl' | 'rejected' | 'error';
+
+export interface AiExecutionTelemetry {
+  readonly stage: AiExecutionStage;
+  readonly outcome: AiExecutionOutcome;
+  readonly durationMs: number;
+  readonly tokensUsed?: number;
+  readonly fallback?: boolean;
+  readonly provider?: string;
+}
 
 export interface TelemetryMetricsPort {
   withSpan<T>(
@@ -31,5 +42,6 @@ export interface TelemetryMetricsPort {
   recordWsBroadcast(eventType: string, traceId: string | null): void;
   recordRumSample(sample: ClientRumSample): void;
   recordUnhandledError(source: ErrorSource, errorCode: string): void;
+  recordAiExecution?(params: AiExecutionTelemetry): void;
   getSnapshot(): TelemetrySnapshot;
 }

@@ -46,6 +46,16 @@
         </h3>
       </div>
       <p class="devkit-hitl-card__reason">{{ approval.reason }}</p>
+      @if (approval.pendingCalls?.length) {
+        <ul class="devkit-trace-list">
+          @for (call of approval.pendingCalls!; track $index) {
+            <li class="devkit-trace-item tabular-nums">
+              <code>{{ call.toolName }}</code>
+              <span>{{ call.requiresApproval ? 'HITL obrigatório' : 'Leitura' }}</span>
+            </li>
+          }
+        </ul>
+      }
       <pre class="devkit-hitl-card__args">{{ formatArgsPreview(approval.argsPreview) }}</pre>
 
       <div class="devkit-hitl-card__controls">
@@ -123,6 +133,16 @@
               }
             </div>
             <pre class="devkit-msg__body">{{ msg.content }}</pre>
+            @if (msg.ragSources?.length) {
+              <ul class="devkit-rag-list" aria-label="Fontes RAG recuperadas">
+                @for (src of msg.ragSources!; track src.sourcePath + src.section) {
+                  <li class="devkit-rag-item tabular-nums">
+                    <strong>{{ src.sourcePath }} · {{ src.section }}</strong>
+                    <span>{{ src.matchType }} · score {{ src.score }}</span>
+                  </li>
+                }
+              </ul>
+            }
             @if (msg.toolCalls?.length) {
               <ul class="devkit-trace-list">
                 @for (trace of msg.toolCalls!; track trace.toolName + trace.durationMs) {

@@ -65,6 +65,13 @@ COPY --chown=node:node --from=builder /app/apps/mcp/package.json ./apps/mcp/pack
 COPY --chown=node:node --from=builder /app/apps/mcp/dist ./apps/mcp/dist
 COPY --chown=node:node --from=builder /app/apps/api/package.json ./apps/api/package.json
 COPY --chown=node:node --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --chown=node:node AGENTS.md README.md ./
+COPY --chown=node:node docs ./docs
+COPY --chown=node:node apps/mcp/README.md ./apps/mcp/README.md
+COPY --chown=node:node apps/web/src/styles/_tokens.scss ./apps/web/src/styles/_tokens.scss
+COPY --chown=node:node apps/web/public/assets/models ./apps/web/public/assets/models
+COPY --chown=node:node apps/web/public/assets/textures ./apps/web/public/assets/textures
+COPY --chown=node:node apps/web/public/assets/game ./apps/web/public/assets/game
 
 USER node
 

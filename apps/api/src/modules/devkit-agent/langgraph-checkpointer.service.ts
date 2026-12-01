@@ -46,7 +46,8 @@ export class LangGraphCheckpointerService implements OnModuleDestroy {
   }
 
   async deleteThreadCheckpoints(threadId: string): Promise<void> {
-    if (this.mode !== 'postgres') {
+    if (this.mode === 'memory') {
+      await this.memorySaver.deleteThread(threadId).catch(() => undefined);
       return;
     }
     try {

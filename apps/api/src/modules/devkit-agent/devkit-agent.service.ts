@@ -67,6 +67,9 @@ export class DevkitAgentService {
       dailyTokensRemaining,
       tools: runtime.tools,
       resources: runtime.resources,
+      resourceDetails: runtime.resourceDetails,
+      promptTemplates: runtime.promptTemplates,
+      rag: runtime.rag,
     });
   }
 

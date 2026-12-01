@@ -157,12 +157,26 @@
 }
 
 .devkit-messages,
-.devkit-trace-list {
+.devkit-trace-list,
+.devkit-rag-list {
   display: grid;
   gap: var(--pv-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.devkit-rag-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--pv-space-2);
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--pv-radius-xs);
+  border: 1px solid var(--pv-hud-ok-border);
+  background: var(--pv-hud-ok-surface);
+  font-size: 0.75rem;
+  color: var(--pv-hud-ok-ink);
 }
 
 .devkit-msg {

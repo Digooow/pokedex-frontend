@@ -101,6 +101,15 @@ export const TelemetrySnapshotSchema = z.object({
     clientUiErrors: z.number().int().nonnegative(),
     rumSamplesCount: z.number().int().nonnegative(),
   }),
+  ai: z
+    .object({
+      runsCount: z.number().int().nonnegative(),
+      ragRetrievalsCount: z.number().int().nonnegative(),
+      mcpCallsCount: z.number().int().nonnegative(),
+      fallbackCount: z.number().int().nonnegative(),
+      p95DurationMs: z.number().nonnegative(),
+    })
+    .optional(),
 });
 
 export type TelemetrySnapshot = z.infer<typeof TelemetrySnapshotSchema>;

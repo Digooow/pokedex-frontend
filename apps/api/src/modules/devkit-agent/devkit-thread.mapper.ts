@@ -99,12 +99,17 @@ export function buildSanitizedAssistantMessage(
       summary: sanitizeFn(trace.summary),
     }),
   );
+  const sanitizedSources = outcome.ragSources.map((src) => ({
+    ...src,
+    snippet: sanitizeFn(src.snippet).slice(0, 600),
+  }));
 
   return {
     id: randomUUID(),
     role: 'assistant',
     content: sanitizedText,
     ...(sanitizedTraces.length > 0 ? { toolCalls: sanitizedTraces } : {}),
+    ...(sanitizedSources.length > 0 ? { ragSources: sanitizedSources } : {}),
     createdAt: new Date().toISOString(),
   };
 }

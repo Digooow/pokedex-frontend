@@ -94,7 +94,7 @@ export async function startIntegrationBackingServices(): Promise<IntegrationBack
   let silo: StartedTestContainer | null = null;
 
   [pg, redis, redpanda, silo] = await Promise.all([
-    new PostgreSqlContainer('postgres:16-alpine').start(),
+    new PostgreSqlContainer('pgvector/pgvector:pg16').start(),
     new RedisContainer('redis:7-alpine').start(),
     new RedpandaContainer(
       'docker.redpanda.com/redpandadata/redpanda:v24.2.4',

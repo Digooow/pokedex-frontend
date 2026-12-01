@@ -175,8 +175,28 @@ describe('PokéVerse Game Devkit MCP Server', () => {
           'build_character_blueprint',
           'audit_hud_tokens_and_contrast',
           'run_workspace_check',
+          'search_devkit_knowledge',
+          'read_devkit_resource',
         ]),
       );
+
+      const knowledgeCall = await client.callTool({
+        name: 'search_devkit_knowledge',
+        arguments: { query: 'LangGraph checkpointer PostgresSaver', limit: 3 },
+      });
+      expect(knowledgeCall.isError).not.toBe(true);
+
+      const resourceToolCall = await client.callTool({
+        name: 'read_devkit_resource',
+        arguments: { uri: 'pokeverse://devkit/architecture' },
+      });
+      expect(resourceToolCall.isError).not.toBe(true);
+
+      const unknownResourceCall = await client.callTool({
+        name: 'read_devkit_resource',
+        arguments: { uri: 'pokeverse://devkit/nonexistent' },
+      });
+      expect(unknownResourceCall.isError).toBe(true);
 
       const glbCall = await client.callTool({
         name: 'inspect_glb_asset',

@@ -17,6 +17,9 @@ export interface OtelInstruments {
   readonly webVitalsHistogram: Histogram;
   readonly unhandledErrorsCounter: Counter;
   readonly clientUiErrorsCounter: Counter;
+  readonly aiExecutionsCounter: Counter;
+  readonly aiDurationHistogram: Histogram;
+  readonly aiTokensCounter: Counter;
 }
 
 export function createOtelInstruments(meter: Meter): OtelInstruments {
@@ -44,6 +47,11 @@ export function createOtelInstruments(meter: Meter): OtelInstruments {
     }),
     unhandledErrorsCounter: meter.createCounter('app.unhandled_errors'),
     clientUiErrorsCounter: meter.createCounter('client.ui_errors'),
+    aiExecutionsCounter: meter.createCounter('ai.devkit.executions'),
+    aiDurationHistogram: meter.createHistogram('ai.devkit.duration', {
+      unit: 'ms',
+    }),
+    aiTokensCounter: meter.createCounter('ai.devkit.tokens'),
   };
 }
 
@@ -68,4 +76,107 @@ export function computeLatencyPercentile(
     Math.max(0, Math.ceil((p / 100) * sorted.length) - 1),
   );
   return Number((sorted[idx] ?? 0).toFixed(2));
+}
+
+export function buildAiTelemetrySnapshot(params: {
+  readonly runsCount: number;
+  readonly ragRetrievalsCount: number;
+  readonly mcpCallsCount: number;
+  readonly fallbackCount: number;
+  readonly latenciesMs: readonly number[];
+}) {
+  return {
+    runsCount: params.runsCount,
+    ragRetrievalsCount: params.ragRetrievalsCount,
+    mcpCallsCount: params.mcpCallsCount,
+    fallbackCount: params.fallbackCount,
+    p95DurationMs: computeLatencyPercentile(params.latenciesMs, 95),
+  };
+}
+
+function computeRatio(part: number, total: number): number {
+  return total > 0 ? Number((part / total).toFixed(4)) : 0;
+}
+
+export interface TelemetrySnapshotInput {
+  readonly otelSdkActive: boolean;
+  readonly otelLogsActive: boolean;
+  readonly sentryEnabled: boolean;
+  readonly httpLatenciesMs: readonly number[];
+  readonly dbLatenciesMs: readonly number[];
+  readonly aiLatenciesMs: readonly number[];
+  readonly totalHttpRequests: number;
+  readonly error5xxCount: number;
+  readonly cacheHits: number;
+  readonly cacheMisses: number;
+  readonly cacheStaleFallbacks: number;
+  readonly dbQueryCount: number;
+  readonly kafkaPublishedCount: number;
+  readonly kafkaConsumedCount: number;
+  readonly kafkaDlqCount: number;
+  readonly wsActiveConnections: number;
+  readonly wsBroadcastCount: number;
+  readonly unhandledApiErrors: number;
+  readonly clientUiErrors: number;
+  readonly rumSamplesCount: number;
+  readonly aiRunsCount: number;
+  readonly aiRagRetrievalsCount: number;
+  readonly aiMcpCallsCount: number;
+  readonly aiFallbackCount: number;
+}
+
+export function buildTelemetrySnapshotPayload(params: TelemetrySnapshotInput) {
+  const cacheTotal =
+    params.cacheHits + params.cacheMisses + params.cacheStaleFallbacks;
+  return {
+    service: 'pokeverse-api' as const,
+    otelSdkActive: params.otelSdkActive,
+    generatedAt: new Date().toISOString(),
+    http: {
+      totalRequests: params.totalHttpRequests,
+      error5xxCount: params.error5xxCount,
+      errorRate5xx: computeRatio(
+        params.error5xxCount,
+        params.totalHttpRequests,
+      ),
+      latencyMs: {
+        p50: computeLatencyPercentile(params.httpLatenciesMs, 50),
+        p95: computeLatencyPercentile(params.httpLatenciesMs, 95),
+        p99: computeLatencyPercentile(params.httpLatenciesMs, 99),
+      },
+    },
+    redisCache: {
+      hits: params.cacheHits,
+      misses: params.cacheMisses,
+      staleFallbacks: params.cacheStaleFallbacks,
+      hitRatio: computeRatio(params.cacheHits, cacheTotal),
+    },
+    database: {
+      queryCount: params.dbQueryCount,
+      p95DurationMs: computeLatencyPercentile(params.dbLatenciesMs, 95),
+    },
+    messaging: {
+      publishedCount: params.kafkaPublishedCount,
+      consumedCount: params.kafkaConsumedCount,
+      dlqCount: params.kafkaDlqCount,
+    },
+    websocket: {
+      activeConnections: params.wsActiveConnections,
+      broadcastCount: params.wsBroadcastCount,
+    },
+    observability: {
+      otelLogsActive: params.otelLogsActive,
+      sentryEnabled: params.sentryEnabled,
+      unhandledApiErrors: params.unhandledApiErrors,
+      clientUiErrors: params.clientUiErrors,
+      rumSamplesCount: params.rumSamplesCount,
+    },
+    ai: buildAiTelemetrySnapshot({
+      runsCount: params.aiRunsCount,
+      ragRetrievalsCount: params.aiRagRetrievalsCount,
+      mcpCallsCount: params.aiMcpCallsCount,
+      fallbackCount: params.aiFallbackCount,
+      latenciesMs: params.aiLatenciesMs,
+    }),
+  };
 }

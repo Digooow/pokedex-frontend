@@ -24,7 +24,7 @@ import {
 } from './error-reporter.port';
 import {
   type OtelInstruments,
-  computeLatencyPercentile,
+  buildTelemetrySnapshotPayload,
   createOtelInstruments,
   pushLatencySample,
 } from './otel-instruments.util';
@@ -33,6 +33,7 @@ import {
   startOtelNodeSdk,
 } from './otel-sdk.bootstrap';
 import type {
+  AiExecutionTelemetry,
   CacheMetricOutcome,
   ErrorSource,
   KafkaConsumeOutcome,
@@ -69,6 +70,11 @@ export class OpenTelemetryService
   private unhandledApiErrors = 0;
   private clientUiErrors = 0;
   private rumSamplesCount = 0;
+  private readonly aiLatenciesMs: number[] = [];
+  private aiRunsCount = 0;
+  private aiRagRetrievalsCount = 0;
+  private aiMcpCallsCount = 0;
+  private aiFallbackCount = 0;
 
   constructor(
     config: ConfigService<ApiEnvConfig, true>,
@@ -237,56 +243,65 @@ export class OpenTelemetryService
     });
   }
 
-  getSnapshot(): TelemetrySnapshot {
-    const cacheTotal =
-      this.cacheHits + this.cacheMisses + this.cacheStaleFallbacks;
-    const hitRatio =
-      cacheTotal > 0 ? Number((this.cacheHits / cacheTotal).toFixed(4)) : 0;
-    const errorRate5xx =
-      this.totalHttpRequests > 0
-        ? Number((this.error5xxCount / this.totalHttpRequests).toFixed(4))
-        : 0;
+  recordAiExecution(params: AiExecutionTelemetry): void {
+    const {
+      stage,
+      outcome,
+      durationMs,
+      tokensUsed = 0,
+      fallback = false,
+      provider = 'unknown',
+    } = params;
+    if (stage === 'graph') this.aiRunsCount += 1;
+    else if (stage === 'rag') this.aiRagRetrievalsCount += 1;
+    else if (stage === 'mcp') this.aiMcpCallsCount += 1;
+    if (fallback) this.aiFallbackCount += 1;
+    if (stage === 'graph' || stage === 'llm')
+      pushLatencySample(this.aiLatenciesMs, durationMs);
 
-    return TelemetrySnapshotSchema.parse({
-      service: 'pokeverse-api',
-      otelSdkActive: this.sdkHandle?.active ?? false,
-      generatedAt: new Date().toISOString(),
-      http: {
-        totalRequests: this.totalHttpRequests,
-        error5xxCount: this.error5xxCount,
-        errorRate5xx,
-        latencyMs: {
-          p50: computeLatencyPercentile(this.httpLatenciesMs, 50),
-          p95: computeLatencyPercentile(this.httpLatenciesMs, 95),
-          p99: computeLatencyPercentile(this.httpLatenciesMs, 99),
-        },
-      },
-      redisCache: {
-        hits: this.cacheHits,
-        misses: this.cacheMisses,
-        staleFallbacks: this.cacheStaleFallbacks,
-        hitRatio,
-      },
-      database: {
-        queryCount: this.dbQueryCount,
-        p95DurationMs: computeLatencyPercentile(this.dbLatenciesMs, 95),
-      },
-      messaging: {
-        publishedCount: this.kafkaPublishedCount,
-        consumedCount: this.kafkaConsumedCount,
-        dlqCount: this.kafkaDlqCount,
-      },
-      websocket: {
-        activeConnections: this.wsActiveConnections,
-        broadcastCount: this.wsBroadcastCount,
-      },
-      observability: {
+    this.instruments.aiExecutionsCounter.add(1, {
+      stage,
+      outcome,
+      provider,
+      fallback,
+    });
+    this.instruments.aiDurationHistogram.record(durationMs, {
+      stage,
+      outcome,
+      provider,
+    });
+    if (tokensUsed > 0)
+      this.instruments.aiTokensCounter.add(tokensUsed, { stage, provider });
+  }
+
+  getSnapshot(): TelemetrySnapshot {
+    return TelemetrySnapshotSchema.parse(
+      buildTelemetrySnapshotPayload({
+        otelSdkActive: this.sdkHandle?.active ?? false,
         otelLogsActive: this.sdkHandle?.logsActive ?? false,
         sentryEnabled: this.errorReporter?.isEnabled() ?? false,
+        httpLatenciesMs: this.httpLatenciesMs,
+        dbLatenciesMs: this.dbLatenciesMs,
+        aiLatenciesMs: this.aiLatenciesMs,
+        totalHttpRequests: this.totalHttpRequests,
+        error5xxCount: this.error5xxCount,
+        cacheHits: this.cacheHits,
+        cacheMisses: this.cacheMisses,
+        cacheStaleFallbacks: this.cacheStaleFallbacks,
+        dbQueryCount: this.dbQueryCount,
+        kafkaPublishedCount: this.kafkaPublishedCount,
+        kafkaConsumedCount: this.kafkaConsumedCount,
+        kafkaDlqCount: this.kafkaDlqCount,
+        wsActiveConnections: this.wsActiveConnections,
+        wsBroadcastCount: this.wsBroadcastCount,
         unhandledApiErrors: this.unhandledApiErrors,
         clientUiErrors: this.clientUiErrors,
         rumSamplesCount: this.rumSamplesCount,
-      },
-    });
+        aiRunsCount: this.aiRunsCount,
+        aiRagRetrievalsCount: this.aiRagRetrievalsCount,
+        aiMcpCallsCount: this.aiMcpCallsCount,
+        aiFallbackCount: this.aiFallbackCount,
+      }),
+    );
   }
 }

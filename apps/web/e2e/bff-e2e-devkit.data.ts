@@ -30,6 +30,21 @@ const E2E_DEVKIT_CATALOG: DevkitAgentCatalogResponse = {
     },
   ],
   resources: ['pokeverse://devkit/architecture', 'pokeverse://devkit/design-tokens'],
+  resourceDetails: [
+    {
+      uri: 'pokeverse://devkit/architecture',
+      name: 'devkit-architecture',
+      title: 'Game Devkit Architecture',
+      description: 'Engine stack and CSP rules.',
+    },
+  ],
+  rag: {
+    enabled: true,
+    backend: 'pgvector-hybrid',
+    embeddingMode: 'gemini',
+    chunkCount: 24,
+    sourceCount: 8,
+  },
 };
 
 type E2eDevkitRouteParams = {
@@ -70,6 +85,13 @@ function buildRunDetail(prompt: string, isHitl: boolean): DevkitAgentThreadDetai
         toolName: 'run_workspace_check',
         reason: 'Execução de script allowlisted exige confirmação humana (HITL).',
         argsPreview: { check: 'typecheck:mcp' },
+        pendingCalls: [
+          {
+            toolName: 'run_workspace_check',
+            argsPreview: { check: 'typecheck:mcp' },
+            requiresApproval: true,
+          },
+        ],
         requestedAt: now,
       },
       messages: [
@@ -79,6 +101,16 @@ function buildRunDetail(prompt: string, isHitl: boolean): DevkitAgentThreadDetai
           role: 'assistant',
           content: 'Pausado no checkpoint PostgreSQL aguardando aprovação humana.',
           toolCalls: [],
+          ragSources: [
+            {
+              sourcePath: 'docs/27-guia-langchain-e-langgraph.md',
+              title: 'Guia LangChain e LangGraph',
+              section: 'Checkpointer HITL',
+              snippet: 'PostgresSaver pausa em approval_gate.',
+              matchType: 'hybrid',
+              score: 0.032,
+            },
+          ],
           createdAt: now,
         },
       ],

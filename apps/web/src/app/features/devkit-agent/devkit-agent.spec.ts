@@ -39,6 +39,21 @@ const SAMPLE_CATALOG: DevkitAgentCatalogResponse = {
     },
   ],
   resources: ['pokeverse://devkit/architecture'],
+  resourceDetails: [
+    {
+      uri: 'pokeverse://devkit/architecture',
+      name: 'devkit-architecture',
+      title: 'Game Devkit Architecture',
+      description: 'Engine stack and CSP rules.',
+    },
+  ],
+  rag: {
+    enabled: true,
+    backend: 'memory-hybrid',
+    embeddingMode: 'deterministic-lexical',
+    chunkCount: 18,
+    sourceCount: 5,
+  },
 };
 
 function makeThreadDetail(
@@ -61,6 +76,13 @@ function makeThreadDetail(
           toolName: 'run_workspace_check',
           reason: 'Requer aprovação humana.',
           argsPreview: { check: 'typecheck:mcp' },
+          pendingCalls: [
+            {
+              toolName: 'run_workspace_check',
+              argsPreview: { check: 'typecheck:mcp' },
+              requiresApproval: true,
+            },
+          ],
           requestedAt: now,
         }
       : null,
@@ -85,6 +107,18 @@ function makeThreadDetail(
                 status: 'executed',
                 durationMs: 14,
                 summary: 'jumpApexHeightM=2.088',
+              },
+            ],
+        ragSources: withApproval
+          ? []
+          : [
+              {
+                sourcePath: 'docs/27-guia-langchain-e-langgraph.md',
+                title: 'Guia LangChain e LangGraph',
+                section: 'Checkpointer',
+                snippet: 'PostgresSaver persiste o grafo.',
+                matchType: 'hybrid',
+                score: 0.0328,
               },
             ],
         createdAt: now,
@@ -132,6 +166,8 @@ describe('DevkitAgentPageComponent & DevkitAgentStore', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Google Gemini');
     expect(host.textContent).toContain('PostgreSQL');
+    expect(host.textContent).toContain('memory-hybrid');
+    expect(host.textContent).toContain('pokeverse://devkit/architecture');
 
     store.sendPrompt('Simule Havok', 'simulate_havok_physics');
     expect(store.mutationError()).toContain('LGPD');

@@ -97,6 +97,41 @@ const RESOURCE_SPECS: readonly ResourceSpec[] = [
   },
 ];
 
+export function readDevkitResourcePayload(
+  repoRoot: string,
+  uri: string,
+): {
+  readonly uri: string;
+  readonly title: string;
+  readonly mimeType: string;
+  readonly data: unknown;
+} | null {
+  const spec = RESOURCE_SPECS.find((entry) => entry.uri === uri.trim());
+  if (!spec) {
+    return null;
+  }
+  return {
+    uri: spec.uri,
+    title: spec.title,
+    mimeType: spec.mimeType,
+    data: spec.buildPayload(repoRoot),
+  };
+}
+
+export function listDevkitResourceMetadata(): ReadonlyArray<{
+  readonly uri: string;
+  readonly name: string;
+  readonly title: string;
+  readonly description: string;
+}> {
+  return RESOURCE_SPECS.map((spec) => ({
+    uri: spec.uri,
+    name: spec.name,
+    title: spec.title,
+    description: spec.description,
+  }));
+}
+
 export function registerDevkitResources(server: McpServer, repoRoot: string): void {
   for (const spec of RESOURCE_SPECS) {
     server.registerResource(
