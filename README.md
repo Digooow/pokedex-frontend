@@ -790,7 +790,7 @@ npm run dev:web               # Web em http://localhost:4200 (proxy para /api, /
 | :--- | :--- |
 | `npm run build` | Build de `shared`, `api`, `web` e `mcp` (`build:mcp`) |
 | `npm run typecheck` | `tsc --noEmit` nos 4 workspaces (`shared`, `api`, `web`, `mcp`) |
-| `npm run lint` | ESLint (`--max-warnings=0`, `eslint-plugin-sonarjs`, `no-await-in-loop`, `complexity`, `max-depth`, `max-params`, `max-lines`, `max-lines-per-function`, `prefer-optional-chain` e `prefer-readonly` nos type-checked) nos 4 workspaces |
+| `npm run lint` | ESLint (`--max-warnings=0`, `eslint-plugin-sonarjs`, `no-await-in-loop`, `complexity`, `max-depth`, `max-params`, `max-lines`, `max-lines-per-function`, `prefer-nullish-coalescing`, `prefer-optional-chain` e `prefer-readonly` nos type-checked) nos 4 workspaces |
 | `npm run format:check` | Valida formatação Prettier nos 4 workspaces (`shared`, `api`, `web`, `mcp`) |
 | `npm run audit:secrets` | Varredura local estilo Gitleaks sobre arquivos rastreados/não ignorados (`.gitleaks.toml`) |
 | `npm run audit:prisma` | Valida `schema.prisma` (`DATABASE_URL_UNPOOLED`) e ordem das migrations (`prisma validate`) |
@@ -799,7 +799,11 @@ npm run dev:web               # Web em http://localhost:4200 (proxy para /api, /
 | `npm run audit:sonar:local` | Executa `lint` (SonarJS) + `audit:duplication` (CPD + paridade SonarCloud) antes do `git push` |
 | `npm run audit:sonar` | Consulta a API do SonarQube Cloud e reprova se houver qualquer issue, hotspot ou duplicação |
 | `npm run audit:docker` | Simula contexto e lifecycle hooks de `infra/docker/api.Dockerfile` (e executa `docker build` quando o daemon estiver ativo) |
-| `npm run test:quality-gates` | Suíte de regressão (`10` blocos: paridade SonarCloud, ESLint/SonarJS AST, CPD Type-2, Gitleaks, Docker lifecycle, Prisma e invariantes históricos do CI/Deploy) |
+| `npm run blender:setup` | Instala/habilita o add-on **Atlas Vivo Studio** (`scripts/blender/atlas_studio_addon.py`) no Blender e gera `art-source/scenes/atlas-studio-master.blend` |
+| `npm run assets:quantize` | Quantiza renders PNG para a paleta `ATLAS-82` (`scripts/game-assets-gate.mjs quantize`) |
+| `npm run assets:verify-palette` | Valida se PNGs contêm apenas cores da paleta `ATLAS-82` (`scripts/game-assets-gate.mjs verify-palette`) |
+| `npm run assets:gate` | Audita `apps/web/public/assets/game/asset-manifest.json`, convenção de nomes, licenças e `.glb` |
+| `npm run test:quality-gates` | Suíte de regressão (`11` blocos: paridade SonarCloud, ESLint/SonarJS AST, CPD Type-2, Gitleaks, Docker lifecycle, Prisma, pipeline de assets e invariantes históricos do CI/Deploy) |
 | `npm run verify:commit` | Portão pré-commit rápido (`scripts/verify-commit-fast.mjs`: `audit:secrets`, paridade Sonar/Prettier e CPD Type-2 nos arquivos *staged* + `audit:prisma` condicional) acionado por `.githooks/pre-commit` |
 | `npm run verify:push` | Portão pré-push paralelo por ondas (`scripts/run-verify-suite.mjs --mode=push`, com cache por *tree SHA* limpo e `--no-cache`) cobrindo 100% do CI (`audit:secrets`, `audit:prisma`, `format:check`, `audit:deps`, `build:shared`, `typecheck:*`, `lint:*`, `audit:duplication`, `test:quality-gates`, `test:unit:*`, `test:e2e:api`, `build:*`, `audit:ui`, `test:e2e:web`, `audit:docker`) acionado por `.githooks/pre-push` |
 | `npm run test:unit` | Vitest (`shared`, `web`) + Jest (`api` unitários) |
@@ -844,6 +848,7 @@ pokedex-frontend/
 │   ├── mcp/                       # @pokeverse/mcp (+ @pokeverse/mcp/server): Servidor MCP Game Devkit (stdio + InMemoryTransport: GLB, texturas, Havok, Babylon, HUD, checks)
 │   └── web/                       # Angular 22 Standalone + Zoneless + Babylon.js 9 + Havok
 │       ├── functions/             #   Cloudflare Pages Functions (proxy same-origin)
+│       ├── public/assets/game/    #   Exportados do jogo (models, sprites, ui, icons, fonts, audio, textures/atlas-paleta.png, asset-manifest.json, CREDITS.txt)
 │       └── src/
 │           ├── app/core/          #   guards · interceptors (auth + telemetryTrace) · http (api-error.util) · audio (AudioEngineService) · engine-ports (avatar-stage.port.ts, babylon-stage.util.ts, babylon-physics.util.ts) · telemetry (WebTelemetryService RUM + GlobalErrorHandler + traceparent) · stores (ApiCredits, Audio, Auth, AuthCrossTabSync, AuthRecovery, SecurityIam, PrivacyConsent, Quality, Scenario, SystemStatus, WorldTicker) · suítes auth-iam, privacy-consent e web-telemetry
 │           ├── app/features/      #   title-screen (/) · home-hub (/inicio) · devkit-agent (/devkit: Estúdio LangChain + LangGraph HITL com Sidebar, ChatPanel, Store, ApiClient + devkit-agent.spec.ts) · character-studio (/personagem: Holograma 3D Babylon.js com 2 modelos CC0, RadarChart, SkillTrainer em cascata, BazaarPanel 8%, CreatorForm, SheetView, Store, ApiClient + character-studio.spec.ts) · pokedex-device (services/ [PokedexApiClient, PokedexAttributeLookupService, PokedexFiltersStore, PokedexCompareStore, PokedexVisorDetailStore, PokedexLocalSlotsStorage, PokedexInputShortcuts, PokedexLidPhysics, PokedexRpgNav, mapper/compare/stat-calc/damage-sim/visor-format/nav/companions/attribute-search utils], directives/ [pvRpgFocusable, pvRpgEditForm], components/ [Cover, SearchPanel, FiltersPanel, PhysicalControls, Visor + visor-tabs/ + visor-modes/ (Holocron 3D, Comparador 1v1, Calculadora Competitiva + DamageSim + SpreadIO, Enciclopédia + Atlas das Regiões), SlotsConfig com Drag & Drop, SlotsGrid, SlotConfirmDialog] e suítes pokedex-device, pokedex-ui-states, pokedex-visor-tabs, pokedex-filters-compare, pokedex-visor-expand-calc, pokedex-attribute-lookup.service, pokedex-catalog-companions.util, pokedex-attribute-search.util) · holocron (HolocronStore, HolocronStage, holocron-babylon.renderer/orbit/media-loader + holocron-audio.spec.ts) · encyclopedia (EncyclopediaStore + EncyclopediaDetailPanel consumidos no visor da Pokédex + encyclopedia-page.spec.ts) · regions-museum (RegionsAtlasPanel, MuseumStore, MuseumRegionInspector embutidos na Enciclopédia da Pokédex + regions-atlas-panel.spec.ts; /museu redireciona) · under-construction
@@ -855,7 +860,7 @@ pokedex-frontend/
 ├── infra/
 │   ├── docker/                    # api.Dockerfile e docker-compose.yml (dados + observabilidade + perfil datadog)
 │   └── observability/             # otel-collector, prometheus (+ alerts.yml), loki, promtail, tempo e grafana
-├── scripts/                       # ui-quality-gate.mjs (CDP), sonar-quality-gate.mjs, sonar-cpd-parity.mjs, sonar-parity-rules.mjs, ci-parity-checks.mjs, verify-docker-build.mjs, verify-commit-fast.mjs, run-verify-suite.mjs, quality-gate.spec.mjs e setup-git-hooks.mjs
+├── scripts/                       # ui-quality-gate.mjs (CDP), game-assets-gate.mjs, blender/ (atlas_studio_addon.py, atlas-palette.json), sonar-quality-gate.mjs, sonar-cpd-parity.mjs, sonar-parity-rules.mjs, ci-parity-checks.mjs, verify-docker-build.mjs, verify-commit-fast.mjs, run-verify-suite.mjs, quality-gate.spec.mjs e setup-git-hooks.mjs
 ├── .githooks/                     # Hooks Git versionados (pre-commit -> verify:commit, pre-push -> verify:push)
 ├── .github/                       # CODEOWNERS, pull_request_template.md e workflows (ci.yml, deploy.yml)
 ├── assets/                        # Cenários WebP (-desktop e -mobile) e texturas da galeria

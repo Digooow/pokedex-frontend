@@ -94,12 +94,10 @@ export class McpDevkitBridgeService implements OnModuleDestroy {
   }
 
   private ensureSession(): Promise<McpSessionHandle> {
-    if (!this.sessionPromise) {
-      this.sessionPromise = this.createSession().catch((err) => {
-        this.sessionPromise = null;
-        throw err;
-      });
-    }
+    this.sessionPromise ??= this.createSession().catch((err) => {
+      this.sessionPromise = null;
+      throw err;
+    });
     return this.sessionPromise;
   }
 

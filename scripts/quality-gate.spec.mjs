@@ -20,6 +20,13 @@ import {
   scanRepositorySonarCpd,
 } from './sonar-cpd-parity.mjs';
 import {
+  encodePngRgba,
+  loadAtlasPalette,
+  quantizePngBuffer,
+  validateGameAssetsManifest,
+  verifyPngPaletteBuffer,
+} from './game-assets-gate.mjs';
+import {
   checkHtmlParity,
   checkScssParity,
   checkSuppressionBypass,
@@ -481,6 +488,22 @@ test('Suite 2 — Real ESLint + SonarJS AST catches all historical JS/TS SonarCl
       code: 'export function hasTarget(items: readonly string[], target: string): boolean {\n  return items.indexOf(target) !== -1;\n}\n',
     },
     {
+      name: 'typescript:S6606 (prefer-nullish-coalescing ??= — Run 46273595000)',
+      rule: '@typescript-eslint/prefer-nullish-coalescing',
+      code: [
+        'export class LazySessionHolder {',
+        '  private pending: Promise<number> | null = null;',
+        '  ensure(): Promise<number> {',
+        '    if (!this.pending) {',
+        '      this.pending = Promise.resolve(1);',
+        '    }',
+        '    return this.pending;',
+        '  }',
+        '}',
+        '',
+      ].join('\n'),
+    },
+    {
       name: 'prettier/prettier formatting mismatch',
       rule: 'prettier/prettier',
       code: 'export const   uglyFormatting=1\n',
@@ -932,4 +955,44 @@ test('Suite 8 — Code Duplication & SonarCloud Type-2 CPD Parity Gate', () => {
     'utf8',
   );
   assert.match(fastCommitScript, /detectSonarCpdClones/);
+});
+
+test('Suite 9 — Game Assets Pipeline Gate (ATLAS-82 Palette, PNG Quantizer & Manifest)', () => {
+  const palette = loadAtlasPalette();
+  assert.equal(palette.entries.length, 82);
+  assert.equal(palette.hexSet.has('#16121c'), true);
+  assert.equal(palette.hexSet.has('#000000'), false);
+  assert.equal(palette.hexSet.has('#ffffff'), false);
+
+  const paletteTexturePath = path.join(
+    REPO_ROOT,
+    'apps',
+    'web',
+    'public',
+    'assets',
+    'game',
+    'textures',
+    'atlas-paleta.png',
+  );
+  const textureAudit = verifyPngPaletteBuffer(fs.readFileSync(paletteTexturePath), {
+    allowAlpha: false,
+    palette,
+  });
+  assert.equal(textureAudit.ok, true, 'atlas-paleta.png must contain only ATLAS-82 colors');
+  assert.equal(textureAudit.partialAlphaCount, 0);
+
+  const synthetic = Buffer.from([255, 0, 0, 255, 10, 20, 30, 120, 200, 180, 90, 220, 0, 0, 0, 0]);
+  const rawPng = encodePngRgba(2, 2, synthetic);
+  const preCheck = verifyPngPaletteBuffer(rawPng, { allowAlpha: false, palette });
+  assert.equal(preCheck.ok, false);
+
+  const quantizedPng = quantizePngBuffer(rawPng, { allowAlpha: false, palette });
+  const postCheck = verifyPngPaletteBuffer(quantizedPng, { allowAlpha: false, palette });
+  assert.equal(postCheck.ok, true);
+  assert.equal(postCheck.offPaletteCount, 0);
+  assert.equal(postCheck.partialAlphaCount, 0);
+  assert.equal(postCheck.opaqueCount, 2);
+
+  const manifestErrors = validateGameAssetsManifest();
+  assert.deepEqual(manifestErrors, []);
 });

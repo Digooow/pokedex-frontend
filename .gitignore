@@ -78,3 +78,14 @@ apps/web/public/assets/havok/
 # Documentos e notas locais privados (nao versionados)
 docs/**/privado/
 *.private.md
+
+# Fontes-mestre 3D/2D de assets (fora do Git; apenas exportados vao para apps/web/public/assets/game/)
+art-source/
+*.blend
+*.blend1
+*.blend2
+*.kra
+*.kra~
+*.psd
+*.aseprite
+*.spp

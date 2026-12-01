@@ -69,12 +69,10 @@ export class LangGraphCheckpointerService implements OnModuleDestroy {
   }
 
   private ensurePostgresSaver(): Promise<PostgresSaver> {
-    if (!this.setupPromise) {
-      this.setupPromise = this.initializePostgresSaver().catch((err) => {
-        this.setupPromise = null;
-        throw err;
-      });
-    }
+    this.setupPromise ??= this.initializePostgresSaver().catch((err) => {
+      this.setupPromise = null;
+      throw err;
+    });
     return this.setupPromise;
   }
 

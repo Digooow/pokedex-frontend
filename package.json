@@ -49,6 +49,10 @@
     "audit:sonar": "node scripts/sonar-quality-gate.mjs --mode=remote",
     "audit:ui": "node scripts/ui-quality-gate.mjs",
     "audit:docker": "node scripts/verify-docker-build.mjs",
+    "blender:setup": "node scripts/game-assets-gate.mjs setup-blender",
+    "assets:quantize": "node scripts/game-assets-gate.mjs quantize",
+    "assets:verify-palette": "node scripts/game-assets-gate.mjs verify-palette",
+    "assets:gate": "node scripts/game-assets-gate.mjs verify-manifest",
     "verify:commit": "node scripts/verify-commit-fast.mjs",
     "verify:push": "node scripts/run-verify-suite.mjs --mode=push"
   },

@@ -50,6 +50,10 @@ export function createWorkspaceEslintConfig({
               "require-await": "off",
               "@typescript-eslint/require-await": "error",
               "@typescript-eslint/prefer-includes": "error",
+              "@typescript-eslint/prefer-nullish-coalescing": [
+                "error",
+                { ignoreConditionalTests: true, ignorePrimitives: true },
+              ],
               "@typescript-eslint/prefer-optional-chain": "error",
               "@typescript-eslint/prefer-readonly": "error",
             }
