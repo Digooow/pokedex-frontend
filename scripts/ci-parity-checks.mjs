@@ -371,13 +371,39 @@ function simulateStageNpmLifecycle(repoRoot, stage, runEntry, packageJsonOverrid
   return stageErrors;
 }
 
+const REQUIRED_RUNNER_STRIP_PATHS = [
+  '/usr/local/lib/node_modules/npm',
+  '/usr/local/lib/node_modules/corepack',
+];
+
+function validateRunnerStageHardening(runner, errors) {
+  if (runner.user.trim() !== 'node') {
+    errors.push(`api.Dockerfile runner stage must set USER node (got "${runner.user}").`);
+  }
+  if (!runner.envs.some((env) => env.includes('NODE_ENV=production'))) {
+    errors.push('api.Dockerfile runner stage must set ENV NODE_ENV=production.');
+  }
+  if (!runner.healthcheck) {
+    errors.push('api.Dockerfile runner stage must declare HEALTHCHECK.');
+  }
+  const combinedRuns = runner.runs.map((entry) => entry.command).join('\n');
+  for (const stripPath of REQUIRED_RUNNER_STRIP_PATHS) {
+    if (!combinedRuns.includes(stripPath)) {
+      errors.push(
+        `api.Dockerfile runner stage must strip bundled package manager (${stripPath}) to avoid Trivy base-image CVEs.`,
+      );
+    }
+  }
+}
+
 export function validateApiDockerfileBuildContext(repoRoot, options = {}) {
   const dockerfilePath = path.join(repoRoot, 'infra', 'docker', 'api.Dockerfile');
-  if (!fs.existsSync(dockerfilePath)) {
+  if (!options.dockerfileOverride && !fs.existsSync(dockerfilePath)) {
     return ['Missing infra/docker/api.Dockerfile.'];
   }
 
-  const stages = parseDockerfileStages(fs.readFileSync(dockerfilePath, 'utf8'));
+  const dockerfileText = options.dockerfileOverride ?? fs.readFileSync(dockerfilePath, 'utf8');
+  const stages = parseDockerfileStages(dockerfileText);
   const ignoreRules = parseDockerignore(repoRoot);
   const errors = [];
 
@@ -389,15 +415,7 @@ export function validateApiDockerfileBuildContext(repoRoot, options = {}) {
 
   const runner = stages.find((stage) => stage.name === 'runner');
   if (runner) {
-    if (runner.user.trim() !== 'node') {
-      errors.push(`api.Dockerfile runner stage must set USER node (got "${runner.user}").`);
-    }
-    if (!runner.envs.some((env) => env.includes('NODE_ENV=production'))) {
-      errors.push('api.Dockerfile runner stage must set ENV NODE_ENV=production.');
-    }
-    if (!runner.healthcheck) {
-      errors.push('api.Dockerfile runner stage must declare HEALTHCHECK.');
-    }
+    validateRunnerStageHardening(runner, errors);
   }
 
   for (const stage of stages) {

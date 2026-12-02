@@ -856,6 +856,24 @@ test("Suite 6 — Docker Build Context & Root Lifecycle Simulation (Runs 4594284
     `Expected api.Dockerfile build context & lifecycle simulation to pass, got:\n${realErrors.join("\n")}`,
   );
 
+  const realDockerfile = fs.readFileSync(
+    path.join(REPO_ROOT, "infra", "docker", "api.Dockerfile"),
+    "utf8",
+  );
+  const unstrippedRunnerDockerfile = realDockerfile.replace(
+    /\/usr\/local\/lib\/node_modules\/npm[\s\S]*?\/usr\/local\/bin\/yarnpkg/,
+    "",
+  );
+  const unstrippedErrors = validateApiDockerfileBuildContext(REPO_ROOT, {
+    dockerfileOverride: unstrippedRunnerDockerfile,
+  });
+  assert.ok(
+    unstrippedErrors.some((msg) =>
+      msg.includes("/usr/local/lib/node_modules/npm"),
+    ),
+    `Expected Docker hardening check to catch unstripped global npm in runner (Run 46769239994 Trivy CVE-2026-137199), got: ${JSON.stringify(unstrippedErrors)}`,
+  );
+
   const localPrepare = spawnSync(realPkg.scripts.prepare, {
     cwd: REPO_ROOT,
     shell: true,

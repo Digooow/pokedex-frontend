@@ -1,21 +1,85 @@
-# 10 — Infraestrutura Docker, Logs Estruturados e CI/CD
+# 10 — Infraestrutura Docker, Execução Local, Logs e CI/CD
 
-## 1. Ambiente Local Unificado (`infra/docker/docker-compose.yml`)
+## 1. Execução Local, Scripts do Monorepo e Docker Compose (`infra/docker/docker-compose.yml`)
 
-1. Copie `.env.example` para `.env` na raiz do repositório (arquivo ignorado pelo Git — **nunca versione senhas reais** nem deixe segredos hardcoded no YAML).
-2. Suba a infraestrutura essencial de desenvolvimento (`postgres`, `redis`, `redpanda`, `redpanda-console`, `mailpit`) com `healthcheck` em um único comando:
+> **Acesso em Produção:** o projeto já está publicado e operando em **`https://pokeverse.pages.dev/`**. Use os passos abaixo apenas quando precisar rodar o monorepo localmente para depuração, desenvolvimento ou validação de suítes locais.
+
+### 1.1. Pré-requisitos
+
+- **Node.js `>= 22`** e **npm `>= 10`**
+- **Docker** (para PostgreSQL 16, Redis 7, Redpanda e Mailpit locais — opcional se quiser executar somente builds/testes unitários ou testar apenas o front-end `apps/web` em fallback direto contra a PokéAPI)
+- **Chrome, Chromium ou Edge** (apenas para `npm run audit:ui` / `npm run test:e2e:web`)
+
+### 1.2. Passo a Passo Local
+
+**Modo completo (Front-end Angular + API NestJS + Banco, Cache e Mensageria):**
+
+1. Instale as dependências: `npm install`
+2. Copie `.env.example` para `.env` na raiz do repositório (arquivo ignorado pelo Git — **nunca versione senhas reais** nem deixe segredos hardcoded no YAML):
+   `cp .env.example .env`
+3. Suba a infraestrutura essencial de desenvolvimento (`postgres`, `redis`, `redpanda`, `redpanda-console`, `mailpit`) com `healthcheck` em um único comando:
 
 ```bash
 npm run infra:up
 ```
 
-- **PostgreSQL 16 (`postgres:16-alpine`):** container `pokeverse-postgres`, porta externa `5433` e `healthcheck` `pg_isready`.
-- **Redis 7 (`redis:7-alpine`):** container `pokeverse-redis` com `--appendonly yes`, porta `6379` e `healthcheck` `redis-cli ping`.
-- **Redpanda + Console:** broker Kafka na `:19092` e Redpanda Console na `:8085`.
-- **Mailpit (`axllent/mailpit:v1.22`):** SMTP local em `:1025` e interface Web em `:8025` para inspecionar OTPs e notificações do experimento IAM.
-- **Container opcional da API (`--profile app`):** o `docker-compose.yml` também oferece o serviço opcional `api` apontando para `infra/docker/api.Dockerfile`.
+4. Gere o pacote compartilhado, o Prisma Client e aplique as migrations:
+
+```bash
+npm run build:shared
+npm run prisma:generate --workspace=pokeverse-api
+npm run prisma:deploy --workspace=pokeverse-api
+```
+
+5. Inicie a API (`:3000`) e o Angular (`:4200` com proxy automático `/api`, `/health` e `/socket.io`):
+
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+**Modo rápido (somente front-end sem Docker/API):** rode `npm install && npm run build:shared && npm run dev:web` e abra `http://localhost:4200` (a Pokédex opera em fallback direto contra a PokéAPI).
+
+### 1.3. Serviços, Portas e Variáveis de Ambiente
+
+| Serviço local | Porta | Observação |
+| :--- | :---: | :--- |
+| **Web (Angular)** | `4200` | Proxy automático para `/api`, `/health` e `/socket.io` |
+| **API (NestJS)** | `3000` | Prefixo `/api/v1` (exceto `/health/*`) |
+| **PostgreSQL 16 (`postgres:16-alpine`)** | `5433` | Container `pokeverse-postgres` (evita colidir com Postgres local) |
+| **Redis 7 (`redis:7-alpine`)** | `6379` | Container `pokeverse-redis` com `--appendonly yes` |
+| **Redpanda / Console** | `19092` / `8085` | Broker Kafka local e Redpanda Console web |
+| **Mailpit (`axllent/mailpit:v1.22`)** | `1025` / `8025` | SMTP local e interface Web para inspecionar OTPs do experimento IAM |
+| **API em Container (`--profile app`)** | `3000` | Serviço opcional `api` usando `infra/docker/api.Dockerfile` |
+
+Todas as variáveis de ambiente estão documentadas em [`.env.example`](../.env.example) e validadas *fail-fast* na inicialização da API em [`env.schema.ts`](../apps/api/src/config/env.schema.ts) (`NODE_ENV`, `API_PORT`, `CORS_ORIGINS`, `COOKIE_*`, `APP_ENCRYPTION_KEY`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `REDIS_URL`, `KAFKA_*`, `MAIL_*`/`SMTP_*`/`RESEND_API_KEY`, `GOOGLE_*`, `WEBAUTHN_*`).
 
 > Serviços pesados removidos na simplificação deste laboratório: MinIO/S3 (`pgsty/silo`) e stack local de observabilidade (`OTel Collector`, `Prometheus`, `Loki`, `Promtail`, `Tempo`, `Grafana`, `Datadog`).
+
+### 1.4. Scripts do Monorepo (`package.json`)
+
+| Comando | O que executa |
+| :--- | :--- |
+| `npm run dev:api` / `npm run dev:web` | Inicia API NestJS (`:3000`) e Angular (`:4200`) em modo desenvolvimento |
+| `npm run build` | Build completo dos workspaces (`build:shared`, `build:api`, `build:web`) |
+| `npm run typecheck` | Verificação estrita `tsc --noEmit` em `@pokeverse/shared`, `pokeverse-api` e `pokeverse-web` |
+| `npm run lint` | ESLint 9 (`--max-warnings=0`, SonarJS, Prettier e limites de complexidade/profundidade) |
+| `npm run format:check` | Verifica formatação Prettier em `shared`, `api` e `web` |
+| `npm run audit:secrets` | Varredura local estilo Gitleaks sobre arquivos rastreados/não ignorados (`.gitleaks.toml`) |
+| `npm run audit:prisma` | Valida `schema.prisma` (`DATABASE_URL_UNPOOLED`), ordem das migrations e `prisma validate` |
+| `npm run audit:deps` | Audita dependências de produção contra vulnerabilidades `high`/`critical` (`npm audit --omit=dev`) |
+| `npm run audit:duplication` | Detector CPD Type-1 (`jscpd` 0%) + Type-2 (`sonar-cpd-parity.mjs`) + paridade estática SonarCloud |
+| `npm run audit:sonar:local` | Executa `lint` + `audit:duplication` localmente |
+| `npm run audit:sonar` | Consulta a API do SonarCloud e reprova qualquer issue, hotspot ou duplicação |
+| `npm run audit:docker` | Simula contexto e hardening do `api.Dockerfile` (e roda `docker build` se o daemon estiver ativo) |
+| `npm run audit:ui` | Auditoria visual Chrome Headless (contraste WCAG AA, overflow, tipografia em `1440×900` e `375×812`) |
+| `npm run test:quality-gates` | Suíte de regressão (`scripts/quality-gate.spec.mjs`: Sonar, CPD, Gitleaks, Docker, Prisma, CI/Deploy) |
+| `npm run test:unit` | Vitest (`shared`, `web`) + Jest (`api` unitários) |
+| `npm run test` | Runner paralelo (`--mode=test`): portões estáticos + `test:quality-gates` + `test:unit` |
+| `npm run test:e2e:api` / `test:e2e:web` | Suítes E2E HTTP edge (Supertest) e jornadas reais no navegador (Playwright) |
+| `npm run test:integration --workspace=pokeverse-api` | Integração real sem mocks contra Postgres, Redis e Kafka (ou `test:integration:tc` via Testcontainers) |
+| `npm run verify:commit` / `npm run verify:push` | Hooks pré-commit rápido (`.githooks/pre-commit`) e paridade total do CI pré-push (`.githooks/pre-push`) |
+| `npm run infra:up` / `npm run infra:down` | Sobe e derruba a infraestrutura Docker local (`docker-compose.yml`) |
 
 ```yaml
 services:
@@ -122,7 +186,7 @@ volumes:
 
 Todos os serviços empacotados em container (`apps/api`, Workers, Web SSR/Nginx) seguem rigorosamente:
 
-1. **Multi-Stage Build:** etapa `builder` instala dependências e compila TypeScript; etapa `runner` copia apenas o artefato compilado e dependências de produção sobre base mínima (`node:22-alpine` ou `distroless`).
+1. **Multi-Stage Build:** etapa `builder` instala dependências e compila TypeScript; etapa `runner` copia apenas o artefato compilado e dependências de produção sobre `node:22-slim`, **removendo explicitamente os pacotes globais `npm` e `corepack` (`/usr/local/lib/node_modules/{npm,corepack}` e binários em `/usr/local/bin`)** para reduzir superfície de ataque e impedir falhas do scanner Trivy causadas por CVEs transitivas no `npm` da imagem base (como `CVE-2026-137199` em `cross-spawn@7.0.6`).
 2. **Execução sem privilégios de `root`:** usuário e grupo dedicados (`USER node` / `appuser`) com permissões mínimas de escrita.
 3. **`HEALTHCHECK` nativo no Dockerfile** apontando para `/health/live`.
 4. **12-Factor App:** configuração integral via variáveis de ambiente (`.env` fora do repositório) e processos *stateless*.
@@ -204,7 +268,7 @@ flowchart LR
     1. **Domínio compartilhado (Recomendado):** apontar `app.<dominio>` (Cloudflare Pages / Vercel) e `api.<dominio>` (Host API) ou fazer proxy reverso **`/api/*` e `/ws/*` no mesmo host do front-end** (Cloudflare Pages Functions / Worker ou Vercel Rewrites) — preservando `__Host-*` e `SameSite=Lax` intactos.
     2. **Subdomínios gratuitos sem domínio próprio:** configurar explicitamente `SameSite=None; Secure` (sem prefixo `__Host-` quando cross-site) combinado com allowlist estrita em `CORS_ORIGINS` e validação de `Origin` no `CsrfOriginGuard`.
 - **Artefatos de Deploy Já Implementados no Repositório (Item 1 / Fase 3 Base):**
-  1. **Container de Produção da API ([api.Dockerfile](../infra/docker/api.Dockerfile) + [.dockerignore](../.dockerignore)):** build multi-stage (`node:22-slim`), copiando os manifestos `package.json` dos **3 workspaces** (`packages/shared`, `apps/api`, `apps/web`) para resolução íntegra de `npm ci --include-workspace-root`, compilando `@pokeverse/shared` no stage `builder`, com usuário sem privilégios `USER node`, `.prisma/client` gerado no stage `prod-deps` e copiado para o runtime **sem CLI `/opt/prisma` nem migrations embutidas**, `HEALTHCHECK` nativo e boot stateless (`CMD ["node", "apps/api/dist/main.js"]`) sem risco de corrida DDL entre réplicas.
+  1. **Container de Produção da API ([api.Dockerfile](../infra/docker/api.Dockerfile) + [.dockerignore](../.dockerignore)):** build multi-stage (`node:22-slim`), copiando os manifestos `package.json` dos **3 workspaces** (`packages/shared`, `apps/api`, `apps/web`) para resolução íntegra de `npm ci --include-workspace-root`, compilando `@pokeverse/shared` no stage `builder`, com usuário sem privilégios `USER node`, remoção dos binários/módulos globais `npm` e `corepack` no estágio `runner` (validada por `audit:docker` e `test:quality-gates`), `.prisma/client` gerado no stage `prod-deps` e copiado para o runtime **sem CLI `/opt/prisma` nem migrations embutidas**, `HEALTHCHECK` nativo e boot stateless (`CMD ["node", "apps/api/dist/main.js"]`) sem risco de corrida DDL entre réplicas.
   2. **Suporte Cloud Gerenciado no Back-end:** `env.schema.ts`, `RedisService`, `KafkaService`, `InfraProbesService`, `app.setup.ts`, `schema.prisma` (`directUrl = env("DATABASE_URL_UNPOOLED")`), [`neon.ts`](../neon.ts) e `SessionService` preparados para **Neon** (`DATABASE_URL` `-pooler` + `DATABASE_URL_UNPOOLED` direta + timeout `4000ms` para *scale-to-zero*), **Upstash** (`rediss://` TLS + guard contra quedas transitórias), **Aiven Kafka** (`KAFKA_SSL`, `KAFKA_SSL_CA_PEM`, `KAFKA_SSL_CERT_PEM`, `KAFKA_SSL_KEY_PEM`, `KAFKA_SASL_*`), **`TRUST_PROXY=1`** atrás do proxy Azure/Cloudflare e cookies flexíveis (`COOKIE_SAMESITE`, `COOKIE_DOMAIN`).
   3. **Proxy Same-Origin & Headers no Cloudflare Pages:** [api-proxy.ts](../apps/web/cloudflare/api-proxy.ts) (com timeout `15s` e `502` JSON seguro), rotas em `apps/web/functions/{api,health,socket.io}/[[path]].ts`, [apps/web/public/_routes.json](../apps/web/public/_routes.json) e [apps/web/public/_headers](../apps/web/public/_headers) (`Strict-Transport-Security` + `connect-src 'self' blob: https://pokeapi.co https://raw.githubusercontent.com` sem `ws: wss:` wildcard) — garantindo cookies `__Host-*` e WebSocket no mesmo host (`*.pages.dev` hoje ou domínio customizado).
   4. **Pipelines GitHub Actions:**

@@ -227,7 +227,7 @@ O `helmet()` atual precisa de configuração explícita por ambiente para proteg
 ## 8. Camada 6 — Containers Docker, Supply Chain & CI/CD DevSecOps
 
 1. **Hardening do Container da API ([api.Dockerfile](../infra/docker/api.Dockerfile)):**
-   - Multi-stage (`node:22-slim`), copiando apenas `dist/`, `node_modules` de produção com `.prisma/client` gerado (sem CLI `/opt/prisma` e sem pasta `prisma/` de migrations);
+   - Multi-stage (`node:22-slim`), copiando apenas `dist/`, `node_modules` de produção com `.prisma/client` gerado (sem CLI `/opt/prisma` e sem pasta `prisma/` de migrations), **removendo no estágio `runner` os módulos e binários globais `npm` e `corepack` (`/usr/local/lib/node_modules/{npm,corepack}` e wrappers em `/usr/local/bin`)** para reduzir a superfície de ataque e impedir vulnerabilidades transitivas da imagem base no Trivy (ex.: `CVE-2026-137199` em `cross-spawn@7.0.6`);
    - Execução sem privilégios (`USER node`), `HEALTHCHECK` apontando para `/health/live` e `CMD ["node", "apps/api/dist/main.js"]`;
    - Para ambientes orquestrados adicionais: aplicar `read_only: true`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]` e tetos de memória/CPU.
 2. **Pipeline de Segurança & Integração Real ([ci.yml](../.github/workflows/ci.yml)):**
